@@ -6,7 +6,12 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "check-types": "turbo run check-types",
+    "db:generate": "pnpm run db:generate --filter @lms/db",
+    "db:migrate": "pnpm run db:migrate --filter @lms/db",
+    "db:push": "pnpm run db:push --filter @lms/db",
+    "db:reset": "pnpm run db:reset --filter @lms/db",
+    "db:studio": "pnpm run db:studio --filter @lms/db"
   },
   "devDependencies": {
     "prettier": "^3.9.4",

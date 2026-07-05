@@ -1,0 +1,16 @@
+import "dotenv/config";
+import { z } from "@lms/types";
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(4000),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+  STRIPE_SECRET_KEY: z.string().min(1),
+  CORS_ORIGIN: z
+    .string()
+    .default("http://localhost:3000")
+    .transform((v) => v.split(",").map((s) => s.trim())),
+});
+
+export const env = envSchema.parse(process.env);
