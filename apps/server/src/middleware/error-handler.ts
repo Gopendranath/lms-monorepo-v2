@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../lib/errors.js";
 import { env } from "../config/env.js";
+import { logger } from "../lib/logger.js";
 import { handleZodError } from "@lms/types/error-handler";
 import { handleRedisError } from "@lms/redis/error-handler";
 import { handlePrismaError } from "@lms/db/error-handler";
@@ -16,6 +17,8 @@ const packageHandlers = [
 ] as const;
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  logger.error({ err }, err.message ?? "Unknown error");
+
   for (const handler of packageHandlers) {
     const result = handler(err);
     if (result) {
