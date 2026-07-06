@@ -4,7 +4,6 @@ import { connect as connectDb } from "@lms/db";
 import { connect as connectRedis } from "@lms/redis";
 import { connect as connectR2 } from "@lms/object";
 import { connect as connectStripe } from "@lms/stripe";
-import { connect as connectQueue } from "@lms/queue";
 import { emailWorker, emailQueue } from "./workers/email.js";
 import { videoWorker, videoQueue } from "./workers/video.js";
 import app from "./app.js";
@@ -14,7 +13,6 @@ const results = await Promise.allSettled([
   connectRedis(logger),
   connectR2(logger),
   connectStripe(logger),
-  connectQueue(logger),
 ]);
 
 const failures = results.filter((r) => r.status === "rejected");
