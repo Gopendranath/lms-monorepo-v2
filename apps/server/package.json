@@ -1,5 +1,5 @@
 {
-  "name": "@lms/server",
+  "name": "server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,12 +11,14 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.6.23",
     "@lms/db": "workspace:*",
     "@lms/object": "workspace:*",
     "@lms/queue": "workspace:*",
     "@lms/redis": "workspace:*",
     "@lms/stripe": "workspace:*",
     "@lms/types": "workspace:*",
+    "better-auth": "^1.6.23",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",

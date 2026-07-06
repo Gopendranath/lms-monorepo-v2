@@ -1,0 +1,87 @@
+### Variables
+@baseUrl = http://localhost:4000/api/auth
+@email = test@example.com
+@password = TestPass123
+@name = Test User
+
+### --- Health / Sanity ---
+
+### Check auth server is running
+GET {{baseUrl}}/ok
+
+### --- Sign Up ---
+
+### Sign up a new user
+POST {{baseUrl}}/sign-up/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "name": "{{name}}",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Sign up with duplicate email (should error)
+POST {{baseUrl}}/sign-up/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "name": "Duplicate User",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### --- Sign In ---
+
+### Sign in with email and password
+POST {{baseUrl}}/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Sign in with wrong password
+POST {{baseUrl}}/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "email": "{{email}}",
+  "password": "WrongPassword123"
+}
+
+### Sign in with non-existent email
+POST {{baseUrl}}/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "email": "noone@example.com",
+  "password": "SomePass123"
+}
+
+### --- Session ---
+
+### Get current session (copy cookies from sign-in response)
+GET {{baseUrl}}/get-session
+Origin: http://localhost:4000
+
+### --- Sign Out ---
+
+### Sign out
+POST {{baseUrl}}/sign-out
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{}
+
+### --- List Sessions ---
+
+### List all sessions for current user (requires session cookie)
+GET {{baseUrl}}/list-sessions
+Origin: http://localhost:4000
