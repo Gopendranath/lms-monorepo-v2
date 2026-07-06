@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { S3Client } from "@aws-sdk/client-s3";
+import { S3Client, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const accountId = process.env["R2_ACCOUNT_ID"];
@@ -17,5 +17,17 @@ export const r2 = new S3Client({
   credentials: { accessKeyId, secretAccessKey },
   forcePathStyle: true,
 });
+
+export async function connect(logger?: { info(msg: string): void; error(msg: string): void }) {
+  const log = logger ?? console;
+  try {
+    await r2.send(new HeadBucketCommand({ Bucket: bucket }));
+    log.info(`R2 storage connected successfully (bucket: ${bucket})`);
+  } catch (err) {
+    const name = (err as { name?: string }).name ?? "Error";
+    log.error(`Failed to connect to R2 storage (${name})`);
+    throw err;
+  }
+}
 
 export { bucket as r2Bucket, authorizationToken as r2AuthToken, getSignedUrl };
