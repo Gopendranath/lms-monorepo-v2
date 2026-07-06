@@ -7,11 +7,11 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "db:generate": "pnpm run db:generate --filter @lms/db",
-    "db:migrate": "pnpm run db:migrate --filter @lms/db",
-    "db:push": "pnpm run db:push --filter @lms/db",
-    "db:reset": "pnpm run db:reset --filter @lms/db",
-    "db:studio": "pnpm run db:studio --filter @lms/db"
+    "db:generate": "pnpm --filter @lms/db exec prisma generate",
+    "db:migrate": "pnpm --filter @lms/db exec prisma migrate dev",
+    "db:push": "pnpm --filter @lms/db exec prisma db push",
+    "db:reset": "pnpm --filter @lms/db exec prisma migrate reset",
+    "db:studio": "pnpm --filter @lms/db exec prisma studio"
   },
   "devDependencies": {
     "prettier": "^3.9.4",
