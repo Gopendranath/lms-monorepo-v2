@@ -1,0 +1,20 @@
+import { Router, type IRouter } from "express";
+import users from "./users.js";
+import courses from "./courses.js";
+import roles from "./roles.js";
+import enrollments from "./enrollments.js";
+import content from "./content.js";
+import analytics from "./analytics.js";
+import system from "./system.js";
+
+const router: IRouter = Router();
+
+router.use("/users", users);
+router.use("/courses", courses);
+router.use("/roles", roles);
+router.use("/enrollments", enrollments);
+router.use("/content", content);
+router.use("/analytics", analytics);
+router.use("/system", system);
+
+export default router;

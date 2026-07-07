@@ -2,7 +2,6 @@ import { Router, type IRouter } from "express";
 import { redis } from "@lms/redis";
 import { r2Bucket } from "@lms/object";
 import { asyncHandler } from "../lib/async-handler.js";
-import { ok } from "../lib/response.js";
 
 const router: IRouter = Router();
 
@@ -16,11 +15,14 @@ router.get(
 
     const r2Status = r2Bucket ? "configured" : "not configured";
 
-    ok(res, {
-      status: "ok",
-      redis: redisPing,
-      r2: r2Status,
-      timestamp: new Date().toISOString(),
+    res.status(200).json({
+      success: true,
+      data: {
+        status: "ok",
+        redis: redisPing,
+        r2: r2Status,
+        timestamp: new Date().toISOString(),
+      },
     });
   }),
 );

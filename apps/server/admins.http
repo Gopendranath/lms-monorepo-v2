@@ -1,0 +1,292 @@
+### ==========================================
+###  ADMIN ROUTES — Super Admin
+###  API:   http://localhost:4000/api/v1/admin/*
+###  Auth:  http://localhost:4000/api/auth/*
+### ==========================================
+
+### --- Variables ---
+@apiUrl = http://localhost:4000/api/v1
+@authUrl = http://localhost:4000/api/auth
+@adminEmail = superadmin@lms.com
+@adminPassword = SuperAdmin123
+
+### --- Seed SuperAdmin ---
+### Run `pnpm seed` from apps/server first. Idempotent — safe to re-run.
+
+### --- Sign In (get session cookie for subsequent requests) ---
+POST {{authUrl}}/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:4000
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+
+
+
+
+### ==========================================
+###  USERS
+### ==========================================
+
+### List users (superadmin, admin)
+GET {{apiUrl}}/admin/users
+
+### List users with filters
+GET {{apiUrl}}/admin/users?role=student&page=1&limit=10
+
+### Search users
+GET {{apiUrl}}/admin/users?search=john
+
+### Get user by ID (superadmin, admin)
+GET {{apiUrl}}/admin/users/REPLACE_WITH_USER_ID
+
+### Create user (superadmin)
+POST {{apiUrl}}/admin/users
+Content-Type: application/json
+
+{
+  "name": "New Student",
+  "email": "student@example.com",
+  "role": "student"
+}
+
+### Update user (superadmin, admin)
+PATCH {{apiUrl}}/admin/users/REPLACE_WITH_USER_ID
+Content-Type: application/json
+
+{
+  "name": "Updated Name"
+}
+
+### Delete user (superadmin)
+DELETE {{apiUrl}}/admin/users/REPLACE_WITH_USER_ID
+
+### Set user role (superadmin)
+PATCH {{apiUrl}}/admin/users/REPLACE_WITH_USER_ID/role
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+### Toggle user ban (superadmin, admin)
+POST {{apiUrl}}/admin/users/REPLACE_WITH_USER_ID/ban
+Content-Type: application/json
+
+{
+  "banned": true
+}
+
+
+
+
+
+### ==========================================
+###  COURSES
+### ==========================================
+
+### List courses (superadmin, admin)
+GET {{apiUrl}}/admin/courses
+
+### Filter courses
+GET {{apiUrl}}/admin/courses?published=true&page=1&limit=10
+
+### Get course by ID (superadmin, admin)
+GET {{apiUrl}}/admin/courses/REPLACE_WITH_COURSE_ID
+
+### Create course (superadmin, admin)
+POST {{apiUrl}}/admin/courses
+Content-Type: application/json
+
+{
+  "title": "Introduction to TypeScript",
+  "description": "Learn TypeScript from scratch",
+  "price": 49.99
+}
+
+### Update course (superadmin, admin)
+PATCH {{apiUrl}}/admin/courses/REPLACE_WITH_COURSE_ID
+Content-Type: application/json
+
+{
+  "title": "Updated Course Title",
+  "price": 59.99
+}
+
+### Delete course (superadmin, admin)
+DELETE {{apiUrl}}/admin/courses/REPLACE_WITH_COURSE_ID
+
+### Publish course (superadmin, admin)
+POST {{apiUrl}}/admin/courses/REPLACE_WITH_COURSE_ID/publish
+
+### Archive course (superadmin, admin)
+POST {{apiUrl}}/admin/courses/REPLACE_WITH_COURSE_ID/archive
+
+
+
+
+
+### ==========================================
+###  ENROLLMENTS
+### ==========================================
+
+### List enrollments (superadmin, admin)
+GET {{apiUrl}}/admin/enrollments
+
+### Filter enrollments
+GET {{apiUrl}}/admin/enrollments?status=pending&courseId=REPLACE_WITH_COURSE_ID
+
+### Create enrollment (superadmin, admin)
+POST {{apiUrl}}/admin/enrollments
+Content-Type: application/json
+
+{
+  "userId": "REPLACE_WITH_USER_ID",
+  "courseId": "REPLACE_WITH_COURSE_ID"
+}
+
+### Approve/reject enrollment (superadmin, admin)
+PATCH {{apiUrl}}/admin/enrollments/REPLACE_WITH_ENROLLMENT_ID/approve
+Content-Type: application/json
+
+{
+  "status": "approved"
+}
+
+### Remove enrollment (superadmin, admin)
+DELETE {{apiUrl}}/admin/enrollments/REPLACE_WITH_ENROLLMENT_ID
+
+
+
+
+
+### ==========================================
+###  CONTENT
+### ==========================================
+
+### List content items (superadmin, admin)
+GET {{apiUrl}}/admin/content
+
+### Filter content
+GET {{apiUrl}}/admin/content?type=Video&sectionId=REPLACE_WITH_SECTION_ID
+
+### Get content by ID (superadmin, admin)
+GET {{apiUrl}}/admin/content/REPLACE_WITH_CONTENT_ID
+
+### Create content (superadmin, admin)
+POST {{apiUrl}}/admin/content
+Content-Type: application/json
+
+{
+  "title": "TypeScript Basics Video",
+  "type": "Video",
+  "sectionId": "REPLACE_WITH_SECTION_ID",
+  "description": "A short markdown description"
+}
+
+### Update content (superadmin, admin)
+PATCH {{apiUrl}}/admin/content/REPLACE_WITH_CONTENT_ID
+Content-Type: application/json
+
+{
+  "title": "Updated Content Title"
+}
+
+### Delete content (superadmin, admin)
+DELETE {{apiUrl}}/admin/content/REPLACE_WITH_CONTENT_ID
+
+### Publish content (superadmin, admin)
+POST {{apiUrl}}/admin/content/REPLACE_WITH_CONTENT_ID/publish
+
+
+
+
+
+### ==========================================
+###  ROLES
+### ==========================================
+
+### List roles (superadmin, admin)
+GET {{apiUrl}}/admin/roles
+
+### Get role by ID (superadmin, admin)
+GET {{apiUrl}}/admin/roles/REPLACE_WITH_ROLE_NAME
+
+### Create role (superadmin)
+POST {{apiUrl}}/admin/roles
+Content-Type: application/json
+
+{
+  "name": "content-editor",
+  "description": "Can edit content only",
+  "permissions": ["content.read", "content.update"]
+}
+
+### Update role (superadmin)
+PATCH {{apiUrl}}/admin/roles/REPLACE_WITH_ROLE_NAME
+Content-Type: application/json
+
+{
+  "description": "Updated description"
+}
+
+### Delete role (superadmin)
+DELETE {{apiUrl}}/admin/roles/REPLACE_WITH_ROLE_NAME
+
+
+
+
+
+### ==========================================
+###  ANALYTICS
+### ==========================================
+
+### Overview dashboard (superadmin, admin)
+GET {{apiUrl}}/admin/analytics/overview
+
+### User analytics (superadmin, admin)
+GET {{apiUrl}}/admin/analytics/users
+
+### Course analytics (superadmin, admin)
+GET {{apiUrl}}/admin/analytics/courses
+
+### Revenue data (superadmin, admin)
+GET {{apiUrl}}/admin/analytics/revenue
+
+### Export report (superadmin)
+GET {{apiUrl}}/admin/analytics/export?format=csv
+GET {{apiUrl}}/admin/analytics/export?format=json
+GET {{apiUrl}}/admin/analytics/export?format=pdf
+
+
+
+
+
+### ==========================================
+###  SYSTEM
+### ==========================================
+
+### Get system settings (superadmin, admin)
+GET {{apiUrl}}/admin/system/settings
+
+### Update system settings (superadmin)
+PATCH {{apiUrl}}/admin/system/settings
+Content-Type: application/json
+
+{
+  "platformName": "My LMS",
+  "maintenanceMode": false,
+  "registrationEnabled": true
+}
+
+### Get audit logs (superadmin)
+GET {{apiUrl}}/admin/system/logs
+
+### Filter audit logs
+GET {{apiUrl}}/admin/system/logs?action=user.create&page=1&limit=20
+
+### System health (superadmin, admin)
+GET {{apiUrl}}/admin/system/health
