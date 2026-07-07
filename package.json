@@ -7,16 +7,29 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
+    "verify": "pnpm run check-types && pnpm run lint && pnpm run build",
     "db:generate": "pnpm --filter @lms/db exec prisma generate",
     "db:migrate": "pnpm --filter @lms/db exec prisma migrate dev",
     "db:push": "pnpm --filter @lms/db exec prisma db push",
     "db:reset": "pnpm --filter @lms/db exec prisma migrate reset",
-    "db:studio": "pnpm --filter @lms/db exec prisma studio"
+    "db:studio": "pnpm --filter @lms/db exec prisma studio",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "9.39.1",
+    "eslint-config-prettier": "^10.1.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
     "prettier": "^3.9.4",
     "turbo": "^2.10.3",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.50.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,json,md,css}": [
+      "prettier --write"
+    ]
   },
   "packageManager": "pnpm@11.10.0+sha512.0b7f8b98060031904c017e3a41eb187a16d40eeb829b95c4f8cb03681761fc4ab53dd219115b9b447f4dce1a05a214764461e7d3703392a9f32f9511ce8c86c8",
   "engines": {

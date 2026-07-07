@@ -8,7 +8,18 @@
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "env": [
+        "DATABASE_URL",
+        "R2_ACCOUNT_ID",
+        "R2_S3_CLIENT_URL",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET",
+        "R2_AUTHORIZATION_TOKEN",
+        "STRIPE_SECRET_KEY",
+        "REDIS_URL"
+      ]
     },
     "check-types": {
       "dependsOn": ["^check-types"]

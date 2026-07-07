@@ -14,10 +14,13 @@ export const videoQueue = createQueue<VideoJob>("video");
 export const videoWorker = createWorker<VideoJob>(
   "video",
   async (job: Job<VideoJob>) => {
-    const { sourceUrl, outputFormat, resolution, userId } = job.data;
-    logger.info(`[video] processing started — ${resolution} ${outputFormat} for user ${userId}`);
+    const { outputFormat, resolution, userId } = job.data;
+    logger.info(
+      `[video] processing started — ${resolution} ${outputFormat} for user ${userId}`,
+    );
 
-    const duration = resolution === "4k" ? 8000 : resolution === "1080p" ? 4000 : 2000;
+    const duration =
+      resolution === "4k" ? 8000 : resolution === "1080p" ? 4000 : 2000;
     await new Promise((r) => setTimeout(r, duration));
 
     logger.info(`[video] processing done — ${job.id}`);
