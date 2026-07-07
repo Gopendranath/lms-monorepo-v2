@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "@lms/ui/globals.css";
+import { QueryProvider } from "@/lib/query-provider";
 import { TooltipProvider } from "@lms/ui/components/tooltip";
 import { ThemeProvider } from "@lms/ui/components/theme-provider";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -34,9 +35,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <QueryProvider>
           <TooltipProvider>
             <AppSidebar>{children}</AppSidebar>
           </TooltipProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>
