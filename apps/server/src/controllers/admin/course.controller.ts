@@ -59,15 +59,13 @@ export const update: RequestHandler[] = [
       req.params.id as string,
       req.body,
     );
-    if (!course) throw new NotFoundError("Course not found");
     res.status(200).json({ success: true, data: course });
   }),
 ];
 
 export const remove: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
-    const course = await courseService.deleteCourse(req.params.id as string);
-    if (!course) throw new NotFoundError("Course not found");
+    await courseService.deleteCourse(req.params.id as string);
     res.status(200).json({ success: true, data: null });
   },
 );
@@ -75,7 +73,6 @@ export const remove: RequestHandler = asyncHandler(
 export const publish: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
     const course = await courseService.publishCourse(req.params.id as string);
-    if (!course) throw new NotFoundError("Course not found");
     res.status(200).json({ success: true, data: course });
   },
 );
@@ -83,7 +80,6 @@ export const publish: RequestHandler = asyncHandler(
 export const archive: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
     const course = await courseService.archiveCourse(req.params.id as string);
-    if (!course) throw new NotFoundError("Course not found");
     res.status(200).json({ success: true, data: course });
   },
 );

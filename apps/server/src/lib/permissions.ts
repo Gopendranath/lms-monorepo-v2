@@ -3,7 +3,6 @@ import { defaultStatements, adminAc } from "better-auth/plugins/admin/access";
 
 export const statement = {
   ...defaultStatements,
-  admin: ["create", "delete", "list"],
   maintainer: ["assign", "revoke"],
   course: ["create", "read", "update", "delete", "publish", "archive"],
   content: ["create", "read", "update", "delete", "publish"],
@@ -12,6 +11,7 @@ export const statement = {
   "audit-log": ["read", "export"],
   "bug-report": ["create", "read"],
   "video-timestamp": ["edit"],
+  admin: ["create", "list", "update", "delete"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -30,7 +30,7 @@ export const superadminRole = ac.newRole({
     "set-email",
   ],
   session: ["list", "revoke", "delete"],
-  admin: ["create", "delete", "list"],
+  admin: ["create", "list", "update", "delete"],
   maintainer: ["assign", "revoke"],
   course: ["create", "read", "update", "delete", "publish", "archive"],
   content: ["create", "read", "update", "delete", "publish"],

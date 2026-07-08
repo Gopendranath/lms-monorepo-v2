@@ -1,10 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { queryKeys } from "./query-keys";
+import type { UserRole } from "./use-users";
 
-interface Role {
-  name: string;
+export interface Role {
+  name: UserRole;
+  description: string;
+  permissions: { resource: string; action: string }[];
   userCount: number;
+  isSystem: true;
 }
 
 export function useRoles() {

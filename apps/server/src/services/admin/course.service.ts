@@ -1,4 +1,5 @@
 import { prisma } from "@lms/db";
+import { rethrowIfNotFound } from "../../lib/prisma.js";
 
 const courseSelect = {
   id: true,
@@ -112,8 +113,8 @@ export async function updateCourse(
       select: courseSelect,
     });
     return course;
-  } catch {
-    return null;
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -124,8 +125,8 @@ export async function deleteCourse(id: string) {
       select: courseSelect,
     });
     return course;
-  } catch {
-    return null;
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -137,8 +138,8 @@ export async function publishCourse(id: string) {
       select: courseSelect,
     });
     return course;
-  } catch {
-    return null;
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -150,7 +151,7 @@ export async function archiveCourse(id: string) {
       select: courseSelect,
     });
     return course;
-  } catch {
-    return null;
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }

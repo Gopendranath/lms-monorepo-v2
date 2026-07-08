@@ -9,7 +9,7 @@ router.use(requireAuth);
 
 router.get(
   "/",
-  requirePermission("enrollment", "list"),
+  requirePermission("enrollment", "read"),
   enrollmentController.list,
 );
 router.post(

@@ -8,10 +8,10 @@ const router: IRouter = Router();
 
 router.use(requireAuth);
 
-router.get("/", requirePermission("course", "list"), ...courseController.list);
+router.get("/", requirePermission("course", "read"), ...courseController.list);
 router.get(
   "/:id",
-  requirePermission("course", "get"),
+  requirePermission("course", "read"),
   courseController.getById,
 );
 router.post(

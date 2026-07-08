@@ -4,6 +4,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "../../lib/errors.js";
+import { rethrowIfNotFound } from "../../lib/prisma.js";
 import { getUserPermissions } from "../../lib/permissions-cache.js";
 import { seedDefaultPermissionsForUser } from "./permission.service.js";
 import type {
@@ -137,8 +138,8 @@ export async function updateUser(id: string, data: UpdateUserInput) {
       select: selectUser(),
     });
     return user;
-  } catch {
-    throw new NotFoundError("User not found");
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -160,8 +161,8 @@ export async function deleteUser(id: string, currentUserId?: string) {
   try {
     await prisma.user.delete({ where: { id } });
     return { id };
-  } catch {
-    throw new NotFoundError("User not found");
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -207,8 +208,8 @@ export async function setUserRole(
     }
 
     return user;
-  } catch {
-    throw new NotFoundError("User not found");
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }
 
@@ -223,7 +224,7 @@ export async function toggleUserBan(id: string, data: ToggleUserBanInput) {
       select: selectUser(),
     });
     return user;
-  } catch {
-    throw new NotFoundError("User not found");
+  } catch (err) {
+    rethrowIfNotFound(err);
   }
 }

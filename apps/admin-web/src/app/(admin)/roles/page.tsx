@@ -1,5 +1,3 @@
-import { Plus } from "lucide-react";
-import { Button } from "@lms/ui/components/button";
 import {
   Table,
   TableBody,
@@ -12,11 +10,7 @@ import { Card, CardContent } from "@lms/ui/components/card";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { serverFetch } from "@/lib/server-api";
-
-interface Role {
-  name: string;
-  userCount: number;
-}
+import type { Role } from "@/hooks/use-roles";
 
 interface RolesResult {
   roles: Role[];
@@ -30,12 +24,10 @@ export default async function RolesPage() {
 
   return (
     <div>
-      <PageHeader title="Roles" description={`${total} roles configured`}>
-        <Button>
-          <Plus className="mr-2 size-4" />
-          Add Role
-        </Button>
-      </PageHeader>
+      <PageHeader
+        title="Roles"
+        description={`${total} system roles. Roles are predefined and cannot be modified.`}
+      />
 
       {roles.length === 0 ? (
         <Card>
@@ -49,7 +41,8 @@ export default async function RolesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Role</TableHead>
-                <TableHead>Users</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="text-right">Users</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -58,7 +51,10 @@ export default async function RolesPage() {
                   <TableCell>
                     <StatusBadge status={role.name} />
                   </TableCell>
-                  <TableCell>{role.userCount}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {role.description}
+                  </TableCell>
+                  <TableCell className="text-right">{role.userCount}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
