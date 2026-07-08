@@ -2,12 +2,13 @@ import { Router, type IRouter } from "express";
 import { requireAuth } from "../../middleware/require-auth.js";
 import { requirePermission } from "../../middleware/require-permission.js";
 import * as courseController from "../../controllers/admin/course.controller.js";
+import * as sectionController from "../../controllers/admin/section.controller.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
-router.get("/", requirePermission("course", "list"), courseController.list);
+router.get("/", requirePermission("course", "list"), ...courseController.list);
 router.get(
   "/:id",
   requirePermission("course", "get"),
@@ -16,12 +17,12 @@ router.get(
 router.post(
   "/",
   requirePermission("course", "create"),
-  courseController.create,
+  ...courseController.create,
 );
 router.patch(
   "/:id",
   requirePermission("course", "update"),
-  courseController.update,
+  ...courseController.update,
 );
 router.delete(
   "/:id",
@@ -37,6 +38,33 @@ router.post(
   "/:id/archive",
   requirePermission("course", "archive"),
   courseController.archive,
+);
+
+// Nested section routes under a course
+router.get(
+  "/:courseId/sections",
+  requirePermission("course", "read"),
+  ...sectionController.list,
+);
+router.get(
+  "/:courseId/sections/:id",
+  requirePermission("course", "read"),
+  sectionController.getById,
+);
+router.post(
+  "/:courseId/sections",
+  requirePermission("course", "update"),
+  ...sectionController.create,
+);
+router.patch(
+  "/:courseId/sections/:id",
+  requirePermission("course", "update"),
+  ...sectionController.update,
+);
+router.delete(
+  "/:courseId/sections/:id",
+  requirePermission("course", "update"),
+  sectionController.remove,
 );
 
 export default router;

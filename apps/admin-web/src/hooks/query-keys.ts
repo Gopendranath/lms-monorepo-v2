@@ -2,6 +2,7 @@ export const queryKeys = {
   courses: {
     all: ["courses"] as const,
     list: (filters: object) => ["courses", "list", filters] as const,
+    detail: (id: string) => ["courses", "detail", id] as const,
   },
   users: {
     all: ["users"] as const,

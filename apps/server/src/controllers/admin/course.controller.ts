@@ -1,25 +1,37 @@
 import type { Request, RequestHandler, Response } from "express";
 import { asyncHandler } from "../../lib/async-handler.js";
-
+import { validate } from "../../middleware/validate.js";
 import { NotFoundError } from "../../lib/errors.js";
-
+import {
+  createCourseSchema,
+  listCoursesQuerySchema,
+  updateCourseSchema,
+} from "@lms/types";
 import * as courseService from "../../services/admin/course.service.js";
 
-export const list: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
+export const list: RequestHandler[] = [
+  validate(listCoursesQuerySchema, "query"),
+  asyncHandler(async (req: Request, res: Response) => {
     const { published, archived, page, limit, authorId, search } =
-      req.query as Record<string, string | undefined>;
+      req.query as unknown as {
+        published?: boolean;
+        archived?: boolean;
+        page?: number;
+        limit?: number;
+        authorId?: string;
+        search?: string;
+      };
     const result = await courseService.listCourses({
-      published: published === undefined ? undefined : published === "true",
-      archived: archived === undefined ? undefined : archived === "true",
-      page: page === undefined ? undefined : Number(page),
-      limit: limit === undefined ? undefined : Number(limit),
+      published,
+      archived,
+      page,
+      limit,
       authorId,
       search,
     });
     res.status(200).json({ success: true, data: result });
-  },
-);
+  }),
+];
 
 export const getById: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
@@ -29,26 +41,28 @@ export const getById: RequestHandler = asyncHandler(
   },
 );
 
-export const create: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
+export const create: RequestHandler[] = [
+  validate(createCourseSchema),
+  asyncHandler(async (req: Request, res: Response) => {
     const course = await courseService.createCourse({
       ...req.body,
       authorId: req.userId,
     });
     res.status(201).json({ success: true, data: course });
-  },
-);
+  }),
+];
 
-export const update: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
+export const update: RequestHandler[] = [
+  validate(updateCourseSchema),
+  asyncHandler(async (req: Request, res: Response) => {
     const course = await courseService.updateCourse(
       req.params.id as string,
       req.body,
     );
     if (!course) throw new NotFoundError("Course not found");
     res.status(200).json({ success: true, data: course });
-  },
-);
+  }),
+];
 
 export const remove: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {

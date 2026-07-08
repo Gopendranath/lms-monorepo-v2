@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2, Plus, Search } from "lucide-react";
 import { Skeleton } from "@lms/ui/components/skeleton";
 import { cn } from "@lms/ui/lib/utils";
@@ -17,14 +18,17 @@ import { Card, CardContent } from "@lms/ui/components/card";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { CourseForm } from "@/components/course-form";
 import {
   useCourses,
+  useCreateCourse,
   useTogglePublish,
   useDeleteCourse,
   usePrefetchCourses,
   type CourseFilters,
   type PaginatedResult,
   type Course,
+  type CreateCourseInput,
 } from "@/hooks/use-courses";
 
 interface CoursesClientProps {
@@ -36,12 +40,14 @@ export function CoursesClient({
   initialFilters,
   initialData,
 }: CoursesClientProps) {
+  const router = useRouter();
   const [page, setPage] = useState(initialFilters.page);
   const [search, setSearch] = useState(initialFilters.search ?? "");
   const [publishedFilter, setPublishedFilter] = useState(
     initialFilters.published ?? "all",
   );
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const limit = initialFilters.limit;
 
   const filters = useMemo(
@@ -60,6 +66,7 @@ export function CoursesClient({
     filters,
     isInitialQuery ? initialData : undefined,
   );
+  const createCourse = useCreateCourse();
   const togglePublish = useTogglePublish();
   const deleteCourse = useDeleteCourse();
 
@@ -73,6 +80,16 @@ export function CoursesClient({
     setPage(1);
   }
 
+  function openCreate() {
+    setFormOpen(true);
+  }
+
+  async function handleCreate(data: CreateCourseInput) {
+    const created = await createCourse.mutateAsync(data);
+    setFormOpen(false);
+    router.push(`/courses/${created.id}`);
+  }
+
   async function handleDelete() {
     if (!deleteId) return;
     await deleteCourse.mutateAsync(deleteId);
@@ -82,7 +99,7 @@ export function CoursesClient({
   return (
     <div>
       <PageHeader title="Courses" description={`${total} total courses`}>
-        <Button disabled title="Coming soon">
+        <Button onClick={openCreate}>
           <Plus className="mr-2 size-4" />
           Add Course
         </Button>
@@ -159,13 +176,23 @@ export function CoursesClient({
         )}
 
         {!isLoading && courses.length > 0 && (
-          <div className={cn(isFetching && "opacity-60 transition-opacity")}>
+          <div
+            className={cn(
+              "space-y-3",
+              isFetching && "opacity-60 transition-opacity",
+            )}
+          >
             {courses.map((course) => (
               <Card key={course.id}>
                 <CardContent className="flex items-center justify-between py-4">
-                  <div className="flex-1">
+                  <div
+                    className="flex-1 cursor-pointer"
+                    onClick={() => router.push(`/courses/${course.id}`)}
+                  >
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{course.title}</h3>
+                      <h3 className="font-semibold hover:underline">
+                        {course.title}
+                      </h3>
                       <StatusBadge
                         status={
                           course.published
@@ -187,6 +214,13 @@ export function CoursesClient({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => router.push(`/courses/${course.id}`)}
+                    >
+                      Open
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -241,6 +275,13 @@ export function CoursesClient({
           </div>
         </div>
       )}
+
+      <CourseForm
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        onSubmit={handleCreate}
+        isPending={createCourse.isPending}
+      />
 
       <ConfirmDialog
         open={!!deleteId}

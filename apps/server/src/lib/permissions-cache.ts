@@ -48,7 +48,18 @@ export async function getUserPermissions(
   userId: string,
 ): Promise<PermissionsSet> {
   const map = await ensureLoaded();
-  return map.get(userId) ?? new Set();
+  const cached = map.get(userId);
+  if (cached) return cached;
+  // Cache miss (e.g., after invalidatePermissionsCache(userId) removed the
+  // entry but the rest of the cache is still within its TTL). Re-populate
+  // from the database so callers always see the freshest data.
+  const perms = await prisma.userPermission.findMany({
+    where: { userId },
+    select: { resource: true, action: true },
+  });
+  const set = new Set(perms.map((p) => `${p.resource}:${p.action}` as const));
+  map.set(userId, set);
+  return set;
 }
 
 export async function hasUserPermission(
