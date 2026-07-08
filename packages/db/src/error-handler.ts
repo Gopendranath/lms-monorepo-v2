@@ -5,7 +5,10 @@ export function handlePrismaError(err: unknown): NormalizedError | null {
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     switch (err.code) {
       case "P2002":
-        return { statusCode: 409, message: "A record with this value already exists" };
+        return {
+          statusCode: 409,
+          message: "A record with this value already exists",
+        };
       case "P2025":
         return { statusCode: 404, message: "Record not found" };
       case "P2003":

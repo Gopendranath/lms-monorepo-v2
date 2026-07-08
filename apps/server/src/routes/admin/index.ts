@@ -6,6 +6,7 @@ import enrollments from "./enrollments.js";
 import content from "./content.js";
 import analytics from "./analytics.js";
 import system from "./system.js";
+import permissions from "./permissions.js";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use("/enrollments", enrollments);
 router.use("/content", content);
 router.use("/analytics", analytics);
 router.use("/system", system);
+router.use("/permissions", permissions);
 
 export default router;

@@ -36,7 +36,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
 
   const statusCode = err instanceof AppError ? err.statusCode : 500;
-  const message = err instanceof AppError ? err.message : "Internal server error";
+  const message =
+    err instanceof AppError ? err.message : "Internal server error";
   const isDev = env.NODE_ENV === "development";
 
   res.status(statusCode).json({

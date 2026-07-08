@@ -11,15 +11,30 @@ export function handleStripeError(err: unknown): NormalizedError | null {
       case "StripeInvalidRequestError":
         return { statusCode: 400, message: "Invalid payment request" };
       case "StripeAuthenticationError":
-        return { statusCode: 500, message: "Payment service authentication failed" };
+        return {
+          statusCode: 500,
+          message: "Payment service authentication failed",
+        };
       case "StripeRateLimitError":
-        return { statusCode: 429, message: "Payment service rate limit exceeded" };
+        return {
+          statusCode: 429,
+          message: "Payment service rate limit exceeded",
+        };
       case "StripeAPIError":
-        return { statusCode: 502, message: "Payment service temporarily unavailable" };
+        return {
+          statusCode: 502,
+          message: "Payment service temporarily unavailable",
+        };
       case "StripeConnectionError":
-        return { statusCode: 503, message: "Payment service connection failed" };
+        return {
+          statusCode: 503,
+          message: "Payment service connection failed",
+        };
       default:
-        return { statusCode, message: err.message || "Payment processing error" };
+        return {
+          statusCode,
+          message: err.message || "Payment processing error",
+        };
     }
   }
   return null;

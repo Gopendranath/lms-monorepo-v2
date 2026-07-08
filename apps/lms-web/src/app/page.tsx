@@ -20,9 +20,7 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">24</div>
-            <p className="text-xs text-muted-foreground">
-              +2 from last month
-            </p>
+            <p className="text-xs text-muted-foreground">+2 from last month</p>
           </CardContent>
         </Card>
         <Card>
@@ -60,7 +58,11 @@ export default function Home() {
         <CardContent>
           <div className="space-y-3">
             {[
-              { name: "Introduction to React", status: "Active", students: 156 },
+              {
+                name: "Introduction to React",
+                status: "Active",
+                students: 156,
+              },
               { name: "Advanced TypeScript", status: "Active", students: 89 },
               { name: "Node.js Fundamentals", status: "Draft", students: 0 },
               { name: "UI/UX Design Basics", status: "Active", students: 234 },

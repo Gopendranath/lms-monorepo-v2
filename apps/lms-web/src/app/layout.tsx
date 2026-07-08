@@ -36,9 +36,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-          <TooltipProvider>
-            <AppSidebar>{children}</AppSidebar>
-          </TooltipProvider>
+            <TooltipProvider>
+              <AppSidebar>{children}</AppSidebar>
+            </TooltipProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

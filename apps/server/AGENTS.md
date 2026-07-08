@@ -77,17 +77,31 @@ src/
       this.name = this.constructor.name;
     }
   }
-  export class NotFoundError extends AppError { constructor(msg = "Not found") { super(msg, 404); } }
-  export class ValidationError extends AppError { constructor(msg = "Validation failed") { super(msg, 400); } }
-  export class UnauthorizedError extends AppError { constructor(msg = "Unauthorized") { super(msg, 401); } }
+  export class NotFoundError extends AppError {
+    constructor(msg = "Not found") {
+      super(msg, 404);
+    }
+  }
+  export class ValidationError extends AppError {
+    constructor(msg = "Validation failed") {
+      super(msg, 400);
+    }
+  }
+  export class UnauthorizedError extends AppError {
+    constructor(msg = "Unauthorized") {
+      super(msg, 401);
+    }
+  }
   ```
 
 - **Use an async handler wrapper** — never write `try-catch` in every route.
 
   ```ts
   import type { RequestHandler } from "express";
-  export const asyncHandler = (fn: RequestHandler): RequestHandler =>
-    (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+  export const asyncHandler =
+    (fn: RequestHandler): RequestHandler =>
+    (req, res, next) =>
+      Promise.resolve(fn(req, res, next)).catch(next);
   ```
 
 - **Use a centralized error handler** middleware (4-arg signature). It catches everything forwarded via `next(err)`.
@@ -109,7 +123,11 @@ src/
     return (req, _res, next) => {
       const result = schema.safeParse(req.body);
       if (!result.success) {
-        return next(new ValidationError(result.error.issues.map(i => i.message).join(", ")));
+        return next(
+          new ValidationError(
+            result.error.issues.map((i) => i.message).join(", "),
+          ),
+        );
       }
       req.body = result.data as Infer<T>;
       next();
@@ -136,9 +154,15 @@ src/
 
   ```ts
   import type { Response } from "express";
-  export function ok<T>(res: Response, data: T, status = 200) { res.status(status).json({ success: true, data }); }
-  export function created<T>(res: Response, data: T) { ok(res, data, 201); }
-  export function noContent(res: Response) { res.status(204).send(); }
+  export function ok<T>(res: Response, data: T, status = 200) {
+    res.status(status).json({ success: true, data });
+  }
+  export function created<T>(res: Response, data: T) {
+    ok(res, data, 201);
+  }
+  export function noContent(res: Response) {
+    res.status(204).send();
+  }
   ```
 
 - Set appropriate HTTP status codes (201 for created, 204 for no-content, 400/404/409/422 for client errors).

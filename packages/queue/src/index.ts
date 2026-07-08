@@ -3,7 +3,15 @@ import { Redis } from "ioredis";
 import { Queue, Worker } from "bullmq";
 import type { QueueOptions, WorkerOptions, Processor } from "bullmq";
 
-export type { QueueOptions, WorkerOptions, Processor, Job, JobsOptions, Queue, Worker } from "bullmq";
+export type {
+  QueueOptions,
+  WorkerOptions,
+  Processor,
+  Job,
+  JobsOptions,
+  Queue,
+  Worker,
+} from "bullmq";
 
 const redisUrl = new URL(process.env["REDIS_URL"]!);
 
@@ -14,14 +22,19 @@ const connection = {
   maxRetriesPerRequest: null,
 };
 
-export function createQueue<T = unknown, R = unknown, N extends string = string>(
-  name: string,
-  opts?: Omit<QueueOptions, "connection">,
-) {
+export function createQueue<
+  T = unknown,
+  R = unknown,
+  N extends string = string,
+>(name: string, opts?: Omit<QueueOptions, "connection">) {
   return new Queue<T, R, N>(name, { connection, ...opts });
 }
 
-export function createWorker<T = unknown, R = unknown, N extends string = string>(
+export function createWorker<
+  T = unknown,
+  R = unknown,
+  N extends string = string,
+>(
   name: string,
   processor: Processor<T, R, N>,
   opts?: Omit<WorkerOptions, "connection">,
@@ -29,9 +42,10 @@ export function createWorker<T = unknown, R = unknown, N extends string = string
   return new Worker<T, R, N>(name, processor, { connection, ...opts });
 }
 
-export async function connect(
-  logger?: { info(msg: string): void; error(msg: string): void },
-) {
+export async function connect(logger?: {
+  info(msg: string): void;
+  error(msg: string): void;
+}) {
   const log = logger ?? console;
   const probe = new Redis(process.env["REDIS_URL"]!, {
     lazyConnect: true,

@@ -10,11 +10,14 @@ export type EmailJob = {
 
 export const emailQueue = createQueue<EmailJob>("email");
 
-export const emailWorker = createWorker<EmailJob>("email", async (job: Job<EmailJob>) => {
-  logger.info(`processing email to ${job.data.to}`);
-  await new Promise((r) => setTimeout(r, 500));
-  logger.info(`email sent to ${job.data.to}`);
-});
+export const emailWorker = createWorker<EmailJob>(
+  "email",
+  async (job: Job<EmailJob>) => {
+    logger.info(`processing email to ${job.data.to}`);
+    await new Promise((r) => setTimeout(r, 500));
+    logger.info(`email sent to ${job.data.to}`);
+  },
+);
 
 emailWorker.on("completed", (job) => {
   logger.info(`worker email: job ${job.id} completed`);

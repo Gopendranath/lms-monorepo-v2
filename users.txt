@@ -1,0 +1,26 @@
+Seeded Users
+══════════════
+
+  Email                    Name              Role          Password
+  ────────────────────────────────────────────────────────────────
+  superadmin@lms.com       Super Admin       superadmin    (pre-existing)
+  admin@lms.com            Admin User        superadmin    Admin@123
+  maintainer@lms.com       Maintainer User   maintainer    Maint@123
+  student@lms.com          Alice Student     user          Stud@123
+  bob@lms.com              Bob Student       user          Stud@123
+
+Valid Roles
+══════════════
+
+  superadmin  — full access
+  admin       — admin panel access
+  maintainer  — limited (bug reports, video timestamps)
+  user        — default role (no special permissions)
+  anonymous   — unauthenticated
+
+Seeded Courses
+══════════════
+
+  Title                                Author              Price
+  ────────────────────────────────────────────────────────────────
+  Introduction to Web Development      Maintainer User     $49.99

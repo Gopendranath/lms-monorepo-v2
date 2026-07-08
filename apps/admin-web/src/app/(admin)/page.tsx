@@ -5,11 +5,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@lms/ui/components/card";
+import Link from "next/link";
 import { Badge } from "@lms/ui/components/badge";
-import { Button } from "@lms/ui/components/button";
-import { BarChart3, BookOpen, Shield, Users } from "lucide-react";
+import { buttonVariants } from "@lms/ui/components/button";
+import { BarChart3, BookOpen, DollarSign, Shield, Users } from "lucide-react";
+import { serverFetch } from "@/lib/server-api";
 
-export default function Home() {
+interface Analytics {
+  totalUsers: number;
+  activeCourses: number;
+  totalEnrollments: number;
+  revenue: number;
+  newUsersThisMonth: number;
+  newCoursesThisWeek: number;
+  completionRate: number;
+  activeStudents: number;
+}
+
+export default async function Home() {
+  const analytics = await serverFetch<Analytics>("/admin/analytics/overview");
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
@@ -20,9 +35,11 @@ export default function Home() {
             <Users className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">4,521</div>
+            <div className="text-2xl font-bold">
+              {analytics.totalUsers.toLocaleString()}
+            </div>
             <p className="text-xs text-muted-foreground">
-              +340 from last month
+              +{analytics.newUsersThisMonth} this month
             </p>
           </CardContent>
         </Card>
@@ -34,28 +51,40 @@ export default function Home() {
             <BookOpen className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">156</div>
-            <p className="text-xs text-muted-foreground">+12 new this week</p>
+            <div className="text-2xl font-bold">
+              {analytics.activeCourses.toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              +{analytics.newCoursesThisWeek} this week
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Roles</CardTitle>
-            <Shield className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">8</div>
-            <p className="text-xs text-muted-foreground">3 custom roles</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reports</CardTitle>
+            <CardTitle className="text-sm font-medium">Enrollments</CardTitle>
             <BarChart3 className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">24</div>
-            <p className="text-xs text-muted-foreground">Generated today</p>
+            <div className="text-2xl font-bold">
+              {analytics.totalEnrollments.toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {analytics.completionRate}% completion rate
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+            <DollarSign className="size-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              ${analytics.revenue.toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {analytics.activeStudents} active students
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -111,27 +140,49 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>
-              Common administrative tasks.
-            </CardDescription>
+            <CardDescription>Common administrative tasks.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button className="w-full justify-start" variant="outline">
+            <Link
+              href="/users"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full justify-start",
+              })}
+            >
               <Users className="mr-2 size-4" />
               Manage Users
-            </Button>
-            <Button className="w-full justify-start" variant="outline">
+            </Link>
+            <Link
+              href="/courses"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full justify-start",
+              })}
+            >
               <BookOpen className="mr-2 size-4" />
               Review Courses
-            </Button>
-            <Button className="w-full justify-start" variant="outline">
+            </Link>
+            <Link
+              href="/roles"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full justify-start",
+              })}
+            >
               <Shield className="mr-2 size-4" />
               Edit Role Permissions
-            </Button>
-            <Button className="w-full justify-start" variant="outline">
+            </Link>
+            <Link
+              href="/reports"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full justify-start",
+              })}
+            >
               <BarChart3 className="mr-2 size-4" />
               Generate Report
-            </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>

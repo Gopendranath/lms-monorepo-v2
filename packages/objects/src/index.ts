@@ -18,7 +18,10 @@ export const r2 = new S3Client({
   forcePathStyle: true,
 });
 
-export async function connect(logger?: { info(msg: string): void; error(msg: string): void }) {
+export async function connect(logger?: {
+  info(msg: string): void;
+  error(msg: string): void;
+}) {
   const log = logger ?? console;
   try {
     await r2.send(new HeadBucketCommand({ Bucket: bucket }));

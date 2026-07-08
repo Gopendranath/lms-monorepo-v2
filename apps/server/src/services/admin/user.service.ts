@@ -1,4 +1,18 @@
 import { prisma } from "@lms/db";
+import {
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "../../lib/errors.js";
+import { getUserPermissions } from "../../lib/permissions-cache.js";
+import { seedDefaultPermissionsForUser } from "./permission.service.js";
+import type {
+  CreateUserInput,
+  UpdateUserInput,
+  SetUserRoleInput,
+  ToggleUserBanInput,
+  UserRole,
+} from "@lms/types";
 
 function selectUser() {
   return {
@@ -19,11 +33,11 @@ function selectUser() {
 export async function listUsers(params: {
   page?: number;
   limit?: number;
-  role?: string;
+  role?: UserRole;
   search?: string;
 }) {
-  const page = params.page || 1;
-  const limit = params.limit || 10;
+  const page = Math.max(1, Number(params.page) || 1);
+  const limit = Math.max(1, Math.min(100, Number(params.limit) || 10));
   const skip = (page - 1) * limit;
 
   const where: Record<string, unknown> = {};
@@ -54,43 +68,68 @@ export async function getUserById(id: string) {
     where: { id },
     select: selectUser(),
   });
-  return user;
+  if (!user) throw new NotFoundError("User not found");
+
+  const effectivePermissions = await getUserEffectivePermissions(
+    user.id,
+    user.role,
+  );
+  return { ...user, effectivePermissions };
 }
 
-export async function createUser(data: {
-  id?: string;
-  name: string;
-  email: string;
-  role?: string;
-  image?: string;
-  emailVerified?: boolean;
-}) {
+async function getUserEffectivePermissions(
+  userId: string,
+  role: string | null,
+) {
+  if (role === "superadmin") return ["*:all"];
+  const perms = await getUserPermissions(userId);
+  return Array.from(perms);
+}
+
+export async function createUser(data: CreateUserInput) {
+  if (data.role === "superadmin") {
+    throw new ForbiddenError("Cannot create a superadmin user");
+  }
+
+  const existing = await prisma.user.findUnique({
+    where: { email: data.email },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new ValidationError("A user with this email already exists");
+  }
+
   const user = await prisma.user.create({
     data: {
-      id: data.id ?? crypto.randomUUID(),
+      id: crypto.randomUUID(),
       name: data.name,
       email: data.email,
       role: data.role ?? "user",
-      image: data.image,
       emailVerified: data.emailVerified ?? false,
     },
     select: selectUser(),
   });
+
+  // Seed per-user default permissions based on the assigned role.
+  await seedDefaultPermissionsForUser(
+    user.id,
+    (user.role ?? "user") as UserRole,
+  );
+
   return user;
 }
 
-export async function updateUser(
-  id: string,
-  data: Partial<{
-    name: string;
-    email: string;
-    role: string;
-    image: string;
-    banned: boolean;
-    banReason: string;
-    banExpires: Date;
-  }>,
-) {
+export async function updateUser(id: string, data: UpdateUserInput) {
+  if (data.email) {
+    const existing = await prisma.user.findFirst({
+      where: { email: data.email, NOT: { id } },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new ValidationError("A user with this email already exists");
+    }
+  }
+
   try {
     const user = await prisma.user.update({
       where: { id },
@@ -99,44 +138,92 @@ export async function updateUser(
     });
     return user;
   } catch {
-    return null;
+    throw new NotFoundError("User not found");
   }
 }
 
-export async function deleteUser(id: string) {
+export async function deleteUser(id: string, currentUserId?: string) {
+  // Load the target user to enforce superadmin self-protection.
+  const target = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  });
+  if (!target) throw new NotFoundError("User not found");
+
+  if (target.role === "superadmin") {
+    throw new ForbiddenError("Cannot delete a superadmin");
+  }
+  if (currentUserId && id === currentUserId) {
+    throw new ForbiddenError("You cannot delete yourself");
+  }
+
   try {
-    const user = await prisma.user.delete({
-      where: { id },
-      select: selectUser(),
-    });
-    return user;
+    await prisma.user.delete({ where: { id } });
+    return { id };
   } catch {
-    return null;
+    throw new NotFoundError("User not found");
   }
 }
 
-export async function setUserRole(id: string, role: string) {
+export async function setUserRole(
+  id: string,
+  data: SetUserRoleInput,
+  currentUserId?: string,
+) {
+  if (data.role === "superadmin") {
+    throw new ForbiddenError("Cannot promote a user to superadmin");
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  });
+  if (!target) throw new NotFoundError("User not found");
+
+  // Superadmin can never be demoted.
+  if (target.role === "superadmin") {
+    throw new ForbiddenError("Cannot demote a superadmin");
+  }
+
+  // Prevent changing your own role (lockout protection).
+  if (currentUserId && id === currentUserId && data.role !== target.role) {
+    throw new ForbiddenError("You cannot change your own role");
+  }
+
+  const roleChanged = data.role !== target.role;
+
   try {
     const user = await prisma.user.update({
       where: { id },
-      data: { role },
+      data: { role: data.role },
       select: selectUser(),
     });
+
+    // When the role changes, reset this user's permissions to the new
+    // role's default. The superadmin can still customize per-user
+    // permissions afterwards via the user detail page editor.
+    if (roleChanged) {
+      await seedDefaultPermissionsForUser(user.id, data.role);
+    }
+
     return user;
   } catch {
-    return null;
+    throw new NotFoundError("User not found");
   }
 }
 
-export async function toggleUserBan(id: string, banned: boolean) {
+export async function toggleUserBan(id: string, data: ToggleUserBanInput) {
   try {
     const user = await prisma.user.update({
       where: { id },
-      data: { banned },
+      data: {
+        banned: data.banned,
+        banReason: data.banned ? (data.banReason ?? null) : null,
+      },
       select: selectUser(),
     });
     return user;
   } catch {
-    return null;
+    throw new NotFoundError("User not found");
   }
 }

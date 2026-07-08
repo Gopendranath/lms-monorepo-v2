@@ -1,37 +1,41 @@
 import { Router, type IRouter } from "express";
 import { requireAuth } from "../../middleware/require-auth.js";
-import { requireRole } from "../../middleware/require-role.js";
+import { requirePermission } from "../../middleware/require-permission.js";
 import * as courseController from "../../controllers/admin/course.controller.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
-router.get("/", requireRole("superadmin", "admin"), courseController.list);
+router.get("/", requirePermission("course", "list"), courseController.list);
 router.get(
   "/:id",
-  requireRole("superadmin", "admin"),
+  requirePermission("course", "get"),
   courseController.getById,
 );
-router.post("/", requireRole("superadmin", "admin"), courseController.create);
+router.post(
+  "/",
+  requirePermission("course", "create"),
+  courseController.create,
+);
 router.patch(
   "/:id",
-  requireRole("superadmin", "admin"),
+  requirePermission("course", "update"),
   courseController.update,
 );
 router.delete(
   "/:id",
-  requireRole("superadmin", "admin"),
+  requirePermission("course", "delete"),
   courseController.remove,
 );
 router.post(
   "/:id/publish",
-  requireRole("superadmin", "admin"),
+  requirePermission("course", "publish"),
   courseController.publish,
 );
 router.post(
   "/:id/archive",
-  requireRole("superadmin", "admin"),
+  requirePermission("course", "archive"),
   courseController.archive,
 );
 

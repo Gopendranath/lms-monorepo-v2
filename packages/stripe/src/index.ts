@@ -3,7 +3,10 @@ import Stripe from "stripe";
 
 export const stripe = new Stripe(process.env["STRIPE_SECRET_KEY"]!);
 
-export async function connect(logger?: { info(msg: string): void; error(msg: string): void }) {
+export async function connect(logger?: {
+  info(msg: string): void;
+  error(msg: string): void;
+}) {
   const log = logger ?? console;
   try {
     await stripe.customers.list({ limit: 1 });

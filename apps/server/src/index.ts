@@ -31,7 +31,7 @@ const server = app.listen(env.PORT, () => {
       ? addr
       : addr?.address === "::"
         ? "[::1]"
-        : addr?.address ?? "localhost";
+        : (addr?.address ?? "localhost");
   const url = `http://${host}:${env.PORT}`;
   logger.info(`server started at \x1b[92m\x1b[4m${url}\x1b[0m`);
 });

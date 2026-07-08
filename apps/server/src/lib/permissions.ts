@@ -17,7 +17,18 @@ export const statement = {
 export const ac = createAccessControl(statement);
 
 export const superadminRole = ac.newRole({
-  user: ["create", "list", "get", "update", "delete", "set-role", "ban", "impersonate", "set-password", "set-email"],
+  user: [
+    "create",
+    "list",
+    "get",
+    "update",
+    "delete",
+    "set-role",
+    "ban",
+    "impersonate",
+    "set-password",
+    "set-email",
+  ],
   session: ["list", "revoke", "delete"],
   admin: ["create", "delete", "list"],
   maintainer: ["assign", "revoke"],

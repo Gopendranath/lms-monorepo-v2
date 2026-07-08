@@ -17,6 +17,7 @@ model User {
   contentNotes    ContentNote[]
   contentProgress ContentProgress[]
   quizScores      QuizScore[]
+  permissions     UserPermission[]
 
   role       String?
   banned     Boolean?  @default(false)
@@ -75,4 +76,26 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+// ──────────────────────────────────────────
+// Per-user permissions (DB-backed, superadmin-editable)
+// ──────────────────────────────────────────
+
+model UserPermission {
+  id        String @id @default(uuid())
+  userId    String
+  /// Permission resource, e.g. "user", "session", "course", "content", "enrollment", "system", "audit-log", "bug-report", "video-timestamp", "admin", "maintainer"
+  resource  String
+  /// Action on the resource, e.g. "create", "list", "get", "update", "delete", "ban", "set-role", "approve", "publish", "archive", "read", "export", "edit", "assign", "revoke"
+  action    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, resource, action])
+  @@index([userId])
+  @@map("user_permission")
 }
