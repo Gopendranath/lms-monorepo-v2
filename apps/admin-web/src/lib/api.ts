@@ -56,7 +56,11 @@ function api(path: string) {
         method: "PATCH",
         body: body ? JSON.stringify(body) : undefined,
       }),
-    delete: <T>() => request<T>(path, { method: "DELETE" }),
+    delete: <T>(body?: unknown) =>
+      request<T>(path, {
+        method: "DELETE",
+        body: body ? JSON.stringify(body) : undefined,
+      }),
   };
 }
 

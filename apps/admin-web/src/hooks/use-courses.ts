@@ -269,6 +269,21 @@ export function useSections(
   });
 }
 
+export function useSection(
+  courseId: string | undefined,
+  sectionId: string | undefined,
+  initialData?: Section,
+) {
+  return useQuery({
+    queryKey: queryKeys.sections.detail(courseId ?? "", sectionId ?? ""),
+    queryFn: () =>
+      api(`/admin/courses/${courseId}/sections/${sectionId}`).get<Section>(),
+    staleTime: 5 * 60 * 1000,
+    initialData,
+    enabled: Boolean(courseId && sectionId),
+  });
+}
+
 export function useCreateSection(courseId: string) {
   const queryClient = useQueryClient();
 

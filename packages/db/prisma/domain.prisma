@@ -87,11 +87,12 @@ model Content {
 // ──────────────────────────────────────────
 
 model VideoContent {
-  contentId String  @id
-  source    String?
-  playlist  String?
-  thumbnail String?
-  size      Int?
+  contentId     String  @id
+  source        String?
+  playlist      String?
+  thumbnail     String?
+  thumbnailSize Int?
+  size          Int?
 
   content        Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
   materials      VideoMaterial[]

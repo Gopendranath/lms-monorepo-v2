@@ -1,6 +1,8 @@
 import { prisma } from "@lms/db";
 import { NotFoundError } from "../../lib/errors.js";
 import type { CreateSectionInput, UpdateSectionInput } from "@lms/types";
+import { contentInclude } from "./content.service.js";
+import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
 
 const sectionSelect = {
   id: true,
@@ -105,11 +107,23 @@ export async function updateSection(id: string, data: UpdateSectionInput) {
 
 export async function deleteSection(id: string) {
   try {
-    const section = await prisma.section.delete({
+    const section = await prisma.section.findUnique({
+      where: { id },
+      include: { contents: { include: contentInclude } },
+    });
+    if (!section) return null;
+
+    const keys: string[] = [];
+    for (const content of section.contents) {
+      keys.push(...collectContentKeys(content));
+    }
+    await purgeR2Keys(keys, `section:${id}`);
+
+    const deleted = await prisma.section.delete({
       where: { id },
       select: sectionSelect,
     });
-    return section;
+    return deleted;
   } catch {
     return null;
   }

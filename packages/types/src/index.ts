@@ -13,3 +13,4 @@ export * from "./schemas/base.js";
 export * from "./schemas/user.js";
 export * from "./schemas/course.js";
 export * from "./schemas/permission.js";
+export * from "./schemas/content.js";

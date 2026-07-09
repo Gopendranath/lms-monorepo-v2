@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, FileText, Loader2, Plus, Trash2 } from "lucide-react";
 import { Skeleton } from "@lms/ui/components/skeleton";
@@ -209,9 +210,10 @@ export function CourseDetailClient({
           ) : (
             <div className="space-y-2">
               {sections.map((section, idx) => (
-                <div
+                <Link
                   key={section.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
+                  href={`/courses/${courseId}/sections/${section.id}`}
+                  className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium">
@@ -242,8 +244,12 @@ export function CourseDetailClient({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      disabled
-                      title="Content editor coming next"
+                      title="Edit section"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setEditingSection(section);
+                        setSectionFormOpen(true);
+                      }}
                     >
                       <FileText className="size-4" />
                     </Button>
@@ -251,12 +257,15 @@ export function CourseDetailClient({
                       variant="ghost"
                       size="icon-sm"
                       className="text-destructive"
-                      onClick={() => setDeletingSectionId(section.id)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setDeletingSectionId(section.id);
+                      }}
                     >
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

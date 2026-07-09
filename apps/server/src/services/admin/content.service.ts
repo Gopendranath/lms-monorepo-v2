@@ -1,6 +1,10 @@
 import { prisma } from "@lms/db";
+import type { CreateContentInput, UpdateContentInput } from "@lms/types";
+import { NotFoundError } from "../../lib/errors.js";
+import { logger } from "../../lib/logger.js";
+import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
 
-const contentInclude = {
+export const contentInclude = {
   section: { select: { id: true, title: true, courseId: true } },
   video: {
     include: {
@@ -12,13 +16,13 @@ const contentInclude = {
   capstone: {
     include: { attachments: true },
   },
-  timelines: true,
-  heatmap: true,
+  timelines: { orderBy: { start: "asc" as const } },
+  heatmap: { orderBy: { time: "asc" as const } },
   supplements: true,
   others: true,
-  scores: true,
-  notes: true,
-  progress: true,
+  _count: {
+    select: { comments: true, scores: true, notes: true, progress: true },
+  },
 } as const;
 
 export async function listContent(params: {
@@ -28,8 +32,8 @@ export async function listContent(params: {
   sectionId?: string;
   search?: string;
 }) {
-  const page = params.page || 1;
-  const limit = params.limit || 10;
+  const page = params.page ?? 1;
+  const limit = params.limit ?? 10;
   const skip = (page - 1) * limit;
 
   const where: Record<string, unknown> = {};
@@ -53,6 +57,13 @@ export async function listContent(params: {
   return { content, total, page, limit };
 }
 
+export async function listContentBySection(
+  sectionId: string,
+  params: { page?: number; limit?: number; type?: string } = {},
+) {
+  return listContent({ ...params, sectionId });
+}
+
 export async function getContentById(id: string) {
   const content = await prisma.content.findUnique({
     where: { id },
@@ -60,262 +71,286 @@ export async function getContentById(id: string) {
       ...contentInclude,
       comments: {
         include: { user: { select: { id: true, name: true, image: true } } },
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: "desc" as const },
       },
     },
   });
   return content;
 }
 
-type VideoInput = {
-  source?: string;
-  playlist?: string;
-  thumbnail?: string;
-  size?: number;
-  materials?: {
-    filename?: string;
-    size?: string;
-    filetype?: string;
-    url: string;
-  }[];
-  subtitles?: { language: string; url: string }[];
-  transcriptions?: { language: string; url: string }[];
-};
+async function ensureSectionExists(sectionId: string) {
+  const section = await prisma.section.findUnique({
+    where: { id: sectionId },
+    select: { id: true },
+  });
+  if (!section) throw new NotFoundError("Section not found");
+  return section;
+}
 
-type CapstoneInput = {
-  configUrl?: string;
-  attachments?: {
-    filename?: string;
-    size?: string;
-    filetype?: string;
-    url: string;
-  }[];
-};
-
-type FileInput = {
-  filename?: string;
-  size?: string;
-  filetype?: string;
-  url: string;
-};
-
-export type ContentCreateData = {
-  title: string;
-  type: string;
-  sectionId: string;
-  description?: string;
-  order?: number;
-  textUrl?: string;
-  quizUrl?: string;
-  attempts?: number;
-  video?: VideoInput;
-  capstone?: CapstoneInput;
-  timelines?: { title: string; start: string; end: string }[];
-  heatmap?: { time: number; value: number }[];
-  supplements?: FileInput[];
-  others?: FileInput[];
-};
-
-export async function createContent(data: ContentCreateData) {
-  const maxOrder = await prisma.content.aggregate({
-    where: { sectionId: data.sectionId },
+async function nextOrder(sectionId: string) {
+  const max = await prisma.content.aggregate({
+    where: { sectionId },
     _max: { order: true },
   });
+  return (max._max.order ?? 0) + 1;
+}
 
-  const content = await prisma.content.create({
+export async function createContent(
+  sectionId: string,
+  data: CreateContentInput,
+) {
+  await ensureSectionExists(sectionId);
+
+  const order = data.order ?? (await nextOrder(sectionId));
+
+  const created = await prisma.content.create({
     data: {
+      sectionId,
       title: data.title,
       type: data.type,
-      sectionId: data.sectionId,
-      description: data.description,
-      order: data.order ?? (maxOrder._max.order ?? 0) + 1,
-      textUrl: data.type === "Text" ? data.textUrl : undefined,
-      quizUrl: data.type === "Quiz" ? data.quizUrl : undefined,
-      attempts: data.type === "Quiz" ? data.attempts : undefined,
+      description: data.description ?? null,
+      order,
+      textUrl: data.type === "Text" ? data.textUrl : null,
+      quizUrl: data.type === "Quiz" ? data.quizUrl : null,
+      attempts: data.type === "Quiz" ? (data.attempts ?? null) : null,
     },
   });
 
+  await attachTypeSpecific(created.id, data);
+
+  return prisma.content.findUnique({
+    where: { id: created.id },
+    include: contentInclude,
+  });
+}
+
+async function attachTypeSpecific(contentId: string, data: CreateContentInput) {
   if (data.type === "Video" && data.video) {
     await prisma.videoContent.create({
       data: {
-        contentId: content.id,
-        source: data.video.source,
-        playlist: data.video.playlist,
-        thumbnail: data.video.thumbnail,
-        size: data.video.size,
-        materials: data.video.materials
+        contentId,
+        source: data.video.source ?? null,
+        playlist: data.video.playlist ?? null,
+        thumbnail: data.video.thumbnail ?? null,
+        thumbnailSize: data.video.thumbnailSize ?? null,
+        size: data.video.size ?? null,
+        materials: data.video.materials?.length
           ? { create: data.video.materials }
           : undefined,
-        subtitles: data.video.subtitles
+        subtitles: data.video.subtitles?.length
           ? { create: data.video.subtitles }
           : undefined,
-        transcriptions: data.video.transcriptions
+        transcriptions: data.video.transcriptions?.length
           ? { create: data.video.transcriptions }
           : undefined,
       },
     });
+
+    if (data.timelines?.length) {
+      await prisma.timeline.createMany({
+        data: data.timelines.map((t) => ({ ...t, contentId })),
+      });
+    }
+    if (data.heatmap?.length) {
+      await prisma.heatmapEntry.createMany({
+        data: data.heatmap.map((h) => ({ ...h, contentId })),
+      });
+    }
+
+    // Video transcoding/encryption is handled by a separate service.
+    // The uploaded source URL is stored as-is on VideoContent.source.
+    return;
   }
 
   if (data.type === "Capstone" && data.capstone) {
     await prisma.capstoneContent.create({
       data: {
-        contentId: content.id,
-        configUrl: data.capstone.configUrl,
-        attachments: data.capstone.attachments
+        contentId,
+        configUrl: data.capstone.configUrl ?? null,
+        attachments: data.capstone.attachments?.length
           ? { create: data.capstone.attachments }
+          : undefined,
+      },
+    });
+    return;
+  }
+
+  if (data.type === "Supplementary" && data.supplements?.length) {
+    await prisma.supplement.createMany({
+      data: data.supplements.map((s) => ({ ...s, contentId })),
+    });
+    return;
+  }
+
+  if (data.type === "Other" && data.others?.length) {
+    await prisma.otherFile.createMany({
+      data: data.others.map((o) => ({ ...o, contentId })),
+    });
+  }
+}
+
+export async function updateContent(
+  id: string,
+  data: UpdateContentInput,
+  type: string,
+) {
+  const existing = await prisma.content.findUnique({
+    where: { id },
+    include: contentInclude,
+  });
+  if (!existing) {
+    return null;
+  }
+
+  await prisma.content.update({
+    where: { id },
+    data: {
+      title: data.title,
+      description: data.description,
+      order: data.order,
+      textUrl: type === "Text" ? (data.textUrl ?? null) : undefined,
+      quizUrl: type === "Quiz" ? (data.quizUrl ?? null) : undefined,
+      attempts: type === "Quiz" ? (data.attempts ?? null) : undefined,
+    },
+  });
+
+  if (type === "Video" && data.video) {
+    const { materials, subtitles, transcriptions, ...videoFields } = data.video;
+    await prisma.videoContent.upsert({
+      where: { contentId: id },
+      create: {
+        contentId: id,
+        source: videoFields.source ?? null,
+        playlist: videoFields.playlist ?? null,
+        thumbnail: videoFields.thumbnail ?? null,
+        thumbnailSize: videoFields.thumbnailSize ?? null,
+        size: videoFields.size ?? null,
+        materials: materials?.length ? { create: materials } : undefined,
+        subtitles: subtitles?.length ? { create: subtitles } : undefined,
+        transcriptions: transcriptions?.length
+          ? { create: transcriptions }
+          : undefined,
+      },
+      update: {
+        source: videoFields.source ?? null,
+        playlist: videoFields.playlist ?? null,
+        thumbnail: videoFields.thumbnail ?? null,
+        thumbnailSize: videoFields.thumbnailSize ?? null,
+        size: videoFields.size ?? null,
+        materials: materials
+          ? { deleteMany: {}, create: materials }
+          : undefined,
+        subtitles: subtitles
+          ? { deleteMany: {}, create: subtitles }
+          : undefined,
+        transcriptions: transcriptions
+          ? { deleteMany: {}, create: transcriptions }
           : undefined,
       },
     });
   }
 
-  if (data.timelines?.length) {
-    await prisma.timeline.createMany({
-      data: data.timelines.map((t) => ({ ...t, contentId: content.id })),
-    });
-  }
-
-  if (data.heatmap?.length) {
-    await prisma.heatmapEntry.createMany({
-      data: data.heatmap.map((h) => ({ ...h, contentId: content.id })),
-    });
-  }
-
-  if (data.supplements?.length) {
-    await prisma.supplement.createMany({
-      data: data.supplements.map((s) => ({ ...s, contentId: content.id })),
-    });
-  }
-
-  if (data.others?.length) {
-    await prisma.otherFile.createMany({
-      data: data.others.map((o) => ({ ...o, contentId: content.id })),
-    });
-  }
-
-  return prisma.content.findUnique({
-    where: { id: content.id },
-    include: contentInclude,
-  });
-}
-
-export async function updateContent(
-  id: string,
-  data: Partial<ContentCreateData>,
-) {
-  try {
-    await prisma.content.update({
-      where: { id },
-      data: {
-        title: data.title,
-        type: data.type,
-        description: data.description,
-        order: data.order,
-        textUrl: data.textUrl,
-        quizUrl: data.quizUrl,
-        attempts: data.attempts,
+  if (type === "Capstone" && data.capstone) {
+    const { attachments, ...capstoneFields } = data.capstone;
+    await prisma.capstoneContent.upsert({
+      where: { contentId: id },
+      create: {
+        contentId: id,
+        configUrl: capstoneFields.configUrl ?? null,
+        attachments: attachments?.length ? { create: attachments } : undefined,
+      },
+      update: {
+        configUrl: capstoneFields.configUrl ?? null,
+        attachments: attachments
+          ? { deleteMany: {}, create: attachments }
+          : undefined,
       },
     });
-
-    if (data.type === "Video" && data.video) {
-      const { materials, subtitles, transcriptions, ...videoFields } =
-        data.video;
-      await prisma.videoContent.upsert({
-        where: { contentId: id },
-        create: {
-          contentId: id,
-          ...videoFields,
-          materials: materials ? { create: materials } : undefined,
-          subtitles: subtitles ? { create: subtitles } : undefined,
-          transcriptions: transcriptions
-            ? { create: transcriptions }
-            : undefined,
-        },
-        update: {
-          ...videoFields,
-          materials: materials
-            ? { deleteMany: {}, create: materials }
-            : undefined,
-          subtitles: subtitles
-            ? { deleteMany: {}, create: subtitles }
-            : undefined,
-          transcriptions: transcriptions
-            ? { deleteMany: {}, create: transcriptions }
-            : undefined,
-        },
-      });
-    }
-
-    if (data.type === "Capstone" && data.capstone) {
-      const { attachments, ...capstoneFields } = data.capstone;
-      await prisma.capstoneContent.upsert({
-        where: { contentId: id },
-        create: {
-          contentId: id,
-          ...capstoneFields,
-          attachments: attachments ? { create: attachments } : undefined,
-        },
-        update: {
-          ...capstoneFields,
-          attachments: attachments
-            ? { deleteMany: {}, create: attachments }
-            : undefined,
-        },
-      });
-    }
-
-    if (data.timelines) {
-      await prisma.timeline.deleteMany({ where: { contentId: id } });
-      if (data.timelines.length) {
-        await prisma.timeline.createMany({
-          data: data.timelines.map((t) => ({ ...t, contentId: id })),
-        });
-      }
-    }
-
-    if (data.heatmap) {
-      await prisma.heatmapEntry.deleteMany({ where: { contentId: id } });
-      if (data.heatmap.length) {
-        await prisma.heatmapEntry.createMany({
-          data: data.heatmap.map((h) => ({ ...h, contentId: id })),
-        });
-      }
-    }
-
-    if (data.supplements) {
-      await prisma.supplement.deleteMany({ where: { contentId: id } });
-      if (data.supplements.length) {
-        await prisma.supplement.createMany({
-          data: data.supplements.map((s) => ({ ...s, contentId: id })),
-        });
-      }
-    }
-
-    if (data.others) {
-      await prisma.otherFile.deleteMany({ where: { contentId: id } });
-      if (data.others.length) {
-        await prisma.otherFile.createMany({
-          data: data.others.map((o) => ({ ...o, contentId: id })),
-        });
-      }
-    }
-
-    return prisma.content.findUnique({
-      where: { id },
-      include: contentInclude,
-    });
-  } catch {
-    return null;
   }
+
+  if (type === "Video" && data.timelines) {
+    await prisma.timeline.deleteMany({ where: { contentId: id } });
+    if (data.timelines.length) {
+      await prisma.timeline.createMany({
+        data: data.timelines.map((t) => ({ ...t, contentId: id })),
+      });
+    }
+  }
+
+  if (type === "Video" && data.heatmap) {
+    await prisma.heatmapEntry.deleteMany({ where: { contentId: id } });
+    if (data.heatmap.length) {
+      await prisma.heatmapEntry.createMany({
+        data: data.heatmap.map((h) => ({ ...h, contentId: id })),
+      });
+    }
+  }
+
+  if (type === "Supplementary" && data.supplements) {
+    await prisma.supplement.deleteMany({ where: { contentId: id } });
+    if (data.supplements.length) {
+      await prisma.supplement.createMany({
+        data: data.supplements.map((s) => ({ ...s, contentId: id })),
+      });
+    }
+  }
+
+  if (type === "Other" && data.others) {
+    await prisma.otherFile.deleteMany({ where: { contentId: id } });
+    if (data.others.length) {
+      await prisma.otherFile.createMany({
+        data: data.others.map((o) => ({ ...o, contentId: id })),
+      });
+    }
+  }
+
+  const updated = await prisma.content.findUnique({
+    where: { id },
+    include: contentInclude,
+  });
+  if (updated) {
+    const oldKeys = new Set(collectContentKeys(existing));
+    const newKeys = new Set(collectContentKeys(updated));
+    const orphans = [...oldKeys].filter((k) => !newKeys.has(k));
+    if (orphans.length > 0) {
+      logger.info(
+        { contentId: id, orphanCount: orphans.length },
+        "[updateContent] purging orphaned R2 objects",
+      );
+      await purgeR2Keys(orphans, `content:${id}:orphan`);
+    }
+  }
+  return updated;
 }
 
 export async function deleteContent(id: string) {
   try {
-    const content = await prisma.content.delete({
+    const content = await prisma.content.findUnique({
       where: { id },
       include: contentInclude,
     });
+    if (!content) return null;
+
+    const keys = collectContentKeys(content);
+    if (keys.length > 0) {
+      logger.info(
+        { contentId: id, type: content.type, keysCount: keys.length },
+        "[deleteContent] purging R2 objects",
+      );
+    }
+    await purgeR2Keys(keys, `content:${id}`);
+
+    await prisma.content.delete({ where: { id } });
     return content;
   } catch {
     return null;
   }
+}
+
+export async function publishContent(id: string) {
+  return prisma.content.update({
+    where: { id },
+    data: { updatedAt: new Date() },
+    include: contentInclude,
+  });
 }

@@ -1,5 +1,9 @@
+import { keyFromUrl } from "@lms/object";
 import { prisma } from "@lms/db";
+import { NotFoundError } from "../../lib/errors.js";
 import { rethrowIfNotFound } from "../../lib/prisma.js";
+import { contentInclude } from "./content.service.js";
+import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
 
 const courseSelect = {
   id: true,
@@ -119,12 +123,35 @@ export async function updateCourse(
 }
 
 export async function deleteCourse(id: string) {
+  const course = await prisma.course.findUnique({
+    where: { id },
+    include: {
+      sections: {
+        include: { contents: { include: contentInclude } },
+      },
+    },
+  });
+  if (!course) {
+    throw new NotFoundError("Course not found");
+  }
+
+  const keys: string[] = [];
+  const coverKey = keyFromUrl(course.coverImage ?? "");
+  if (coverKey) keys.push(coverKey);
+  const thumbKey = keyFromUrl(course.thumbnail ?? "");
+  if (thumbKey) keys.push(thumbKey);
+  for (const section of course.sections) {
+    for (const content of section.contents) {
+      keys.push(...collectContentKeys(content));
+    }
+  }
+  await purgeR2Keys(keys, `course:${id}`);
+
   try {
-    const course = await prisma.course.delete({
+    return await prisma.course.delete({
       where: { id },
       select: courseSelect,
     });
-    return course;
   } catch (err) {
     rethrowIfNotFound(err);
   }

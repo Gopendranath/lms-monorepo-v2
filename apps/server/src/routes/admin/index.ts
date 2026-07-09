@@ -7,6 +7,7 @@ import content from "./content.js";
 import analytics from "./analytics.js";
 import system from "./system.js";
 import permissions from "./permissions.js";
+import uploads from "./uploads.js";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use("/content", content);
 router.use("/analytics", analytics);
 router.use("/system", system);
 router.use("/permissions", permissions);
+router.use("/uploads", uploads);
 
 export default router;

@@ -7,21 +7,20 @@ const router: IRouter = Router();
 
 router.use(requireAuth);
 
-router.get("/", requirePermission("content", "read"), contentController.list);
+router.get(
+  "/",
+  requirePermission("content", "read"),
+  ...contentController.list,
+);
 router.get(
   "/:id",
   requirePermission("content", "read"),
   contentController.getById,
 );
-router.post(
-  "/",
-  requirePermission("content", "create"),
-  contentController.create,
-);
 router.patch(
   "/:id",
   requirePermission("content", "update"),
-  contentController.update,
+  ...contentController.update,
 );
 router.delete(
   "/:id",

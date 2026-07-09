@@ -1,26 +1,40 @@
 import type { Request, RequestHandler, Response } from "express";
 import { asyncHandler } from "../../lib/async-handler.js";
-
+import { validate } from "../../middleware/validate.js";
 import { NotFoundError } from "../../lib/errors.js";
-
+import {
+  createContentSchema,
+  listContentsQuerySchema,
+  updateContentSchema,
+  type CreateContentInput,
+  type UpdateContentInput,
+} from "@lms/types";
 import * as contentService from "../../services/admin/content.service.js";
 
-export const list: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
-    const { page, limit, type, sectionId, search } = req.query as Record<
-      string,
-      string | undefined
-    >;
+// ──────────────────────────────────────────
+// Global content routes
+// ──────────────────────────────────────────
+
+export const list: RequestHandler[] = [
+  validate(listContentsQuerySchema, "query"),
+  asyncHandler(async (req: Request, res: Response) => {
+    const { page, limit, type, sectionId, search } = req.query as unknown as {
+      page?: number;
+      limit?: number;
+      type?: string;
+      sectionId?: string;
+      search?: string;
+    };
     const result = await contentService.listContent({
-      page: page === undefined ? undefined : Number(page),
-      limit: limit === undefined ? undefined : Number(limit),
+      page,
+      limit,
       type,
       sectionId,
       search,
     });
     res.status(200).json({ success: true, data: result });
-  },
-);
+  }),
+];
 
 export const getById: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
@@ -30,23 +44,20 @@ export const getById: RequestHandler = asyncHandler(
   },
 );
 
-export const create: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
-    const item = await contentService.createContent(req.body);
-    res.status(201).json({ success: true, data: item });
-  },
-);
-
-export const update: RequestHandler = asyncHandler(
-  async (req: Request, res: Response) => {
+export const update: RequestHandler[] = [
+  validate(updateContentSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const existing = await contentService.getContentById(id);
+    if (!existing) throw new NotFoundError("Content not found");
     const item = await contentService.updateContent(
-      req.params.id as string,
-      req.body,
+      id,
+      req.body as UpdateContentInput,
+      existing.type,
     );
-    if (!item) throw new NotFoundError("Content not found");
     res.status(200).json({ success: true, data: item });
-  },
-);
+  }),
+];
 
 export const remove: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {
@@ -57,9 +68,44 @@ export const remove: RequestHandler = asyncHandler(
 );
 
 export const publish: RequestHandler = asyncHandler(
-  async (_req: Request, res: Response) => {
-    res
-      .status(200)
-      .json({ success: true, data: { message: "Content published" } });
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const item = await contentService.publishContent(id);
+    if (!item) throw new NotFoundError("Content not found");
+    res.status(200).json({ success: true, data: item });
   },
 );
+
+// ──────────────────────────────────────────
+// Section-scoped content routes
+// ──────────────────────────────────────────
+
+export const listBySection: RequestHandler[] = [
+  validate(listContentsQuerySchema, "query"),
+  asyncHandler(async (req: Request, res: Response) => {
+    const sectionId = req.params.sectionId as string;
+    const { page, limit, type } = req.query as unknown as {
+      page?: number;
+      limit?: number;
+      type?: string;
+    };
+    const result = await contentService.listContentBySection(sectionId, {
+      page,
+      limit,
+      type,
+    });
+    res.status(200).json({ success: true, data: result });
+  }),
+];
+
+export const createForSection: RequestHandler[] = [
+  validate(createContentSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const sectionId = req.params.sectionId as string;
+    const item = await contentService.createContent(
+      sectionId,
+      req.body as CreateContentInput,
+    );
+    res.status(201).json({ success: true, data: item });
+  }),
+];

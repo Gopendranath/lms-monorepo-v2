@@ -4,6 +4,36 @@ export const queryKeys = {
     list: (filters: object) => ["courses", "list", filters] as const,
     detail: (id: string) => ["courses", "detail", id] as const,
   },
+  sections: {
+    all: (courseId: string) => ["courses", courseId, "sections"] as const,
+    list: (courseId: string) =>
+      ["courses", courseId, "sections", "list"] as const,
+    detail: (courseId: string, sectionId: string) =>
+      ["courses", courseId, "sections", sectionId] as const,
+  },
+  contents: {
+    all: (courseId: string, sectionId: string) =>
+      ["courses", courseId, "sections", sectionId, "contents"] as const,
+    list: (courseId: string, sectionId: string, filters: object) =>
+      [
+        "courses",
+        courseId,
+        "sections",
+        sectionId,
+        "contents",
+        "list",
+        filters,
+      ] as const,
+    detail: (courseId: string, sectionId: string, contentId: string) =>
+      [
+        "courses",
+        courseId,
+        "sections",
+        sectionId,
+        "contents",
+        contentId,
+      ] as const,
+  },
   users: {
     all: ["users"] as const,
     list: (filters: object) => ["users", "list", filters] as const,

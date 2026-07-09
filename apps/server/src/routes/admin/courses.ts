@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/require-auth.js";
 import { requirePermission } from "../../middleware/require-permission.js";
 import * as courseController from "../../controllers/admin/course.controller.js";
 import * as sectionController from "../../controllers/admin/section.controller.js";
+import * as contentController from "../../controllers/admin/content.controller.js";
 
 const router: IRouter = Router();
 
@@ -65,6 +66,18 @@ router.delete(
   "/:courseId/sections/:id",
   requirePermission("course", "update"),
   sectionController.remove,
+);
+
+// Nested content routes under a section
+router.get(
+  "/:courseId/sections/:sectionId/contents",
+  requirePermission("content", "read"),
+  ...contentController.listBySection,
+);
+router.post(
+  "/:courseId/sections/:sectionId/contents",
+  requirePermission("content", "create"),
+  ...contentController.createForSection,
 );
 
 export default router;

@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useCanManagePermissions } from "@/hooks/use-current-user";
+import { UploadNavIndicator } from "@/components/upload-nav-indicator";
 import {
   Sidebar,
   SidebarContent,
@@ -127,6 +128,7 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
           <Separator orientation="vertical" className="h-4 my-auto mr-2" />
           <span className="text-sm font-medium">Admin Panel</span>
           <div className="ml-auto flex items-center gap-2">
+            <UploadNavIndicator />
             <ModeToggle />
             <Separator orientation="vertical" className="h-4 my-auto mr-2" />
             <Avatar className="size-8">

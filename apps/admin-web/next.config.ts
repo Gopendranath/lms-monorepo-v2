@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
+const R2_CDN_HOSTNAMES = (
+  process.env.NEXT_PUBLIC_R2_CDN_HOSTNAMES ?? "cdn.64kbits.com"
+)
+  .split(",")
+  .map((h) => h.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: R2_CDN_HOSTNAMES.map((hostname) => ({
+      protocol: "https",
+      hostname,
+    })),
+  },
   async rewrites() {
     return [
       {

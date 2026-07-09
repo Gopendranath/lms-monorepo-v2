@@ -1,5 +1,17 @@
 import "dotenv/config";
-import { S3Client, HeadBucketCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  CreateMultipartUploadCommand,
+  UploadPartCommand,
+  CompleteMultipartUploadCommand,
+  AbortMultipartUploadCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NotFound,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const accountId = process.env["R2_ACCOUNT_ID"];
@@ -11,12 +23,43 @@ const secretAccessKey = process.env["R2_SECRET_ACCESS_KEY"]!;
 const bucket = process.env["R2_BUCKET"]!;
 const authorizationToken = process.env["R2_AUTHORIZATION_TOKEN"];
 
+const cdnBucket = process.env["R2_CDN_BUCKET"] || "";
+const cdnAccessKeyId = process.env["R2_CDN_ACCESS_KEY_ID"] || "";
+const cdnSecretAccessKey = process.env["R2_CDN_SECRET_ACCESS_KEY"] || "";
+const cdnEndpoint = process.env["R2_CDN_ENDPOINT"] || "";
+
+const publicBaseUrl =
+  process.env["R2_PUBLIC_BASE_URL"] ||
+  process.env["R2_S3_CLIENT_URL"] ||
+  `https://${bucket}.${(process.env["R2_ACCOUNT_DOMAIN"] ?? "r2.dev").replace(/^\./, "")}`;
+
+if (!process.env["R2_PUBLIC_BASE_URL"]) {
+  // Not fatal: uploads still work. The returned publicUrl just won't be
+  // browser-servable until a CDN/custom domain is configured.
+  console.warn(
+    "[r2] R2_PUBLIC_BASE_URL not set — publicUrl values will point at the S3 API endpoint and won't be browser-servable. Set R2_PUBLIC_BASE_URL when you wire your CDN.",
+  );
+}
+
 export const r2 = new S3Client({
   region: "auto",
   endpoint,
   credentials: { accessKeyId, secretAccessKey },
   forcePathStyle: true,
 });
+
+const cdnClient =
+  cdnBucket && cdnAccessKeyId && cdnSecretAccessKey && cdnEndpoint
+    ? new S3Client({
+        region: "auto",
+        endpoint: cdnEndpoint,
+        credentials: {
+          accessKeyId: cdnAccessKeyId,
+          secretAccessKey: cdnSecretAccessKey,
+        },
+        forcePathStyle: true,
+      })
+    : null;
 
 export async function connect(logger?: {
   info(msg: string): void;
@@ -34,3 +77,340 @@ export async function connect(logger?: {
 }
 
 export { bucket as r2Bucket, authorizationToken as r2AuthToken, getSignedUrl };
+
+export function publicUrlFor(key: string): string {
+  return `${publicBaseUrl.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`;
+}
+
+const UPLOAD_KEY_TTL_SECONDS = 60 * 60;
+
+export type PresignResult = {
+  key: string;
+  uploadUrl: string;
+  publicUrl: string;
+  expiresIn: number;
+};
+
+function sanitizeFilename(name: string): string {
+  return name
+    .replace(/[^\w.\- ]+/g, "_")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(-200);
+}
+
+function buildKey(prefix: string, filename: string): string {
+  const safe = sanitizeFilename(filename);
+  const random = Math.random().toString(36).slice(2, 10);
+  const stamp = Date.now().toString(36);
+  return `${prefix.replace(/\/+$/, "")}/${stamp}-${random}-${safe}`;
+}
+
+export async function presignPut(
+  prefix: string,
+  filename: string,
+  contentType: string,
+): Promise<PresignResult> {
+  const key = buildKey(prefix, filename);
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType,
+  });
+  const uploadUrl = await getSignedUrl(r2, command, {
+    expiresIn: UPLOAD_KEY_TTL_SECONDS,
+  });
+  return {
+    key,
+    uploadUrl,
+    publicUrl: publicUrlFor(key),
+    expiresIn: UPLOAD_KEY_TTL_SECONDS,
+  };
+}
+
+export async function presignMultipartCreate(
+  prefix: string,
+  filename: string,
+  contentType: string,
+): Promise<{
+  key: string;
+  uploadId: string;
+  publicUrl: string;
+}> {
+  const key = buildKey(prefix, filename);
+  const out = await r2.send(
+    new CreateMultipartUploadCommand({
+      Bucket: bucket,
+      Key: key,
+      ContentType: contentType,
+    }),
+  );
+  return {
+    key,
+    uploadId: out.UploadId!,
+    publicUrl: publicUrlFor(key),
+  };
+}
+
+export async function presignMultipartParts(
+  key: string,
+  uploadId: string,
+  partNumbers: number[],
+): Promise<{ partNumber: number; url: string }[]> {
+  return Promise.all(
+    partNumbers.map(async (partNumber) => {
+      const cmd = new UploadPartCommand({
+        Bucket: bucket,
+        Key: key,
+        UploadId: uploadId,
+        PartNumber: partNumber,
+      });
+      const url = await getSignedUrl(r2, cmd, {
+        expiresIn: UPLOAD_KEY_TTL_SECONDS,
+      });
+      return { partNumber, url };
+    }),
+  );
+}
+
+export async function presignMultipartComplete(
+  key: string,
+  uploadId: string,
+  parts: { ETag: string; PartNumber: number }[],
+) {
+  const sorted = [...parts].sort((a, b) => a.PartNumber - b.PartNumber);
+  await r2.send(
+    new CompleteMultipartUploadCommand({
+      Bucket: bucket,
+      Key: key,
+      UploadId: uploadId,
+      MultipartUpload: { Parts: sorted },
+    }),
+  );
+  return { publicUrl: publicUrlFor(key) };
+}
+
+/**
+ * Lazy / on-access replication. Returns the public CDN URL, copying the
+ * object from the private bucket into the CDN bucket on first access.
+ * Subsequent calls hit the CDN HEAD and skip the copy.
+ */
+export async function ensureCdnObject(key: string): Promise<{
+  publicUrl: string;
+  replicated: boolean;
+}> {
+  if (!cdnBucket || cdnBucket === bucket) {
+    return { publicUrl: publicUrlFor(key), replicated: false };
+  }
+  if (!cdnClient) {
+    if (!cdnAccessKeyId || !cdnSecretAccessKey || !cdnEndpoint) {
+      throw new Error(
+        `CDN bucket ${cdnBucket} configured but R2_CDN_* credentials/endpoint missing`,
+      );
+    }
+    throw new Error(`CDN client not initialized for bucket ${cdnBucket}`);
+  }
+  const exists = await cdnObjectExists(key);
+  if (exists) {
+    return { publicUrl: publicUrlFor(key), replicated: false };
+  }
+  await copyPrivateToCdn(key);
+  return { publicUrl: publicUrlFor(key), replicated: true };
+}
+
+async function cdnObjectExists(key: string): Promise<boolean> {
+  try {
+    await cdnClient!.send(
+      new HeadObjectCommand({ Bucket: cdnBucket, Key: key }),
+    );
+    return true;
+  } catch (err) {
+    if (
+      err instanceof NotFound ||
+      (err as { name?: string }).name === "NotFound"
+    ) {
+      return false;
+    }
+    const status = (err as { $metadata?: { httpStatusCode?: number } })
+      ?.$metadata?.httpStatusCode;
+    if (status === 404) return false;
+    throw err;
+  }
+}
+
+async function copyPrivateToCdn(key: string): Promise<void> {
+  try {
+    const obj = await r2.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+    );
+    if (!obj.Body) {
+      throw new Error(`Object ${key} not found in private bucket ${bucket}`);
+    }
+    const body =
+      obj.Body instanceof Buffer
+        ? obj.Body
+        : await obj.Body.transformToByteArray();
+    await cdnClient!.send(
+      new PutObjectCommand({
+        Bucket: cdnBucket,
+        Key: key,
+        Body: body,
+        ContentType: obj.ContentType,
+      }),
+    );
+  } catch (err) {
+    console.warn(
+      `[r2] failed to replicate ${key} to CDN bucket ${cdnBucket}:`,
+      err,
+    );
+    throw err;
+  }
+}
+
+export async function abortMultipart(key: string, uploadId: string) {
+  await r2.send(
+    new AbortMultipartUploadCommand({
+      Bucket: bucket,
+      Key: key,
+      UploadId: uploadId,
+    }),
+  );
+}
+
+export async function deleteObject(key: string) {
+  await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+/**
+ * Deletes an object from the private bucket and, if it exists there, from
+ * the public CDN bucket as well. Private delete is the source of truth;
+ * CDN delete failure is reported but never blocks the private delete.
+ */
+export async function deleteObjectFromBoth(key: string): Promise<{
+  privateDeleted: boolean;
+  cdnDeleted: boolean;
+  cdnSkipped: boolean;
+}> {
+  await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+  if (!cdnClient || !cdnBucket || cdnBucket === bucket) {
+    return { privateDeleted: true, cdnDeleted: false, cdnSkipped: true };
+  }
+  const exists = await cdnObjectExists(key);
+  if (!exists) {
+    return { privateDeleted: true, cdnDeleted: false, cdnSkipped: true };
+  }
+  try {
+    await cdnClient.send(
+      new DeleteObjectCommand({ Bucket: cdnBucket, Key: key }),
+    );
+    return { privateDeleted: true, cdnDeleted: true, cdnSkipped: false };
+  } catch (err) {
+    console.warn(
+      `[r2] failed to delete ${key} from CDN bucket ${cdnBucket}:`,
+      err,
+    );
+    return { privateDeleted: true, cdnDeleted: false, cdnSkipped: false };
+  }
+}
+
+/**
+ * Extract the R2 object key from a full URL (public or presigned). Returns
+ * null if the input is empty or not a parseable URL with a path.
+ *
+ * The presigned PUT/POST URL emitted by `getSignedUrl` is path-style when
+ * the client is configured with `forcePathStyle: true`, so its pathname is
+ * `/{bucket}/{key}`. We strip a leading `/{bucket}/` so the result is the
+ * raw key, regardless of whether the caller stored the presigned URL or the
+ * clean public URL in their database.
+ */
+export function keyFromUrl(
+  url: string,
+  bucketName: string = bucket,
+): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    let key = decodeURIComponent(parsed.pathname.replace(/^\/+/, ""));
+    if (bucketName) {
+      const prefix = `${bucketName}/`;
+      if (key.startsWith(prefix)) key = key.slice(prefix.length);
+    }
+    return key || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Best-effort batch delete. De-duplicates input, runs deletes in parallel,
+ * and reports per-key outcomes. Never throws — use this from cleanup paths
+ * that must not block the primary operation.
+ */
+export async function deleteObjects(
+  keys: Array<string | null | undefined>,
+): Promise<{ deleted: string[]; failed: string[] }> {
+  const unique = [
+    ...new Set(
+      keys.filter((k): k is string => typeof k === "string" && k.length > 0),
+    ),
+  ];
+  if (unique.length === 0) return { deleted: [], failed: [] };
+  const results = await Promise.allSettled(unique.map((k) => deleteObject(k)));
+  const deleted: string[] = [];
+  const failed: string[] = [];
+  results.forEach((r, i) => {
+    const key = unique[i];
+    if (!key) return;
+    if (r.status === "fulfilled") deleted.push(key);
+    else failed.push(key);
+  });
+  return { deleted, failed };
+}
+
+/**
+ * Best-effort batch delete across both the private bucket and the public
+ * CDN bucket. Per key: DELETE on private, then DELETE on CDN (no HEAD —
+ * R2 treats DeleteObject on a missing key as a no-op). Used by content
+ * cleanup paths that need to remove every reachable copy.
+ */
+export async function deleteObjectsFromBoth(
+  keys: Array<string | null | undefined>,
+): Promise<{ deleted: string[]; failed: string[] }> {
+  const unique = [
+    ...new Set(
+      keys.filter((k): k is string => typeof k === "string" && k.length > 0),
+    ),
+  ];
+  if (unique.length === 0) return { deleted: [], failed: [] };
+  const tasks = unique.flatMap((key) => {
+    const ops: Promise<unknown>[] = [
+      r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })),
+    ];
+    if (cdnClient && cdnBucket && cdnBucket !== bucket) {
+      ops.push(
+        cdnClient
+          .send(new DeleteObjectCommand({ Bucket: cdnBucket, Key: key }))
+          .catch((err) => {
+            console.warn(
+              `[r2] failed to delete ${key} from CDN bucket ${cdnBucket}:`,
+              err,
+            );
+          }),
+      );
+    }
+    return ops;
+  });
+  const results = await Promise.allSettled(tasks);
+  const deleted: string[] = [];
+  const failed: string[] = [];
+  unique.forEach((key) => {
+    const privateResult = results.shift();
+    if (privateResult?.status === "fulfilled") {
+      deleted.push(key);
+    } else {
+      failed.push(key);
+    }
+    results.shift();
+  });
+  return { deleted, failed };
+}
