@@ -177,3 +177,89 @@ export const getMarkdown: RequestHandler = asyncHandler(
     res.status(200).type("text/markdown; charset=utf-8").send(text);
   },
 );
+
+export const getQuizJson: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const item = await contentService.getContentById(id);
+    if (!item) throw new NotFoundError("Content not found");
+    if (item.type !== "Quiz" || !item.quizUrl) {
+      res
+        .status(400)
+        .type("text/plain")
+        .send("Content is not a quiz or has no quiz JSON file");
+      return;
+    }
+
+    const key = keyFromUrl(item.quizUrl);
+    if (!key) {
+      res.status(400).type("text/plain").send("Invalid quizUrl");
+      return;
+    }
+
+    let publicUrl = item.quizUrl;
+    try {
+      const ensured = await ensureCdnObject(key);
+      publicUrl = ensured.publicUrl;
+    } catch (err) {
+      console.warn(
+        `[content.getQuizJson] ensureCdnObject failed for ${key}:`,
+        err,
+      );
+    }
+
+    const upstream = await fetch(publicUrl);
+    if (!upstream.ok) {
+      res
+        .status(upstream.status)
+        .type("text/plain")
+        .send(`Failed to fetch quiz JSON: HTTP ${upstream.status}`);
+      return;
+    }
+    const text = await upstream.text();
+    res.status(200).type("application/json; charset=utf-8").send(text);
+  },
+);
+
+export const getCapstoneConfig: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const item = await contentService.getContentById(id);
+    if (!item) throw new NotFoundError("Content not found");
+    if (item.type !== "Capstone" || !item.capstone?.configUrl) {
+      res
+        .status(400)
+        .type("text/plain")
+        .send("Content is not a capstone or has no config file");
+      return;
+    }
+
+    const key = keyFromUrl(item.capstone.configUrl);
+    if (!key) {
+      res.status(400).type("text/plain").send("Invalid configUrl");
+      return;
+    }
+
+    let publicUrl = item.capstone.configUrl;
+    try {
+      const ensured = await ensureCdnObject(key);
+      publicUrl = ensured.publicUrl;
+    } catch (err) {
+      console.warn(
+        `[content.getCapstoneConfig] ensureCdnObject failed for ${key}:`,
+        err,
+      );
+    }
+
+    const upstream = await fetch(publicUrl);
+    if (!upstream.ok) {
+      res
+        .status(upstream.status)
+        .type("text/plain")
+        .send(`Failed to fetch capstone config: HTTP ${upstream.status}`);
+      return;
+    }
+    const text = await upstream.text();
+    res.status(200).type("text/markdown; charset=utf-8").send(text);
+  },
+);

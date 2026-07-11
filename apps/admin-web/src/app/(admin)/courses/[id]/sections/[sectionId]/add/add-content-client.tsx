@@ -39,6 +39,7 @@ import {
   buildInitialFormState,
   buildPayload,
   ContentFormBody,
+  resolveQuizUrl,
   useContentFormState,
   type FormState,
 } from "@/components/content-form";
@@ -360,7 +361,16 @@ function SingleFormView({
       textUrl = uploaded.url;
     }
 
-    const data = buildPayload({ ...state, textUrl });
+    let quizUrl = state.quizUrl;
+    if (state.type === "Quiz") {
+      const resolved = await resolveQuizUrl(state, uploadFile, (msg) =>
+        update("quizJsonError", msg),
+      );
+      if (resolved === false) return;
+      if (typeof resolved === "string") quizUrl = resolved;
+    }
+
+    const data = buildPayload({ ...state, textUrl, quizUrl });
     if (!data) {
       toast.error("Title is required");
       return;

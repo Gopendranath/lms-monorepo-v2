@@ -33,19 +33,17 @@ export function FilePicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const { upload, progress, uploading } = useFileUpload();
   const [error, setError] = useState<string | null>(null);
-  const sessionUploads = useRef<Set<string>>(new Set());
 
   async function handleSelect(file: File) {
     setError(null);
     const result = await upload(file, { kind });
     if (result) {
-      sessionUploads.current.add(result.url);
       onChange({ ...result, size: String(result.size) });
     } else setError("Upload failed. Please try again.");
   }
 
   function handleRemove() {
-    if (value && onRemove && sessionUploads.current.has(value.url)) {
+    if (value && onRemove) {
       onRemove(value);
     }
     onChange(null);
@@ -147,7 +145,6 @@ export function FileListPicker({
   const inputRef = useRef<HTMLInputElement>(null);
   const { upload, progress, uploading } = useFileUpload();
   const [error, setError] = useState<string | null>(null);
-  const sessionUploads = useRef<Set<string>>(new Set());
 
   async function handleSelect(list: FileList | null) {
     if (!list) return;
@@ -156,7 +153,6 @@ export function FileListPicker({
     for (const file of Array.from(list)) {
       const result = await upload(file, { kind });
       if (result) {
-        sessionUploads.current.add(result.url);
         next.push({ ...result, size: String(result.size) });
       }
     }
@@ -165,7 +161,7 @@ export function FileListPicker({
 
   function removeAt(idx: number) {
     const removed = files[idx];
-    if (removed && onRemove && sessionUploads.current.has(removed.url)) {
+    if (removed && onRemove) {
       onRemove(removed);
     }
     onChange(files.filter((_, i) => i !== idx));
@@ -262,7 +258,6 @@ export function LanguageMapPicker({
   const { upload, progress, uploading } = useFileUpload();
   const [newLang, setNewLang] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const sessionUploads = useRef<Set<string>>(new Set());
 
   async function handleAdd(file: File) {
     if (!newLang.trim()) {
@@ -275,14 +270,13 @@ export function LanguageMapPicker({
       setError("Upload failed");
       return;
     }
-    sessionUploads.current.add(result.url);
     onChange({ ...value, [newLang.trim().toLowerCase()]: result.url });
     setNewLang("");
   }
 
   function removeKey(key: string) {
     const url = value[key];
-    if (url && onRemove && sessionUploads.current.has(url)) {
+    if (url && onRemove) {
       onRemove({
         filename: key,
         size: "0",

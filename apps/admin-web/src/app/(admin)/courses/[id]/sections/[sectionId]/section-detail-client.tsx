@@ -59,6 +59,45 @@ const typeIcon: Record<string, React.ReactNode> = {
   Other: <span aria-hidden>📦</span>,
 };
 
+function editRouteFor(
+  courseId: string,
+  sectionId: string,
+  contentId: string,
+  type: string,
+): string | null {
+  switch (type) {
+    case "Text":
+      return `/courses/${courseId}/sections/${sectionId}/contents/${contentId}/edit-markdown`;
+    case "Quiz":
+      return `/courses/${courseId}/sections/${sectionId}/contents/${contentId}/edit-quiz`;
+    case "Capstone":
+      return `/courses/${courseId}/sections/${sectionId}/contents/${contentId}/edit-capstone`;
+    case "Supplementary":
+      return `/courses/${courseId}/sections/${sectionId}/contents/${contentId}/edit-supplementary`;
+    case "Other":
+      return `/courses/${courseId}/sections/${sectionId}/contents/${contentId}/edit-other`;
+    default:
+      return null;
+  }
+}
+
+function editTitleFor(type: string): string {
+  switch (type) {
+    case "Text":
+      return "Edit markdown";
+    case "Quiz":
+      return "Edit quiz JSON";
+    case "Capstone":
+      return "Edit capstone";
+    case "Supplementary":
+      return "Edit supplementary";
+    case "Other":
+      return "Edit content";
+    default:
+      return "Edit";
+  }
+}
+
 export function SectionDetailClient({
   courseId,
   sectionId,
@@ -236,12 +275,16 @@ export function SectionDetailClient({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      title={item.type === "Text" ? "Edit markdown" : "Edit"}
+                      title={editTitleFor(item.type)}
                       onClick={() => {
-                        if (item.type === "Text") {
-                          router.push(
-                            `/courses/${courseId}/sections/${sectionId}/contents/${item.id}/edit-markdown`,
-                          );
+                        const target = editRouteFor(
+                          courseId,
+                          sectionId,
+                          item.id,
+                          item.type,
+                        );
+                        if (target) {
+                          router.push(target);
                           return;
                         }
                         setEditingItem(item);

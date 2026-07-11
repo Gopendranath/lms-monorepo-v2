@@ -1,8 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import Image from "next/image";
-import { Loader2, Plus, Trash2, Upload, Video, X } from "lucide-react";
+import {
+  Clipboard,
+  FileJson,
+  Loader2,
+  ListChecks,
+  Plus,
+  Trash2,
+  Upload,
+  Video,
+  X,
+} from "lucide-react";
 import { Button } from "@lms/ui/components/button";
 import { Input } from "@lms/ui/components/input";
 import { Label } from "@lms/ui/components/label";
@@ -30,12 +41,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@lms/ui/components/dialog";
-import { Field, FieldLabel } from "@lms/ui/components/field";
 import {
   FileListPicker,
   FilePicker,
   LanguageMapPicker,
 } from "@/components/file-picker";
+import {
+  QuizJsonEditor,
+  QuizManualEditor,
+  buildQuizJson,
+  jsonToQuizDraft,
+  newQuizDraft,
+  validateQuizJsonString,
+  type QuizDraftMeta,
+  type QuizDraftQuestions,
+} from "@/components/quiz-editor";
 import { useFileUpload } from "@/hooks/use-uploads";
 import { api } from "@/lib/api";
 import {
@@ -48,6 +68,8 @@ import {
   type TimelineInput,
   type UpdateContentInput,
 } from "@/hooks/use-contents";
+import { RichDescriptionField } from "@/components/markdown-text-editor";
+import { QUIZ_JSON_DEMO } from "@lms/types";
 
 // ──────────────────────────────────────────
 // Form state + payload (shared by dialog + inline)
@@ -71,6 +93,11 @@ export interface FormState {
   textUrl: string;
   textEditor: string;
   // Quiz
+  quizMode: "manual" | "json";
+  quizMeta: QuizDraftMeta;
+  quizQuestions: QuizDraftQuestions;
+  quizJsonText: string;
+  quizJsonError: string;
   quizUrl: string;
   attempts: string;
   // Capstone
@@ -137,6 +164,17 @@ export function buildInitialFormState(
       })) ?? [],
     textUrl: content?.textUrl ?? "",
     textEditor: "",
+    quizMode: "manual",
+    quizMeta: (() => {
+      const draft = newQuizDraft();
+      return draft.meta;
+    })(),
+    quizQuestions: (() => {
+      const draft = newQuizDraft();
+      return draft.questions;
+    })(),
+    quizJsonText: "",
+    quizJsonError: "",
     quizUrl: content?.quizUrl ?? "",
     attempts: content?.attempts != null ? String(content.attempts) : "",
     capstoneConfig: content?.capstone?.configUrl
@@ -341,6 +379,74 @@ export function useContentFormState(initial: FormState) {
 }
 
 // ──────────────────────────────────────────
+// Quiz resolution: draft → JSON → R2 upload
+// ──────────────────────────────────────────
+
+type UploadFn = (
+  file: File,
+  opts: { kind: "quiz-json" },
+) => Promise<{ url: string } | null>;
+
+export async function resolveQuizUrl(
+  state: FormState,
+  uploadFile: UploadFn,
+  setJsonError: (msg: string) => void,
+): Promise<string | false | undefined> {
+  if (state.type !== "Quiz") return undefined;
+
+  if (state.quizMode === "manual") {
+    const result = buildQuizJson(state.quizMeta, state.quizQuestions);
+    if (!result.ok || !result.json) {
+      setJsonError(
+        result.errors[0]?.message ??
+          "Quiz is incomplete; fix the errors and try again.",
+      );
+      toast.error("Fix quiz errors before saving");
+      return false;
+    }
+    return uploadQuizJsonFile(state, result.json, uploadFile);
+  }
+
+  // JSON mode: textarea takes precedence over FilePicker/URL when present
+  const trimmed = state.quizJsonText.trim();
+  if (trimmed.length > 0) {
+    const parsed = validateQuizJsonString(trimmed);
+    if (!parsed.ok || !parsed.data) {
+      setJsonError(parsed.error ?? "Invalid quiz JSON");
+      toast.error(parsed.error ?? "Invalid quiz JSON");
+      return false;
+    }
+    return uploadQuizJsonFile(state, parsed.data, uploadFile);
+  }
+
+  return state.quizUrl.trim() || undefined;
+}
+
+async function uploadQuizJsonFile(
+  state: FormState,
+  json: { title: string },
+  uploadFile: UploadFn,
+): Promise<string | false> {
+  const slug =
+    state.title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") ||
+    json.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") ||
+    "quiz";
+  const file = new File([JSON.stringify(json, null, 2)], `${slug}.json`, {
+    type: "application/json",
+  });
+  const uploaded = await uploadFile(file, { kind: "quiz-json" });
+  if (!uploaded) return false;
+  return uploaded.url;
+}
+
+// ──────────────────────────────────────────
 // Form body — used both in the dialog and inline
 // ──────────────────────────────────────────
 
@@ -479,13 +585,25 @@ export function ContentFormBody({
       {state.type !== "Text" && state.type !== "Quiz" && (
         <div className="space-y-2">
           <Label htmlFor="content-description">Description</Label>
-          <Textarea
-            id="content-description"
-            value={state.description}
-            onChange={(e) => update("description", e.target.value)}
-            placeholder="Optional description (markdown supported)"
-            rows={3}
-          />
+          {state.type === "Capstone" ||
+          state.type === "Supplementary" ||
+          state.type === "Other" ? (
+            <RichDescriptionField
+              value={state.description}
+              onChange={(v) => update("description", v)}
+              id="content-description"
+              placeholder="Write a description, or load from a markdown file / URL…"
+              rows={8}
+            />
+          ) : (
+            <Textarea
+              id="content-description"
+              value={state.description}
+              onChange={(e) => update("description", e.target.value)}
+              placeholder="Optional description (markdown supported)"
+              rows={3}
+            />
+          )}
         </div>
       )}
 
@@ -817,35 +935,143 @@ function TextFields({ state, update, onRemoveUpload }: FieldProps) {
 }
 
 function QuizFields({ state, update, onRemoveUpload }: FieldProps) {
+  const setMode = (mode: "manual" | "json") => update("quizMode", mode);
+  const setMeta = (meta: QuizDraftMeta) => update("quizMeta", meta);
+  const setQuestions = (q: QuizDraftQuestions) => update("quizQuestions", q);
+  const setJsonText = (text: string) => {
+    update("quizJsonText", text);
+    update("quizJsonError", "");
+  };
+  const [demoCopied, setDemoCopied] = useState(false);
+
+  async function handleCopyDemo() {
+    try {
+      await navigator.clipboard.writeText(
+        JSON.stringify(QUIZ_JSON_DEMO, null, 2),
+      );
+      setDemoCopied(true);
+      setTimeout(() => setDemoCopied(false), 1500);
+    } catch {
+      toast.error("Copy failed — check browser permissions");
+    }
+  }
+
+  function handleFormatJson() {
+    const result = validateQuizJsonString(state.quizJsonText);
+    if (result.ok && result.data) {
+      update("quizJsonText", JSON.stringify(result.data, null, 2));
+      update("quizJsonError", "");
+    } else {
+      update("quizJsonError", result.error ?? "Invalid JSON");
+    }
+  }
+
+  function handleLoadJsonToManual() {
+    const result = validateQuizJsonString(state.quizJsonText);
+    if (!result.ok || !result.data) {
+      update("quizJsonError", result.error ?? "Invalid JSON");
+      return;
+    }
+    const draft = jsonToQuizDraft(result.data);
+    update("quizMeta", draft.meta);
+    update("quizQuestions", draft.questions);
+    update("quizJsonError", "");
+    setMode("manual");
+  }
+
   return (
-    <div className="space-y-2">
-      <FilePicker
-        label="Quiz JSON"
-        description="Upload the quiz definition as a JSON file."
-        kind="quiz-json"
-        accept=".json,application/json"
-        value={
-          state.quizUrl
-            ? {
-                filename: "Quiz JSON",
-                size: "0",
-                filetype: "application/json",
-                url: state.quizUrl,
-              }
-            : null
-        }
-        onChange={(f) => update("quizUrl", f?.url ?? "")}
-        onRemove={onRemoveUpload}
-      />
-      <div className="space-y-2">
-        <Label htmlFor="quiz-url">or paste quiz URL</Label>
-        <Input
-          id="quiz-url"
-          value={state.quizUrl}
-          onChange={(e) => update("quizUrl", e.target.value)}
-          placeholder="https://..."
-        />
-      </div>
+    <div className="space-y-4">
+      <Tabs
+        value={state.quizMode}
+        onValueChange={(v) => setMode(v as "manual" | "json")}
+      >
+        <TabsList className="h-7 w-fit p-0.5">
+          <TabsTrigger
+            value="manual"
+            className="cursor-pointer px-2 py-0.5 text-xs"
+          >
+            <ListChecks className="size-3" /> Build
+          </TabsTrigger>
+          <TabsTrigger
+            value="json"
+            className="cursor-pointer px-2 py-0.5 text-xs"
+          >
+            <FileJson className="size-3" /> JSON
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="manual" className="pt-4">
+          <QuizManualEditor
+            meta={state.quizMeta}
+            questions={state.quizQuestions}
+            onMetaChange={setMeta}
+            onQuestionsChange={setQuestions}
+          />
+          <p className="mt-3 text-xs text-muted-foreground">
+            The form converts your questions to a quiz JSON file and uploads it
+            to storage on save.
+          </p>
+        </TabsContent>
+        <TabsContent value="json" className="space-y-4 pt-4">
+          <FilePicker
+            label="Quiz JSON"
+            description="Upload the quiz definition as a JSON file."
+            kind="quiz-json"
+            accept=".json,application/json"
+            value={
+              state.quizUrl
+                ? {
+                    filename: "Quiz JSON",
+                    size: "0",
+                    filetype: "application/json",
+                    url: state.quizUrl,
+                  }
+                : null
+            }
+            onChange={(f) => update("quizUrl", f?.url ?? "")}
+            onRemove={onRemoveUpload}
+          />
+          <div className="space-y-2">
+            <Label htmlFor="quiz-url">or paste existing quiz URL</Label>
+            <Input
+              id="quiz-url"
+              value={state.quizUrl}
+              onChange={(e) => update("quizUrl", e.target.value)}
+              placeholder="https://..."
+            />
+          </div>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center" aria-hidden>
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                or paste JSON directly
+              </span>
+            </div>
+          </div>
+          <QuizJsonEditor
+            value={state.quizJsonText}
+            onChange={setJsonText}
+            error={state.quizJsonError}
+            onFormat={handleFormatJson}
+            onCopyDemo={handleCopyDemo}
+            demoCopied={demoCopied}
+          />
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleLoadJsonToManual}
+              disabled={!state.quizJsonText.trim()}
+            >
+              <Clipboard className="mr-1 size-3" />
+              Load into manual editor
+            </Button>
+          </div>
+        </TabsContent>
+      </Tabs>
+
       <div className="space-y-2">
         <Label htmlFor="quiz-attempts">Max attempts (optional)</Label>
         <Input
@@ -889,15 +1115,6 @@ function CapstoneFields({ state, update, onRemoveUpload }: FieldProps) {
 function SupplementaryFields({ state, update, onRemoveUpload }: FieldProps) {
   return (
     <div className="space-y-4">
-      <Field>
-        <FieldLabel>Short markdown description</FieldLabel>
-        <Textarea
-          value={state.description}
-          onChange={(e) => update("description", e.target.value)}
-          placeholder="Optional description (markdown supported)"
-          rows={3}
-        />
-      </Field>
       <FileListPicker
         label="Supplement files"
         description="PDFs, documents, images, etc."
@@ -914,15 +1131,6 @@ function SupplementaryFields({ state, update, onRemoveUpload }: FieldProps) {
 function OtherFields({ state, update, onRemoveUpload }: FieldProps) {
   return (
     <div className="space-y-4">
-      <Field>
-        <FieldLabel>Short markdown description</FieldLabel>
-        <Textarea
-          value={state.description}
-          onChange={(e) => update("description", e.target.value)}
-          placeholder="Optional description (markdown supported)"
-          rows={3}
-        />
-      </Field>
       <FileListPicker
         label="Other files"
         description="Any file type."
@@ -982,7 +1190,6 @@ function ThumbnailField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { upload, progress, uploading } = useFileUpload();
-  const sessionUploads = useRef<Set<string>>(new Set());
   const ensuredRef = useRef<Set<string>>(new Set());
   const [imgSrc, setImgSrc] = useState<string | null>(value?.url ?? null);
 
@@ -993,13 +1200,12 @@ function ThumbnailField({
   async function handleSelect(file: File) {
     const result = await upload(file, { kind: "video-thumbnail" });
     if (result) {
-      sessionUploads.current.add(result.url);
       onChange({ ...result, size: String(result.size) });
     }
   }
 
   function handleRemove() {
-    if (value && onRemove && sessionUploads.current.has(value.url)) {
+    if (value && onRemove) {
       onRemove(value);
     }
     onChange(null);
@@ -1157,7 +1363,21 @@ export function ContentForm({
       }
     }
 
-    const stateWithUrl: FormState = { ...state, textUrl };
+    let quizUrl = state.quizUrl;
+    if (state.type === "Quiz") {
+      setEditorUploading(true);
+      try {
+        const resolved = await resolveQuizUrl(state, uploadFile, (msg) => {
+          update("quizJsonError", msg);
+        });
+        if (resolved === false) return;
+        if (typeof resolved === "string") quizUrl = resolved;
+      } finally {
+        setEditorUploading(false);
+      }
+    }
+
+    const stateWithUrl: FormState = { ...state, textUrl, quizUrl };
     if (isEditing) {
       onUpdate?.(buildUpdatePayload(stateWithUrl));
       return;

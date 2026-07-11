@@ -42,5 +42,15 @@ router.get(
   requirePermission("content", "read"),
   contentController.getMarkdown,
 );
+router.get(
+  "/:id/quiz-json",
+  requirePermission("content", "read"),
+  contentController.getQuizJson,
+);
+router.get(
+  "/:id/capstone-config",
+  requirePermission("content", "read"),
+  contentController.getCapstoneConfig,
+);
 
 export default router;
