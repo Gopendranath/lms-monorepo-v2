@@ -305,38 +305,39 @@ export async function updateContent(
         },
         select: { id: true },
       });
+
       if (collision) {
-        // Move the colliding row out of the way, but keep this row's original
-        // order temporarily so the unique constraint holds. We rotate the
-        // window: [target..current) shifts by +1, current goes to target.
-        const toShift = await tx.content.findMany({
-          where: {
-            sectionId: existing.sectionId,
-            order: { gte: data.order, lt: existing.order },
-            id: { not: id },
-          },
-          select: { id: true, order: true },
-          orderBy: { order: "asc" },
+        // Swap this row with the one at the target. 2-phase write with
+        // distinct negative temps so the unique (sectionId, order) constraint
+        // holds throughout the transaction. Works for both up and down moves.
+        await tx.content.update({
+          where: { id: collision.id },
+          data: { order: -1 },
         });
-        for (let i = 0; i < toShift.length; i++) {
-          const row = toShift[i]!;
-          await tx.content.update({
-            where: { id: row.id },
-            data: { order: -(row.order + 1) },
-          });
-        }
-        for (let i = 0; i < toShift.length; i++) {
-          const row = toShift[i]!;
-          await tx.content.update({
-            where: { id: row.id },
-            data: { order: row.order + 1 },
-          });
-        }
+        await tx.content.update({
+          where: { id },
+          data: { order: -2 },
+        });
+        await tx.content.update({
+          where: { id },
+          data: { order: data.order },
+        });
+        await tx.content.update({
+          where: { id: collision.id },
+          data: { order: existing.order },
+        });
+      } else {
+        // Empty target slot. 2-phase to avoid a transient violation if
+        // another row briefly held `data.order` between read and write.
+        await tx.content.update({
+          where: { id },
+          data: { order: -1 },
+        });
+        await tx.content.update({
+          where: { id },
+          data: { order: data.order },
+        });
       }
-      await tx.content.update({
-        where: { id },
-        data: { order: data.order },
-      });
     });
   }
 

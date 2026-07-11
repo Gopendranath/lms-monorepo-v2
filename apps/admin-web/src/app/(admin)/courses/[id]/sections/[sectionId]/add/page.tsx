@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@lms/ui/components/button";
-import { serverFetch } from "@/lib/server-api";
+import { serverFetch, ServerApiError } from "@/lib/server-api";
 import { AddContentClient } from "./add-content-client";
 import type { Section } from "@/hooks/use-courses";
 
@@ -18,8 +18,9 @@ export default async function AddContentPage({ params }: AddContentPageProps) {
     section = await serverFetch<Section>(
       `/admin/courses/${id}/sections/${sectionId}`,
     );
-  } catch {
-    notFound();
+  } catch (err) {
+    if (err instanceof ServerApiError && err.status === 404) notFound();
+    throw err;
   }
 
   return (

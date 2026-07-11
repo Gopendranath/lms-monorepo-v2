@@ -1,7 +1,10 @@
 import type { Request, RequestHandler, Response } from "express";
 import { asyncHandler } from "../../lib/async-handler.js";
 import { validate } from "../../middleware/validate.js";
-import { updateUserPermissionsSchema } from "@lms/types";
+import {
+  listUsersWithPermissionsQuerySchema,
+  updateUserPermissionsSchema,
+} from "@lms/types";
 import * as permissionService from "../../services/admin/permission.service.js";
 
 export const me: RequestHandler = asyncHandler(
@@ -13,12 +16,15 @@ export const me: RequestHandler = asyncHandler(
   },
 );
 
-export const listUsers: RequestHandler = asyncHandler(
-  async (_req: Request, res: Response) => {
-    const users = await permissionService.listAllUsersWithPermissions();
+export const listUsers: RequestHandler[] = [
+  validate(listUsersWithPermissionsQuerySchema, "query"),
+  asyncHandler(async (req: Request, res: Response) => {
+    const users = await permissionService.listAllUsersWithPermissions(
+      req.query as never,
+    );
     res.status(200).json({ success: true, data: users });
-  },
-);
+  }),
+];
 
 export const getUser: RequestHandler = asyncHandler(
   async (req: Request, res: Response) => {

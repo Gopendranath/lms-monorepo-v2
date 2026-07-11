@@ -2,6 +2,9 @@ import type { IncomingHttpHeaders } from "node:http";
 import type { RequestHandler } from "express";
 import { auth } from "../lib/auth.js";
 import { UnauthorizedError } from "../lib/errors.js";
+import { logger } from "../lib/logger.js";
+
+const SESSION_COOKIE_NAME = "better-auth.session_token";
 
 function toWebHeaders(nodeHeaders: IncomingHttpHeaders): Headers {
   const web = new Headers();
@@ -16,12 +19,14 @@ function toWebHeaders(nodeHeaders: IncomingHttpHeaders): Headers {
   return web;
 }
 
-export const requireAuth: RequestHandler = async (req, _res, next) => {
+export const requireAuth: RequestHandler = async (req, res, next) => {
   const session = await auth.api.getSession({
     headers: toWebHeaders(req.headers),
   });
 
   if (!session) {
+    logger.debug({ url: req.url }, "auth: no session, clearing stale cookie");
+    res.clearCookie(SESSION_COOKIE_NAME, { path: "/" });
     return next(new UnauthorizedError("Authentication required"));
   }
 

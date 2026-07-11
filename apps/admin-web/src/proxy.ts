@@ -1,19 +1,52 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
 
-export function proxy(request: NextRequest) {
-  const sessionCookie = getSessionCookie(request);
+const SESSION_COOKIE_NAME = "better-auth.session_token";
+const PUBLIC_PATHS = new Set(["/login"]);
 
-  if (!sessionCookie && !request.nextUrl.pathname.startsWith("/login")) {
-    return NextResponse.redirect(new URL("/login", request.url));
+async function verifySession(request: NextRequest): Promise<boolean> {
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return false;
+  try {
+    const res = await fetch(new URL("/api/auth/get-session", request.url), {
+      headers: { cookie },
+      cache: "no-store",
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { user?: unknown } | null;
+    return Boolean(data?.user);
+  } catch {
+    return false;
+  }
+}
+
+function clearAuthCookie(response: NextResponse) {
+  response.cookies.set(SESSION_COOKIE_NAME, "", { path: "/", maxAge: 0 });
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const isPublic = PUBLIC_PATHS.has(pathname);
+
+  const hasValidSession = await verifySession(request);
+
+  if (!hasValidSession && !isPublic) {
+    const loginUrl = new URL("/login", request.url);
+    if (pathname !== "/") {
+      loginUrl.searchParams.set("from", pathname + search);
+    }
+    const response = NextResponse.redirect(loginUrl);
+    clearAuthCookie(response);
+    return response;
   }
 
-  if (sessionCookie && request.nextUrl.pathname.startsWith("/login")) {
+  if (hasValidSession && isPublic) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname + search);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {

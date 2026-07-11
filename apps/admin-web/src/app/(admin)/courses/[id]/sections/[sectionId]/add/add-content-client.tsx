@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  File,
+  File as FileIcon,
   FileText,
   Film,
   ListChecks,
@@ -31,7 +31,9 @@ import {
   type UploadTask,
 } from "@/stores/upload-store";
 import { api } from "@/lib/api";
+import { useFileUpload } from "@/hooks/use-uploads";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { queryKeys } from "@/hooks/query-keys";
 import {
   buildInitialFormState,
@@ -81,7 +83,7 @@ const typeMeta: Record<
   },
   Other: {
     label: "Other",
-    icon: <File className="size-5" />,
+    icon: <FileIcon className="size-5" />,
     description: "Any other file type that doesn't fit the categories above.",
   },
 };
@@ -335,14 +337,30 @@ function SingleFormView({
   type: ContentType;
 }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [isPending, setIsPending] = useState(false);
-  const [seed, setSeed] = useState<FormState>(() =>
-    buildInitialFormState(null, type),
-  );
+  const [seed] = useState<FormState>(() => buildInitialFormState(null, type));
   const { state, update } = useContentFormState(seed);
+  const { upload: uploadFile } = useFileUpload();
 
   async function handleSubmit() {
-    const data = buildPayload(state);
+    let textUrl = state.textUrl;
+    if (state.type === "Text" && state.textEditor.trim().length > 0) {
+      const slug =
+        state.title
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "") || "text-content";
+      const file = new File([state.textEditor], `${slug}.md`, {
+        type: "text/markdown",
+      });
+      const uploaded = await uploadFile(file, { kind: "text-markdown" });
+      if (!uploaded) return;
+      textUrl = uploaded.url;
+    }
+
+    const data = buildPayload({ ...state, textUrl });
     if (!data) {
       toast.error("Title is required");
       return;
@@ -359,7 +377,7 @@ function SingleFormView({
         queryKey: queryKeys.sections.all(courseId),
       });
       toast.success(`${typeMeta[type].label} content created`);
-      setSeed(buildInitialFormState(null, type));
+      router.push(`/courses/${courseId}/sections/${sectionId}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to create");
     } finally {

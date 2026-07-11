@@ -13,6 +13,7 @@ import {
   type ReorderContentsInput,
   type UpdateContentInput,
 } from "@lms/types";
+import { ensureCdnObject, keyFromUrl } from "@lms/object";
 import * as contentService from "../../services/admin/content.service.js";
 
 // ──────────────────────────────────────────
@@ -133,3 +134,46 @@ export const move: RequestHandler[] = [
     res.status(200).json({ success: true, data: items });
   }),
 ];
+
+export const getMarkdown: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const item = await contentService.getContentById(id);
+    if (!item) throw new NotFoundError("Content not found");
+    if (item.type !== "Text" || !item.textUrl) {
+      res
+        .status(400)
+        .type("text/plain")
+        .send("Content is not text or has no markdown file");
+      return;
+    }
+
+    const key = keyFromUrl(item.textUrl);
+    if (!key) {
+      res.status(400).type("text/plain").send("Invalid textUrl");
+      return;
+    }
+
+    let publicUrl = item.textUrl;
+    try {
+      const ensured = await ensureCdnObject(key);
+      publicUrl = ensured.publicUrl;
+    } catch (err) {
+      console.warn(
+        `[content.getMarkdown] ensureCdnObject failed for ${key}:`,
+        err,
+      );
+    }
+
+    const upstream = await fetch(publicUrl);
+    if (!upstream.ok) {
+      res
+        .status(upstream.status)
+        .type("text/plain")
+        .send(`Failed to fetch markdown: HTTP ${upstream.status}`);
+      return;
+    }
+    const text = await upstream.text();
+    res.status(200).type("text/markdown; charset=utf-8").send(text);
+  },
+);

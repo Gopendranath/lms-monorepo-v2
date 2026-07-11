@@ -115,9 +115,9 @@
     "semantic_hash": "12abb6e54419031ea3201c8506fa3ec1"
   },
   "apps/admin-web/next-env.d.ts": {
-    "mtime": 1783619144.227015,
-    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
-    "semantic_hash": "d0f8375ae1199dc7acd3977fc33b78b8"
+    "mtime": 1783634983.1531825,
+    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
+    "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
   },
   "apps/admin-web/next.config.ts": {
     "mtime": 1783630875.8271577,
@@ -135,9 +135,9 @@
     "semantic_hash": "239f3ebf717465dc636818a1a619398d"
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/course-detail-client.tsx": {
-    "mtime": 1783552433.0776782,
-    "ast_hash": "9a961320182d3be7d0fd0c8077b64db1",
-    "semantic_hash": "9a961320182d3be7d0fd0c8077b64db1"
+    "mtime": 1783634774.389895,
+    "ast_hash": "da635b4205af569088d75a600c8a7209",
+    "semantic_hash": "da635b4205af569088d75a600c8a7209"
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/page.tsx": {
     "mtime": 1783543324.084467,
@@ -160,9 +160,9 @@
     "semantic_hash": "ab0f9b8feb003b2a14b1d788583ee770"
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/section-detail-client.tsx": {
-    "mtime": 1783630875.973775,
-    "ast_hash": "0e505aa22333d34443e6cdfaabf6714a",
-    "semantic_hash": "0e505aa22333d34443e6cdfaabf6714a"
+    "mtime": 1783634726.3388355,
+    "ast_hash": "504782284e2f4ff770f3837c5f6dfe39",
+    "semantic_hash": "504782284e2f4ff770f3837c5f6dfe39"
   },
   "apps/admin-web/src/app/(admin)/courses/courses-client.tsx": {
     "mtime": 1783543974.3890939,
@@ -340,14 +340,14 @@
     "semantic_hash": "d4612603c9ff44d9fa47527428e7bd2a"
   },
   "apps/admin-web/src/hooks/use-contents.ts": {
-    "mtime": 1783630876.1474512,
-    "ast_hash": "625c08892d8db9069313eae1b8f23d13",
-    "semantic_hash": "625c08892d8db9069313eae1b8f23d13"
+    "mtime": 1783767988.1896217,
+    "ast_hash": "16edf5e1a97f32dfdd191a92a843b59b",
+    "semantic_hash": "16edf5e1a97f32dfdd191a92a843b59b"
   },
   "apps/admin-web/src/hooks/use-courses.ts": {
-    "mtime": 1783552407.6191678,
-    "ast_hash": "e68d6101a77dae6c55c875782bf4c058",
-    "semantic_hash": "e68d6101a77dae6c55c875782bf4c058"
+    "mtime": 1783634739.119184,
+    "ast_hash": "a97033cf34023dbf29c28d81630af4b0",
+    "semantic_hash": "a97033cf34023dbf29c28d81630af4b0"
   },
   "apps/admin-web/src/hooks/use-current-user.ts": {
     "mtime": 1783467187.9975545,
@@ -565,9 +565,9 @@
     "semantic_hash": "1f2576e0aff17b12a286348bbf6116d6"
   },
   "apps/server/src/controllers/admin/content.controller.ts": {
-    "mtime": 1783553793.1830604,
-    "ast_hash": "41125cffa93ce949d9b186d9d8754941",
-    "semantic_hash": "41125cffa93ce949d9b186d9d8754941"
+    "mtime": 1783634638.3599832,
+    "ast_hash": "7e8fc0340934f9b07c6ec603239e6399",
+    "semantic_hash": "7e8fc0340934f9b07c6ec603239e6399"
   },
   "apps/server/src/controllers/admin/course.controller.ts": {
     "mtime": 1783548782.7624755,
@@ -590,9 +590,9 @@
     "semantic_hash": "59bda207f64fd1304a93672a22473525"
   },
   "apps/server/src/controllers/admin/section.controller.ts": {
-    "mtime": 1783543974.5929112,
-    "ast_hash": "831cda01611c314cd6a35a35d92b7ff5",
-    "semantic_hash": "831cda01611c314cd6a35a35d92b7ff5"
+    "mtime": 1783634650.0761378,
+    "ast_hash": "c16be86139cdf9653ffdd621ca92716d",
+    "semantic_hash": "c16be86139cdf9653ffdd621ca92716d"
   },
   "apps/server/src/controllers/admin/system.controller.ts": {
     "mtime": 1783444780.57901,
@@ -625,9 +625,9 @@
     "semantic_hash": "088ff3fb7648c165c12d0ddce5c8a5c6"
   },
   "apps/server/src/lib/errors.ts": {
-    "mtime": 1783467187.7317214,
-    "ast_hash": "7fd696d746cba52809fd53848e694754",
-    "semantic_hash": "7fd696d746cba52809fd53848e694754"
+    "mtime": 1783634539.4009502,
+    "ast_hash": "a9e13907de81d29a813b9e6e16d2ac3f",
+    "semantic_hash": "a9e13907de81d29a813b9e6e16d2ac3f"
   },
   "apps/server/src/lib/logger.ts": {
     "mtime": 1783297806.2984147,
@@ -690,14 +690,14 @@
     "semantic_hash": "6b400ca3cb81c6a3e59aff2a31576c51"
   },
   "apps/server/src/routes/admin/content.ts": {
-    "mtime": 1783630876.2884815,
-    "ast_hash": "f13b9a9de5e6730ac88a081ab54aedbb",
-    "semantic_hash": "f13b9a9de5e6730ac88a081ab54aedbb"
+    "mtime": 1783634655.3474238,
+    "ast_hash": "7ef22dba0c8cd536dcae5427b24ba16f",
+    "semantic_hash": "7ef22dba0c8cd536dcae5427b24ba16f"
   },
   "apps/server/src/routes/admin/courses.ts": {
-    "mtime": 1783553805.9739766,
-    "ast_hash": "2e1e2c8c350e9145a75b39805966fbda",
-    "semantic_hash": "2e1e2c8c350e9145a75b39805966fbda"
+    "mtime": 1783634667.0327888,
+    "ast_hash": "a4f7e05775e074b3b9eb79f2216ad55e",
+    "semantic_hash": "a4f7e05775e074b3b9eb79f2216ad55e"
   },
   "apps/server/src/routes/admin/enrollments.ts": {
     "mtime": 1783548337.0512486,
@@ -760,9 +760,9 @@
     "semantic_hash": "a5c54c0198e362306c63facc7cc00069"
   },
   "apps/server/src/services/admin/content.service.ts": {
-    "mtime": 1783630876.3235023,
-    "ast_hash": "5be62d5a60bded01f43ccedb96a188d6",
-    "semantic_hash": "5be62d5a60bded01f43ccedb96a188d6"
+    "mtime": 1783767988.3630116,
+    "ast_hash": "5b02f1dd2076de10d1376f3cf726635d",
+    "semantic_hash": "5b02f1dd2076de10d1376f3cf726635d"
   },
   "apps/server/src/services/admin/course.service.ts": {
     "mtime": 1783610370.1895025,
@@ -785,9 +785,9 @@
     "semantic_hash": "c560eaec77446f7a080dfe63c32e3ede"
   },
   "apps/server/src/services/admin/section.service.ts": {
-    "mtime": 1783610334.3939679,
-    "ast_hash": "4074a46e75308a1b18b132ad0e711031",
-    "semantic_hash": "4074a46e75308a1b18b132ad0e711031"
+    "mtime": 1783767988.3890758,
+    "ast_hash": "ea78626afc8c462983ec1d25c4916475",
+    "semantic_hash": "ea78626afc8c462983ec1d25c4916475"
   },
   "apps/server/src/services/admin/system.service.ts": {
     "mtime": 1783444780.852203,
@@ -888,16 +888,6 @@
     "mtime": 1783450692.8874452,
     "ast_hash": "54df1f5d5572e0cba22ffe5a28071969",
     "semantic_hash": "54df1f5d5572e0cba22ffe5a28071969"
-  },
-  "packages/db/prisma/migrations/20260707152952_admin_routes/migration.sql": {
-    "mtime": 1783438192.5948982,
-    "ast_hash": "6ce2fc80614e5f0cb2e98c144cb9b249",
-    "semantic_hash": "6ce2fc80614e5f0cb2e98c144cb9b249"
-  },
-  "packages/db/prisma/migrations/20260707185939_seed_setup/migration.sql": {
-    "mtime": 1783450779.8808992,
-    "ast_hash": "3bfb17ad2ec1d480013fd7cd396b421f",
-    "semantic_hash": "3bfb17ad2ec1d480013fd7cd396b421f"
   },
   "packages/db/prisma/seed.ts": {
     "mtime": 1783468901.8207598,
@@ -1065,14 +1055,14 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "packages/types/src/schemas/content.ts": {
-    "mtime": 1783630876.7221694,
-    "ast_hash": "593f336da0f3be6e533239d895874368",
-    "semantic_hash": "593f336da0f3be6e533239d895874368"
+    "mtime": 1783634512.7650778,
+    "ast_hash": "8eaf4c5f0fd22504e2d238b428c646f9",
+    "semantic_hash": "8eaf4c5f0fd22504e2d238b428c646f9"
   },
   "packages/types/src/schemas/course.ts": {
-    "mtime": 1783543974.7526674,
-    "ast_hash": "2e73d0b325921380843e4fafc0facebf",
-    "semantic_hash": "2e73d0b325921380843e4fafc0facebf"
+    "mtime": 1783634522.5692127,
+    "ast_hash": "533003e833df63d28f9c9705c3c9c5c5",
+    "semantic_hash": "533003e833df63d28f9c9705c3c9c5c5"
   },
   "packages/types/src/schemas/permission.ts": {
     "mtime": 1783548382.2644355,
@@ -1633,5 +1623,10 @@
     "mtime": 1783624915.1074777,
     "ast_hash": "5caca2c090be6c925467d4ea349d9a32",
     "semantic_hash": "5caca2c090be6c925467d4ea349d9a32"
+  },
+  "packages/db/prisma/migrations/20260709222321_init/migration.sql": {
+    "mtime": 1783635801.1743002,
+    "ast_hash": "9c9922fcaf8ffdd49acb93442a46025b",
+    "semantic_hash": "9c9922fcaf8ffdd49acb93442a46025b"
   }
 }

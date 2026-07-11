@@ -37,5 +37,10 @@ router.post(
   requirePermission("content", "update"),
   ...contentController.move,
 );
+router.get(
+  "/:id/markdown",
+  requirePermission("content", "read"),
+  contentController.getMarkdown,
+);
 
 export default router;

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@lms/ui/components/button";
-import { serverFetch } from "@/lib/server-api";
+import { serverFetch, ServerApiError } from "@/lib/server-api";
 import { UserDetailClient } from "./user-detail-client";
 import type { User } from "@/hooks/use-users";
 
@@ -16,8 +16,9 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
   let user: User;
   try {
     user = await serverFetch<User>(`/admin/users/${id}`);
-  } catch {
-    notFound();
+  } catch (err) {
+    if (err instanceof ServerApiError && err.status === 404) notFound();
+    throw err;
   }
 
   return (

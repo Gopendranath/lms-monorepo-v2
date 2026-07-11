@@ -62,7 +62,6 @@ export interface FormState {
   videoSource: FileDescriptor | null;
   videoPlaylist: string;
   videoThumbnail: FileDescriptor | null;
-  videoSize: string;
   videoMaterials: FileDescriptor[];
   videoSubtitles: Record<string, string>;
   videoTranscriptions: Record<string, string>;
@@ -70,6 +69,7 @@ export interface FormState {
   heatmap: { time: string; value: string }[];
   // Text
   textUrl: string;
+  textEditor: string;
   // Quiz
   quizUrl: string;
   attempts: string;
@@ -111,7 +111,6 @@ export function buildInitialFormState(
           url: content.video.thumbnail,
         }
       : null,
-    videoSize: content?.video?.size != null ? String(content.video.size) : "",
     videoMaterials:
       content?.video?.materials?.map((m) => ({
         filename: m.filename,
@@ -137,6 +136,7 @@ export function buildInitialFormState(
         value: String(h.value),
       })) ?? [],
     textUrl: content?.textUrl ?? "",
+    textEditor: "",
     quizUrl: content?.quizUrl ?? "",
     attempts: content?.attempts != null ? String(content.attempts) : "",
     capstoneConfig: content?.capstone?.configUrl
@@ -204,7 +204,6 @@ export function buildPayload(state: FormState): CreateContentInput | null {
           source: state.videoSource?.url,
           playlist: state.videoPlaylist.trim() || undefined,
           thumbnail: state.videoThumbnail?.url,
-          size: state.videoSize ? Number(state.videoSize) : undefined,
           materials: state.videoMaterials,
           subtitles: subtitles.length ? subtitles : undefined,
           transcriptions: transcriptions.length ? transcriptions : undefined,
@@ -294,7 +293,6 @@ export function buildUpdatePayload(state: FormState): UpdateContentInput {
         thumbnailSize: state.videoThumbnail?.size
           ? Number(state.videoThumbnail.size)
           : null,
-        size: state.videoSize ? Number(state.videoSize) : null,
         materials: state.videoMaterials,
         subtitles: subtitles.length ? subtitles : [],
         transcriptions: transcriptions.length ? transcriptions : [],
@@ -522,9 +520,15 @@ function VideoFields({ state, update, onRemoveUpload }: FieldProps) {
   return (
     <Tabs defaultValue="media" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="media">Media</TabsTrigger>
-        <TabsTrigger value="extras">Extras</TabsTrigger>
-        <TabsTrigger value="timeline">Timeline</TabsTrigger>
+        <TabsTrigger value="media" className="cursor-pointer">
+          Media
+        </TabsTrigger>
+        <TabsTrigger value="extras" className="cursor-pointer">
+          Extras
+        </TabsTrigger>
+        <TabsTrigger value="timeline" className="cursor-pointer">
+          Timeline
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="media" className="space-y-4 pt-2">
@@ -546,17 +550,6 @@ function VideoFields({ state, update, onRemoveUpload }: FieldProps) {
           onChange={(f) => update("videoThumbnail", f)}
           onRemove={onRemoveUpload}
         />
-        <div className="space-y-2">
-          <Label htmlFor="video-size">Size in bytes (optional)</Label>
-          <Input
-            id="video-size"
-            type="number"
-            min={0}
-            value={state.videoSize}
-            onChange={(e) => update("videoSize", e.target.value)}
-            placeholder="Auto-detected from upload"
-          />
-        </div>
       </TabsContent>
 
       <TabsContent value="extras" className="space-y-4 pt-2">
@@ -760,15 +753,43 @@ function HeatmapEditor({
 }
 
 function TextFields({ state, update, onRemoveUpload }: FieldProps) {
+  const editorHasContent = state.textEditor.trim().length > 0;
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="text-editor">Markdown editor</Label>
+        <Textarea
+          id="text-editor"
+          value={state.textEditor}
+          onChange={(e) => update("textEditor", e.target.value)}
+          placeholder="# Heading&#10;&#10;Write your content in **markdown**..."
+          rows={12}
+          className="font-mono text-sm"
+          disabled={!!state.textUrl && !editorHasContent}
+        />
+        <p className="text-xs text-muted-foreground">
+          {editorHasContent
+            ? "Editor content will be uploaded as a .md file on save."
+            : "Write markdown directly, or use the file upload / URL below."}
+        </p>
+      </div>
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center" aria-hidden>
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            or use a file
+          </span>
+        </div>
+      </div>
       <FilePicker
         label="Markdown file"
         description="Upload the markdown file for this text content."
         kind="text-markdown"
         accept=".md,text/markdown"
         value={
-          state.textUrl
+          state.textUrl && !editorHasContent
             ? {
                 filename: "Text content",
                 size: "0",
@@ -779,14 +800,16 @@ function TextFields({ state, update, onRemoveUpload }: FieldProps) {
         }
         onChange={(f) => update("textUrl", f?.url ?? "")}
         onRemove={onRemoveUpload}
+        disabled={editorHasContent}
       />
       <div className="space-y-2">
         <Label htmlFor="text-url">or paste markdown URL</Label>
         <Input
           id="text-url"
-          value={state.textUrl}
+          value={editorHasContent ? "" : state.textUrl}
           onChange={(e) => update("textUrl", e.target.value)}
           placeholder="https://..."
+          disabled={editorHasContent}
         />
       </div>
     </div>
@@ -1098,16 +1121,8 @@ export function ContentForm({
     buildInitialFormState(content, defaultType),
   );
   const deleteUpload = useDeleteUpload();
-  const justSavedRef = useRef(false);
-  const autoSaveInFlightRef = useRef(false);
-  const stateRef = useRef(state);
-  const isEditingRef = useRef(isEditing);
-  const isPendingRef = useRef(isPending);
-  const wasOpenRef = useRef(open);
-
-  stateRef.current = state;
-  isEditingRef.current = isEditing;
-  isPendingRef.current = isPending;
+  const { upload: uploadFile } = useFileUpload();
+  const [editorUploading, setEditorUploading] = useState(false);
 
   useEffect(() => {
     setState(buildInitialFormState(content, defaultType));
@@ -1117,58 +1132,42 @@ export function ContentForm({
     deleteUpload.mutate(file.url);
   }
 
-  function autoSave() {
-    if (isPendingRef.current || autoSaveInFlightRef.current) return;
-    if (isEditingRef.current) {
-      autoSaveInFlightRef.current = true;
+  async function handleSubmit() {
+    if (isPending || editorUploading) return;
+
+    let textUrl = state.textUrl;
+    if (state.type === "Text" && state.textEditor.trim().length > 0) {
+      setEditorUploading(true);
       try {
-        onUpdate?.(buildUpdatePayload(stateRef.current));
+        const slug =
+          state.title
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || "text-content";
+        const filename = `${slug}.md`;
+        const file = new File([state.textEditor], filename, {
+          type: "text/markdown",
+        });
+        const uploaded = await uploadFile(file, { kind: "text-markdown" });
+        if (!uploaded) return;
+        textUrl = uploaded.url;
       } finally {
-        autoSaveInFlightRef.current = false;
+        setEditorUploading(false);
       }
+    }
+
+    const stateWithUrl: FormState = { ...state, textUrl };
+    if (isEditing) {
+      onUpdate?.(buildUpdatePayload(stateWithUrl));
       return;
     }
-    const data = buildPayload(stateRef.current);
-    if (data) {
-      autoSaveInFlightRef.current = true;
-      try {
-        onSubmit(data);
-      } finally {
-        autoSaveInFlightRef.current = false;
-      }
-    }
+    const data = buildPayload(stateWithUrl);
+    if (data) onSubmit(data);
   }
-
-  function handleSubmit() {
-    if (isPending) return;
-    justSavedRef.current = true;
-    autoSave();
-  }
-
-  useEffect(() => {
-    if (wasOpenRef.current && !open) {
-      if (!justSavedRef.current) {
-        autoSave();
-      }
-      justSavedRef.current = false;
-    }
-    wasOpenRef.current = open;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        if (!o) {
-          if (!justSavedRef.current) {
-            autoSave();
-          }
-          justSavedRef.current = false;
-        }
-        onOpenChange(o);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-6xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
@@ -1194,20 +1193,17 @@ export function ContentForm({
           isEditing={isEditing}
           showTypeSelector={resolvedShowTypeSelector}
           onSubmit={handleSubmit}
-          isPending={isPending}
+          isPending={isPending || editorUploading}
           footer={
             <DialogFooter>
-              <p className="mr-auto text-xs text-muted-foreground">
-                {isPending
-                  ? "Saving changes..."
-                  : "Changes save automatically when you close this dialog."}
-              </p>
-              <Button type="submit" disabled={isPending}>
-                {isPending
-                  ? "Saving..."
-                  : isEditing
-                    ? "Save Changes"
-                    : "Create Content"}
+              <Button type="submit" disabled={isPending || editorUploading}>
+                {editorUploading
+                  ? "Uploading markdown..."
+                  : isPending
+                    ? "Saving..."
+                    : isEditing
+                      ? "Save Changes"
+                      : "Create Content"}
               </Button>
             </DialogFooter>
           }

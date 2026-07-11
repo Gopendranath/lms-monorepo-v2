@@ -36,10 +36,12 @@ import {
   useDeleteSection,
   useMoveSection,
   useUpdateCourse,
+  useUpdateSection,
   useTogglePublish,
   type CourseDetail,
   type PaginatedSections,
   type CreateSectionInput,
+  type UpdateSectionInput,
   type Section,
   type SectionMoveDirection,
 } from "@/hooks/use-courses";
@@ -65,6 +67,7 @@ export function CourseDetailClient({
     initialSections,
   );
   const createSection = useCreateSection(courseId);
+  const updateSection = useUpdateSection(courseId);
   const deleteSection = useDeleteSection(courseId);
   const moveSection = useMoveSection(courseId);
   const updateCourse = useUpdateCourse();
@@ -99,6 +102,16 @@ export function CourseDetailClient({
     setSectionFormOpen(false);
   }
 
+  async function handleUpdateSection(data: UpdateSectionInput) {
+    if (!editingSection) return;
+    await updateSection.mutateAsync({
+      sectionId: editingSection.id,
+      data,
+    });
+    setSectionFormOpen(false);
+    setEditingSection(null);
+  }
+
   async function handleDeleteSection() {
     if (!deletingSectionId) return;
     await deleteSection.mutateAsync(deletingSectionId);
@@ -110,6 +123,13 @@ export function CourseDetailClient({
     direction: SectionMoveDirection,
   ) {
     await moveSection.mutateAsync({ sections, sectionId, direction });
+  }
+
+  async function handleToggleSectionVisibility(section: Section) {
+    await updateSection.mutateAsync({
+      sectionId: section.id,
+      data: { isPublic: !section.isPublic },
+    });
   }
 
   function handleTogglePublish() {
@@ -254,11 +274,27 @@ export function CourseDetailClient({
                       {section._count?.contents ?? 0} content
                     </Badge>
                     {section.isPublic ? (
-                      <Badge variant="outline" className="gap-1 text-xs">
+                      <Badge
+                        variant="default"
+                        className="cursor-pointer gap-1 text-xs transition-colors hover:opacity-80"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleToggleSectionVisibility(section);
+                        }}
+                        title="Click to make private"
+                      >
                         <Eye className="size-3" /> Public
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="gap-1 text-xs">
+                      <Badge
+                        variant="outline"
+                        className="cursor-pointer gap-1 text-xs transition-colors hover:bg-muted"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleToggleSectionVisibility(section);
+                        }}
+                        title="Click to make public"
+                      >
                         <EyeOff className="size-3" /> Private
                       </Badge>
                     )}
@@ -353,7 +389,8 @@ export function CourseDetailClient({
           setSectionFormOpen(open);
         }}
         onSubmit={handleCreateSection}
-        isPending={createSection.isPending}
+        onUpdate={handleUpdateSection}
+        isPending={createSection.isPending || updateSection.isPending}
       />
 
       <ConfirmDialog

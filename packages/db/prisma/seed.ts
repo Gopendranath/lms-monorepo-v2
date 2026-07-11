@@ -1,6 +1,6 @@
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "better-auth/crypto";
 import "dotenv/config";
 
 const connectionString = `${process.env.DATABASE_URL}`;
@@ -8,26 +8,51 @@ const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 async function hash(password: string) {
-  return bcrypt.hash(password, 10);
+  return hashPassword(password);
 }
 
 async function main() {
   console.log("Seeding database...");
 
   // ── Users ────────────────────────────────────
+  const superPass = await hash("SuperAdmin123");
   const adminPass = await hash("Admin@123");
   const maintPass = await hash("Maint@123");
   const studPass = await hash("Stud@123");
 
+  const superadmin = await prisma.user.upsert({
+    where: { email: "superadmin@lms.com" },
+    update: { role: "superadmin" },
+    create: {
+      id: "seed-superadmin-1",
+      name: "Super Admin",
+      email: "superadmin@lms.com",
+      emailVerified: true,
+      role: "superadmin",
+    },
+  });
+
+  await prisma.account.upsert({
+    where: { id: "seed-acc-superadmin" },
+    update: { password: superPass },
+    create: {
+      id: "seed-acc-superadmin",
+      accountId: superadmin.id,
+      providerId: "credential",
+      userId: superadmin.id,
+      password: superPass,
+    },
+  });
+
   const admin = await prisma.user.upsert({
     where: { email: "admin@lms.com" },
-    update: {},
+    update: { role: "admin" },
     create: {
       id: "seed-admin-1",
       name: "Admin User",
       email: "admin@lms.com",
       emailVerified: true,
-      role: "superadmin",
+      role: "admin",
     },
   });
 
@@ -37,7 +62,7 @@ async function main() {
     create: {
       id: "seed-acc-admin",
       accountId: admin.id,
-      providerId: "email",
+      providerId: "credential",
       userId: admin.id,
       password: adminPass,
     },
@@ -45,7 +70,7 @@ async function main() {
 
   const maintainer = await prisma.user.upsert({
     where: { email: "maintainer@lms.com" },
-    update: {},
+    update: { role: "maintainer" },
     create: {
       id: "seed-maintainer-1",
       name: "Maintainer User",
@@ -61,7 +86,7 @@ async function main() {
     create: {
       id: "seed-acc-maintainer",
       accountId: maintainer.id,
-      providerId: "email",
+      providerId: "credential",
       userId: maintainer.id,
       password: maintPass,
     },
@@ -69,7 +94,7 @@ async function main() {
 
   const student1 = await prisma.user.upsert({
     where: { email: "student@lms.com" },
-    update: {},
+    update: { role: "user" },
     create: {
       id: "seed-student-1",
       name: "Alice Student",
@@ -85,7 +110,7 @@ async function main() {
     create: {
       id: "seed-acc-student1",
       accountId: student1.id,
-      providerId: "email",
+      providerId: "credential",
       userId: student1.id,
       password: studPass,
     },
@@ -93,7 +118,7 @@ async function main() {
 
   const student2 = await prisma.user.upsert({
     where: { email: "bob@lms.com" },
-    update: {},
+    update: { role: "user" },
     create: {
       id: "seed-student-2",
       name: "Bob Student",
@@ -109,7 +134,7 @@ async function main() {
     create: {
       id: "seed-acc-student2",
       accountId: student2.id,
-      providerId: "email",
+      providerId: "credential",
       userId: student2.id,
       password: studPass,
     },
@@ -516,6 +541,8 @@ async function main() {
     { resource: "bug-report", action: "create" },
     { resource: "bug-report", action: "read" },
     { resource: "video-timestamp", action: "edit" },
+    { resource: "analytics", action: "read" },
+    { resource: "analytics", action: "export" },
   ];
 
   // maintainer: only bug-report and video-timestamp scopes
@@ -540,13 +567,14 @@ async function main() {
     }
   }
 
+  await seedPermissionsFor(superadmin.id, adminDefaults);
   await seedPermissionsFor(admin.id, adminDefaults);
   await seedPermissionsFor(maintainer.id, maintainerDefaults);
   await seedPermissionsFor(student1.id, userDefaults);
   await seedPermissionsFor(student2.id, userDefaults);
 
   console.log(
-    `\nSeeded per-user permissions: admin=${adminDefaults.length}, maintainer=${maintainerDefaults.length}, user=${userDefaults.length}`,
+    `\nSeeded per-user permissions: superadmin=${adminDefaults.length}, admin=${adminDefaults.length}, maintainer=${maintainerDefaults.length}, user=${userDefaults.length}`,
   );
 
   console.log("\nSeed complete.");

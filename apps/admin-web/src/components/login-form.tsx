@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@lms/ui/lib/utils";
 import { Button } from "@lms/ui/components/button";
 import {
@@ -15,15 +15,25 @@ import {
 import { Input } from "@lms/ui/components/input";
 import { authClient } from "@/lib/auth-client";
 
+function safeRedirectTarget(value: string | null): string {
+  if (!value) return "/";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  return value;
+}
+
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  const from = safeRedirectTarget(searchParams.get("from"));
+  const forbidden = searchParams.get("error") === "forbidden";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +52,7 @@ export function LoginForm({
       return;
     }
 
-    router.push("/");
+    router.push(from);
     router.refresh();
   }
 
@@ -63,6 +73,11 @@ export function LoginForm({
             Enter your email below to login to your account
           </p>
         </div>
+        {forbidden ? (
+          <p className="text-sm text-destructive text-center">
+            You don&apos;t have permission to access the admin dashboard.
+          </p>
+        ) : null}
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
           <Input

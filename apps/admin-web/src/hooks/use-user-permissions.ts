@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { type PermissionAction, type PermissionResource } from "@lms/types";
 import { api } from "@/lib/api";
 
 export type UserPermissionsMap = Record<string, string[]>;
@@ -60,9 +61,22 @@ export function useResetUserPermissions(userId: string) {
   });
 }
 
-export function useUsersWithPermissionCounts() {
+export interface UsersWithPermissionCountsFilters {
+  role?: "superadmin" | "admin" | "maintainer" | "user";
+  scope?: PermissionResource;
+  action?: PermissionAction;
+}
+
+export function useUsersWithPermissionCounts(
+  filters: UsersWithPermissionCountsFilters = {},
+) {
   return useQuery<UserListItem[]>({
-    queryKey: ["users", "with-permission-counts"],
-    queryFn: () => api("/admin/permissions/users").get<UserListItem[]>(),
+    queryKey: ["users", "with-permission-counts", filters],
+    queryFn: () =>
+      api("/admin/permissions/users").get<UserListItem[]>({
+        role: filters.role,
+        scope: filters.scope,
+        action: filters.action,
+      }),
   });
 }

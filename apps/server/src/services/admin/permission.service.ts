@@ -9,7 +9,11 @@ import {
   invalidatePermissionsCache,
   getMyPermissions as getMyPermissionsCache,
 } from "../../lib/permissions-cache.js";
-import type { UpdateUserPermissionsInput, UserRole } from "@lms/types";
+import type {
+  UpdateUserPermissionsInput,
+  UserRole,
+  ListUsersWithPermissionsQuery,
+} from "@lms/types";
 
 /**
  * Role default templates. When a user is created, they receive the
@@ -96,8 +100,29 @@ export async function getUserPermissionsMap(userId: string) {
   return map;
 }
 
-export async function listAllUsersWithPermissions() {
+export async function listAllUsersWithPermissions(
+  filters: ListUsersWithPermissionsQuery = {},
+) {
+  const andConditions: Array<Record<string, unknown>> = [];
+
+  if (filters.role) {
+    andConditions.push({ role: filters.role });
+  }
+
+  if (filters.scope) {
+    const permFilter: { resource: string; action?: string } = {
+      resource: filters.scope,
+    };
+    if (filters.action) {
+      permFilter.action = filters.action;
+    }
+    andConditions.push({
+      OR: [{ role: "superadmin" }, { permissions: { some: permFilter } }],
+    });
+  }
+
   const users = await prisma.user.findMany({
+    where: andConditions.length > 0 ? { AND: andConditions } : undefined,
     select: {
       id: true,
       name: true,

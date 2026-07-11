@@ -3,7 +3,7 @@ Seeded Users
 
   Email                    Name              Role          Password
   ────────────────────────────────────────────────────────────────
-  superadmin@lms.com       Super Admin       superadmin    (pre-existing)
+  superadmin@lms.com       Super Admin       superadmin    SuperAdmin123
   admin@lms.com            Admin User        superadmin    Admin@123
   maintainer@lms.com       Maintainer User   maintainer    Maint@123
   student@lms.com          Alice Student     user          Stud@123

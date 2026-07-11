@@ -9,12 +9,13 @@ import {
   Settings,
   Shield,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { useCanManagePermissions } from "@/hooks/use-current-user";
 import { UploadNavIndicator } from "@/components/upload-nav-indicator";
+import { Badge } from "@lms/ui/components/badge";
 import {
   Sidebar,
   SidebarContent,
@@ -34,18 +35,37 @@ import { ModeToggle } from "@lms/ui/components/mode-toggle";
 import { Separator } from "@lms/ui/components/separator";
 import { Avatar, AvatarFallback } from "@lms/ui/components/avatar";
 
-const items = [
+type NavItem = {
+  title: string;
+  url: string;
+  icon: LucideIcon;
+  requiresSuperadmin?: boolean;
+};
+
+const items: NavItem[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Users", url: "/users", icon: Users },
   { title: "Courses", url: "/courses", icon: BookOpen },
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Roles", url: "/roles", icon: Shield },
   { title: "Settings", url: "/settings", icon: Settings },
+  {
+    title: "Permissions",
+    url: "/permissions",
+    icon: KeyRound,
+    requiresSuperadmin: true,
+  },
 ];
 
-export function AppSidebar({ children }: { children: React.ReactNode }) {
+type AppSidebarProps = {
+  children: React.ReactNode;
+  userRole: string;
+};
+
+export function AppSidebar({ children, userRole }: AppSidebarProps) {
   const router = useRouter();
-  const canManagePermissions = useCanManagePermissions();
+  const isSuperadmin = userRole === "superadmin";
+  const isAdmin = userRole === "admin";
 
   async function handleLogout() {
     await authClient.signOut();
@@ -78,30 +98,40 @@ export function AppSidebar({ children }: { children: React.ReactNode }) {
             <SidebarGroupLabel>Navigation</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      render={
-                        <Link href={item.url}>
+                {items.map((item) => {
+                  if (item.requiresSuperadmin && !isSuperadmin) {
+                    if (!isAdmin) return null;
+                    return (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton
+                          aria-disabled
+                          tooltip="Requires superadmin permission"
+                        >
                           <item.icon />
                           <span>{item.title}</span>
-                        </Link>
-                      }
-                    />
-                  </SidebarMenuItem>
-                ))}
-                {canManagePermissions && (
-                  <SidebarMenuItem key="permissions">
-                    <SidebarMenuButton
-                      render={
-                        <Link href="/permissions">
-                          <KeyRound />
-                          <span>Permissions</span>
-                        </Link>
-                      }
-                    />
-                  </SidebarMenuItem>
-                )}
+                          <Badge
+                            variant="outline"
+                            className="ml-auto text-[10px] font-normal"
+                          >
+                            Superadmin only
+                          </Badge>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  }
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        render={
+                          <Link href={item.url}>
+                            <item.icon />
+                            <span>{item.title}</span>
+                          </Link>
+                        }
+                      />
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

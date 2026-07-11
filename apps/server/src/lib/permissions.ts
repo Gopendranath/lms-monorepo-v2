@@ -1,44 +1,27 @@
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements, adminAc } from "better-auth/plugins/admin/access";
+import { PERMISSION_STATEMENTS } from "@lms/types";
 
 export const statement = {
   ...defaultStatements,
-  maintainer: ["assign", "revoke"],
-  course: ["create", "read", "update", "delete", "publish", "archive"],
-  content: ["create", "read", "update", "delete", "publish"],
-  enrollment: ["create", "read", "update", "delete", "approve"],
-  system: ["read", "update"],
-  "audit-log": ["read", "export"],
-  "bug-report": ["create", "read"],
-  "video-timestamp": ["edit"],
-  admin: ["create", "list", "update", "delete"],
+  ...PERMISSION_STATEMENTS,
 } as const;
 
 export const ac = createAccessControl(statement);
 
 export const superadminRole = ac.newRole({
-  user: [
-    "create",
-    "list",
-    "get",
-    "update",
-    "delete",
-    "set-role",
-    "ban",
-    "impersonate",
-    "set-password",
-    "set-email",
-  ],
-  session: ["list", "revoke", "delete"],
-  admin: ["create", "list", "update", "delete"],
-  maintainer: ["assign", "revoke"],
-  course: ["create", "read", "update", "delete", "publish", "archive"],
-  content: ["create", "read", "update", "delete", "publish"],
-  enrollment: ["create", "read", "update", "delete", "approve"],
-  system: ["read", "update"],
-  "audit-log": ["read", "export"],
-  "bug-report": ["create", "read"],
-  "video-timestamp": ["edit"],
+  user: PERMISSION_STATEMENTS.user,
+  session: PERMISSION_STATEMENTS.session,
+  admin: PERMISSION_STATEMENTS.admin,
+  maintainer: PERMISSION_STATEMENTS.maintainer,
+  course: PERMISSION_STATEMENTS.course,
+  content: PERMISSION_STATEMENTS.content,
+  enrollment: PERMISSION_STATEMENTS.enrollment,
+  system: PERMISSION_STATEMENTS.system,
+  "audit-log": PERMISSION_STATEMENTS["audit-log"],
+  "bug-report": PERMISSION_STATEMENTS["bug-report"],
+  "video-timestamp": PERMISSION_STATEMENTS["video-timestamp"],
+  analytics: PERMISSION_STATEMENTS.analytics,
 });
 
 export const adminRole = ac.newRole({

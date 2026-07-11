@@ -1,11 +1,15 @@
 import { prisma } from "@lms/db";
 
+const ACTIVE_WINDOW_DAYS = 30;
+
 export async function getOverview() {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startOfWeek = new Date(now);
   startOfWeek.setDate(now.getDate() - now.getDay());
   startOfWeek.setHours(0, 0, 0, 0);
+  const activeSince = new Date(now);
+  activeSince.setDate(now.getDate() - ACTIVE_WINDOW_DAYS);
 
   const [
     totalUsers,
@@ -16,16 +20,25 @@ export async function getOverview() {
     revenueResult,
     completedEnrollments,
     activeStudents,
+    recentUsers,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.course.count({ where: { published: true, archived: false } }),
     prisma.enrollment.count(),
     prisma.user.count({ where: { createdAt: { gte: startOfMonth } } }),
     prisma.course.count({ where: { createdAt: { gte: startOfWeek } } }),
-    prisma.payment.aggregate({ _sum: { amount: true } }),
+    prisma.payment.aggregate({
+      _sum: { amount: true },
+      where: { status: "completed" },
+    }),
     prisma.enrollment.count({ where: { completedAt: { not: null } } }),
-    prisma.enrollment.count({
-      where: { status: "approved", completedAt: null },
+    prisma.user.count({
+      where: { sessions: { some: { updatedAt: { gte: activeSince } } } },
+    }),
+    prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, name: true, email: true, role: true },
     }),
   ]);
 
@@ -43,13 +56,16 @@ export async function getOverview() {
     newCoursesThisWeek,
     completionRate,
     activeStudents,
+    recentUsers,
   };
 }
 
 export async function getUserAnalytics() {
   const now = new Date();
+  const activeSince = new Date(now);
+  activeSince.setDate(now.getDate() - ACTIVE_WINDOW_DAYS);
 
-  const [total, byRole, registrationsByMonth] = await Promise.all([
+  const [total, byRole, registrationsByMonth, activeCount] = await Promise.all([
     prisma.user.count(),
     prisma.user.groupBy({
       by: ["role"],
@@ -74,12 +90,12 @@ export async function getUserAnalytics() {
           }));
       }),
     ),
+    prisma.user.count({
+      where: { sessions: { some: { updatedAt: { gte: activeSince } } } },
+    }),
   ]);
 
-  const activeVsInactive = {
-    active: total > 0 ? Math.round(total * 0.63) : 0,
-    inactive: total > 0 ? Math.round(total * 0.37) : 0,
-  };
+  const inactiveCount = Math.max(total - activeCount, 0);
 
   return {
     total,
@@ -87,7 +103,11 @@ export async function getUserAnalytics() {
       .filter((r) => r.role !== null)
       .map((r) => ({ role: r.role!, count: r._count.id })),
     registrationsByMonth: registrationsByMonth.reverse(),
-    activeVsInactive,
+    activeVsInactive: {
+      active: activeCount,
+      inactive: inactiveCount,
+      windowDays: ACTIVE_WINDOW_DAYS,
+    },
   };
 }
 

@@ -11,6 +11,13 @@ import { buttonVariants } from "@lms/ui/components/button";
 import { BarChart3, BookOpen, DollarSign, Shield, Users } from "lucide-react";
 import { serverFetch } from "@/lib/server-api";
 
+interface RecentUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string | null;
+}
+
 interface Analytics {
   totalUsers: number;
   activeCourses: number;
@@ -20,6 +27,22 @@ interface Analytics {
   newCoursesThisWeek: number;
   completionRate: number;
   activeStudents: number;
+  recentUsers: RecentUser[];
+}
+
+function roleLabel(role: string | null): string {
+  switch (role) {
+    case "superadmin":
+      return "Super Admin";
+    case "admin":
+      return "Admin";
+    case "maintainer":
+      return "Maintainer";
+    case "user":
+      return "Student";
+    default:
+      return "User";
+  }
 }
 
 export default async function Home() {
@@ -98,42 +121,26 @@ export default async function Home() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {[
-                { name: "John Doe", email: "john@example.com", role: "Admin" },
-                {
-                  name: "Jane Smith",
-                  email: "jane@example.com",
-                  role: "Instructor",
-                },
-                {
-                  name: "Bob Johnson",
-                  email: "bob@example.com",
-                  role: "Student",
-                },
-                {
-                  name: "Alice Brown",
-                  email: "alice@example.com",
-                  role: "Instructor",
-                },
-                {
-                  name: "Charlie Wilson",
-                  email: "charlie@example.com",
-                  role: "Student",
-                },
-              ].map((user) => (
-                <div
-                  key={user.email}
-                  className="flex items-center justify-between rounded-lg border p-3"
-                >
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-medium">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
+              {analytics.recentUsers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No users have registered yet.
+                </p>
+              ) : (
+                analytics.recentUsers.map((user) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center justify-between rounded-lg border p-3"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                    <Badge variant="secondary">{roleLabel(user.role)}</Badge>
                   </div>
-                  <Badge variant="secondary">{user.role}</Badge>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </CardContent>
         </Card>

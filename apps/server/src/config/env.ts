@@ -17,7 +17,12 @@ const envSchema = z.object({
   CORS_ORIGIN: z
     .string()
     .default("http://localhost:3000")
-    .transform((v) => v.split(",").map((s) => s.trim())),
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+    ),
 });
 
 export const env = envSchema.parse(process.env);

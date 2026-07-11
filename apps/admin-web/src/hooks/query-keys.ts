@@ -39,6 +39,10 @@ export const queryKeys = {
     list: (filters: object) => ["users", "list", filters] as const,
     detail: (id: string) => ["users", "detail", id] as const,
   },
+  permissions: {
+    all: ["permissions"] as const,
+    users: (filters: object) => ["permissions", "users", filters] as const,
+  },
   enrollments: {
     all: ["enrollments"] as const,
     list: (filters: object) => ["enrollments", "list", filters] as const,

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@lms/ui/components/button";
-import { serverFetch } from "@/lib/server-api";
+import { serverFetch, ServerApiError } from "@/lib/server-api";
 import { CourseDetailClient } from "./course-detail-client";
 import type { CourseDetail, PaginatedSections } from "@/hooks/use-courses";
 
@@ -24,8 +24,9 @@ export default async function CourseDetailPage({
         params: { limit: 100 },
       }),
     ]);
-  } catch {
-    notFound();
+  } catch (err) {
+    if (err instanceof ServerApiError && err.status === 404) notFound();
+    throw err;
   }
 
   return (

@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 
 type ApiResult<T> =
   { success: true; data: T } | { success: false; error: { message: string } };
@@ -9,6 +9,7 @@ export class ServerApiError extends Error {
     public status: number,
   ) {
     super(message);
+    this.name = "ServerApiError";
   }
 }
 
@@ -24,33 +25,37 @@ function buildSearchParams(
   );
 }
 
+async function selfOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("host") ?? "localhost:3003";
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  return process.env.NEXT_PUBLIC_APP_URL ?? `${proto}://${host}`;
+}
+
 export async function serverFetch<T>(
   path: string,
   options?: RequestInit & {
     params?: Record<string, string | number | boolean | undefined>;
   },
 ): Promise<T> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!baseUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
-  }
-
-  const cookieStore = await cookies();
-  const cookieHeader = cookieStore.toString();
+  const origin = await selfOrigin();
+  const h = await headers();
+  const cookie = h.get("cookie") ?? "";
 
   const res = await fetch(
-    `${baseUrl}/api/v1${path}${buildSearchParams(options?.params)}`,
+    `${origin}/api/v1${path}${buildSearchParams(options?.params)}`,
     {
       ...options,
       headers: {
-        Cookie: cookieHeader,
+        Cookie: cookie,
         "Content-Type": "application/json",
         ...options?.headers,
       },
+      cache: "no-store",
     },
   );
 
-  const body: ApiResult<T> = await res.json();
+  const body = (await res.json()) as ApiResult<T>;
 
   if (!body.success) {
     throw new ServerApiError(body.error.message, res.status);

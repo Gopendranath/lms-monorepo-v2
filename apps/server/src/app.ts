@@ -11,12 +11,25 @@ import { errorHandler } from "./middleware/error-handler.js";
 
 const app: Express = express();
 
-app.use(cors({ origin: env.CORS_ORIGIN }));
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  }),
+);
 app.use(
   pinoHttp({
     logger,
     autoLogging: {
       ignore: (req) => (req.url ?? "").startsWith("/api/v1/health"),
+    },
+    redact: {
+      paths: [
+        "req.headers.cookie",
+        "req.headers.authorization",
+        'res.headers["set-cookie"]',
+      ],
+      censor: "[REDACTED]",
     },
   }),
 );

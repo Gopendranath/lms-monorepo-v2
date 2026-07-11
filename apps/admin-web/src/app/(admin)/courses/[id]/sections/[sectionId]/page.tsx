@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { serverFetch } from "@/lib/server-api";
+import { serverFetch, ServerApiError } from "@/lib/server-api";
 import { SectionDetailClient } from "./section-detail-client";
 import type { Section } from "@/hooks/use-courses";
 import type { ContentItem } from "@/hooks/use-contents";
@@ -32,8 +32,9 @@ export default async function SectionDetailPage({
         params: { limit: 100 },
       }),
     ]);
-  } catch {
-    notFound();
+  } catch (err) {
+    if (err instanceof ServerApiError && err.status === 404) notFound();
+    throw err;
   }
 
   return (

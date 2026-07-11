@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@lms/ui/components/button";
 import { Input } from "@lms/ui/components/input";
 import { Label } from "@lms/ui/components/label";
@@ -14,13 +14,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@lms/ui/components/dialog";
-import type { CreateSectionInput, Section } from "@/hooks/use-courses";
+import type {
+  CreateSectionInput,
+  Section,
+  UpdateSectionInput,
+} from "@/hooks/use-courses";
 
 interface SectionFormProps {
   section?: Section | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: CreateSectionInput) => void;
+  onUpdate?: (data: UpdateSectionInput) => void;
   isPending: boolean;
 }
 
@@ -29,6 +34,7 @@ export function SectionForm({
   open,
   onOpenChange,
   onSubmit,
+  onUpdate,
   isPending,
 }: SectionFormProps) {
   const isEditing = Boolean(section);
@@ -36,8 +42,29 @@ export function SectionForm({
   const [description, setDescription] = useState(section?.description ?? "");
   const [isPublic, setIsPublic] = useState(section?.isPublic ?? false);
 
+  useEffect(() => {
+    setTitle(section?.title ?? "");
+    setDescription(section?.description ?? "");
+    setIsPublic(section?.isPublic ?? false);
+  }, [
+    section?.id,
+    section?.title,
+    section?.description,
+    section?.isPublic,
+    open,
+  ]);
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isEditing) {
+      const data: UpdateSectionInput = {
+        title: title.trim(),
+        isPublic,
+        description: description.trim() ? description.trim() : null,
+      };
+      onUpdate?.(data);
+      return;
+    }
     const data: CreateSectionInput = {
       title: title.trim(),
       isPublic,

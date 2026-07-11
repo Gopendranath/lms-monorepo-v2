@@ -9,27 +9,27 @@ router.use(requireAuth);
 
 router.get(
   "/overview",
-  requirePermission("admin", "list"),
+  requirePermission("analytics", "read"),
   analyticsController.overview,
 );
 router.get(
   "/users",
-  requirePermission("admin", "list"),
+  requirePermission("analytics", "read"),
   analyticsController.users,
 );
 router.get(
   "/courses",
-  requirePermission("admin", "list"),
+  requirePermission("analytics", "read"),
   analyticsController.courses,
 );
 router.get(
   "/revenue",
-  requirePermission("admin", "list"),
+  requirePermission("analytics", "read"),
   analyticsController.revenue,
 );
 router.get(
   "/export",
-  requirePermission("audit-log", "export"),
+  requirePermission("analytics", "export"),
   analyticsController.exportReport,
 );
 

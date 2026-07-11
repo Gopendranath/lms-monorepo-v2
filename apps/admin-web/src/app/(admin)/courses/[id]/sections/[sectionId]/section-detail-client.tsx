@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowLeft,
@@ -64,6 +65,7 @@ export function SectionDetailClient({
   initialSection,
   initialContents,
 }: SectionDetailClientProps) {
+  const router = useRouter();
   const { data: section } = useSection(courseId, sectionId, initialSection);
   const { data: contentsData, isLoading } = useContents(
     courseId,
@@ -77,9 +79,12 @@ export function SectionDetailClient({
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const items = contentsData?.content ?? [];
   const total = contentsData?.total ?? 0;
+  const isMoving = mounted && moveContent.isPending;
 
   if (!section) {
     return (
@@ -196,7 +201,7 @@ export function SectionDetailClient({
                       variant="ghost"
                       size="icon-sm"
                       title="Move to top"
-                      disabled={idx === 0 || moveContent.isPending}
+                      disabled={idx === 0 || isMoving}
                       onClick={() => handleMove(item.id, "top")}
                     >
                       <ChevronsUp className="size-4" />
@@ -205,7 +210,7 @@ export function SectionDetailClient({
                       variant="ghost"
                       size="icon-sm"
                       title="Move up"
-                      disabled={idx === 0 || moveContent.isPending}
+                      disabled={idx === 0 || isMoving}
                       onClick={() => handleMove(item.id, "up")}
                     >
                       <ArrowUp className="size-4" />
@@ -214,9 +219,7 @@ export function SectionDetailClient({
                       variant="ghost"
                       size="icon-sm"
                       title="Move down"
-                      disabled={
-                        idx === items.length - 1 || moveContent.isPending
-                      }
+                      disabled={idx === items.length - 1 || isMoving}
                       onClick={() => handleMove(item.id, "down")}
                     >
                       <ArrowDown className="size-4" />
@@ -225,9 +228,7 @@ export function SectionDetailClient({
                       variant="ghost"
                       size="icon-sm"
                       title="Move to bottom"
-                      disabled={
-                        idx === items.length - 1 || moveContent.isPending
-                      }
+                      disabled={idx === items.length - 1 || isMoving}
                       onClick={() => handleMove(item.id, "bottom")}
                     >
                       <ChevronsDown className="size-4" />
@@ -235,8 +236,16 @@ export function SectionDetailClient({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      title="Edit"
-                      onClick={() => setEditingItem(item)}
+                      title={item.type === "Text" ? "Edit markdown" : "Edit"}
+                      onClick={() => {
+                        if (item.type === "Text") {
+                          router.push(
+                            `/courses/${courseId}/sections/${sectionId}/contents/${item.id}/edit-markdown`,
+                          );
+                          return;
+                        }
+                        setEditingItem(item);
+                      }}
                     >
                       <Pencil className="size-4" />
                     </Button>
