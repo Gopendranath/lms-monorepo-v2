@@ -32,5 +32,10 @@ router.post(
   requirePermission("content", "publish"),
   contentController.publish,
 );
+router.post(
+  "/:id/move",
+  requirePermission("content", "update"),
+  ...contentController.move,
+);
 
 export default router;

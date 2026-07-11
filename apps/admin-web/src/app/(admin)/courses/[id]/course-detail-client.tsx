@@ -3,7 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, FileText, Loader2, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsDown,
+  ChevronsUp,
+  Eye,
+  EyeOff,
+  FileText,
+  Loader2,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { Skeleton } from "@lms/ui/components/skeleton";
 import { Button } from "@lms/ui/components/button";
 import { Badge } from "@lms/ui/components/badge";
@@ -23,12 +34,14 @@ import {
   useSections,
   useCreateSection,
   useDeleteSection,
+  useMoveSection,
   useUpdateCourse,
   useTogglePublish,
   type CourseDetail,
   type PaginatedSections,
   type CreateSectionInput,
   type Section,
+  type SectionMoveDirection,
 } from "@/hooks/use-courses";
 
 interface CourseDetailClientProps {
@@ -53,6 +66,7 @@ export function CourseDetailClient({
   );
   const createSection = useCreateSection(courseId);
   const deleteSection = useDeleteSection(courseId);
+  const moveSection = useMoveSection(courseId);
   const updateCourse = useUpdateCourse();
   const togglePublish = useTogglePublish();
 
@@ -89,6 +103,13 @@ export function CourseDetailClient({
     if (!deletingSectionId) return;
     await deleteSection.mutateAsync(deletingSectionId);
     setDeletingSectionId(null);
+  }
+
+  async function handleMoveSection(
+    sectionId: string,
+    direction: SectionMoveDirection,
+  ) {
+    await moveSection.mutateAsync({ sections, sectionId, direction });
   }
 
   function handleTogglePublish() {
@@ -241,6 +262,58 @@ export function CourseDetailClient({
                         <EyeOff className="size-3" /> Private
                       </Badge>
                     )}
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move to top"
+                      disabled={idx === 0 || moveSection.isPending}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleMoveSection(section.id, "top");
+                      }}
+                    >
+                      <ChevronsUp className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move up"
+                      disabled={idx === 0 || moveSection.isPending}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleMoveSection(section.id, "up");
+                      }}
+                    >
+                      <ArrowUp className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move down"
+                      disabled={
+                        idx === sections.length - 1 || moveSection.isPending
+                      }
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleMoveSection(section.id, "down");
+                      }}
+                    >
+                      <ArrowDown className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move to bottom"
+                      disabled={
+                        idx === sections.length - 1 || moveSection.isPending
+                      }
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleMoveSection(section.id, "bottom");
+                      }}
+                    >
+                      <ChevronsDown className="size-4" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon-sm"

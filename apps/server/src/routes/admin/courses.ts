@@ -67,6 +67,11 @@ router.delete(
   requirePermission("course", "update"),
   sectionController.remove,
 );
+router.post(
+  "/:courseId/sections/reorder",
+  requirePermission("course", "update"),
+  ...sectionController.reorder,
+);
 
 // Nested content routes under a section
 router.get(
@@ -78,6 +83,11 @@ router.post(
   "/:courseId/sections/:sectionId/contents",
   requirePermission("content", "create"),
   ...contentController.createForSection,
+);
+router.post(
+  "/:courseId/sections/:sectionId/contents/reorder",
+  requirePermission("content", "update"),
+  ...contentController.reorder,
 );
 
 export default router;

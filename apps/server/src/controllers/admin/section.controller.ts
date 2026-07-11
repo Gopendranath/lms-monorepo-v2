@@ -5,7 +5,9 @@ import { NotFoundError } from "../../lib/errors.js";
 import {
   createSectionSchema,
   listSectionsQuerySchema,
+  reorderSectionsSchema,
   updateSectionSchema,
+  type ReorderSectionsInput,
 } from "@lms/types";
 import * as sectionService from "../../services/admin/section.service.js";
 
@@ -64,3 +66,13 @@ export const remove: RequestHandler = asyncHandler(
     res.status(200).json({ success: true, data: null });
   },
 );
+
+export const reorder: RequestHandler[] = [
+  validate(reorderSectionsSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const courseId = req.params.courseId as string;
+    const { orderedIds } = req.body as ReorderSectionsInput;
+    const items = await sectionService.reorderSections(courseId, orderedIds);
+    res.status(200).json({ success: true, data: items });
+  }),
+];

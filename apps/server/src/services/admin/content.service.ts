@@ -1,8 +1,64 @@
 import { prisma } from "@lms/db";
-import type { CreateContentInput, UpdateContentInput } from "@lms/types";
-import { NotFoundError } from "../../lib/errors.js";
+import type {
+  CreateContentInput,
+  MoveContentInput,
+  UpdateContentInput,
+} from "@lms/types";
+import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
 import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
+
+/**
+ * Renumber an entire section's content atomically using a 2-phase write so
+ * the unique (sectionId, order) constraint is never violated mid-transaction.
+ *
+ * Phase 1: shift every row to a temporary negative order (one per row, no two
+ * share a value). Phase 2: set each row's final order from the caller-supplied
+ * orderedIds list (index 0..N-1).
+ *
+ * The whole sequence runs inside a single `prisma.$transaction` so a crash or
+ * constraint failure rolls back every change.
+ */
+async function renumberContentsInTransaction(
+  sectionId: string,
+  orderedIds: string[],
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+) {
+  const uniqueIds = Array.from(new Set(orderedIds));
+  if (uniqueIds.length !== orderedIds.length) {
+    throw new ConflictError("orderedIds must be unique");
+  }
+
+  const siblings = await tx.content.findMany({
+    where: { sectionId },
+    select: { id: true },
+  });
+  const siblingIds = new Set(siblings.map((s) => s.id));
+  const requested = new Set(orderedIds);
+  if (
+    siblingIds.size !== orderedIds.length ||
+    [...siblingIds].some((id) => !requested.has(id))
+  ) {
+    throw new ConflictError(
+      "orderedIds must contain every content in the section exactly once",
+    );
+  }
+
+  // Phase 1: temporary negative offsets
+  for (let i = 0; i < orderedIds.length; i++) {
+    await tx.content.update({
+      where: { id: orderedIds[i] },
+      data: { order: -(i + 1) },
+    });
+  }
+  // Phase 2: final positions
+  for (let i = 0; i < orderedIds.length; i++) {
+    await tx.content.update({
+      where: { id: orderedIds[i] },
+      data: { order: i },
+    });
+  }
+}
 
 export const contentInclude = {
   section: { select: { id: true, title: true, courseId: true } },
@@ -87,12 +143,15 @@ async function ensureSectionExists(sectionId: string) {
   return section;
 }
 
-async function nextOrder(sectionId: string) {
-  const max = await prisma.content.aggregate({
+async function nextOrderInTx(
+  sectionId: string,
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+) {
+  const max = await tx.content.aggregate({
     where: { sectionId },
     _max: { order: true },
   });
-  return (max._max.order ?? 0) + 1;
+  return (max._max.order ?? -1) + 1;
 }
 
 export async function createContent(
@@ -101,19 +160,53 @@ export async function createContent(
 ) {
   await ensureSectionExists(sectionId);
 
-  const order = data.order ?? (await nextOrder(sectionId));
+  const created = await prisma.$transaction(async (tx) => {
+    let order: number;
+    if (typeof data.order === "number") {
+      const existing = await tx.content.findFirst({
+        where: { sectionId, order: data.order },
+        select: { id: true },
+      });
+      if (existing) {
+        // Shift the colliding row (and everything after it) up by 1 using a
+        // 2-phase write so the unique constraint is honored throughout.
+        const toShift = await tx.content.findMany({
+          where: { sectionId, order: { gte: data.order } },
+          select: { id: true, order: true },
+          orderBy: { order: "asc" },
+        });
+        for (let i = 0; i < toShift.length; i++) {
+          const row = toShift[i]!;
+          await tx.content.update({
+            where: { id: row.id },
+            data: { order: -(row.order + 1) },
+          });
+        }
+        for (let i = 0; i < toShift.length; i++) {
+          const row = toShift[i]!;
+          await tx.content.update({
+            where: { id: row.id },
+            data: { order: row.order + 1 },
+          });
+        }
+      }
+      order = data.order;
+    } else {
+      order = await nextOrderInTx(sectionId, tx);
+    }
 
-  const created = await prisma.content.create({
-    data: {
-      sectionId,
-      title: data.title,
-      type: data.type,
-      description: data.description ?? null,
-      order,
-      textUrl: data.type === "Text" ? data.textUrl : null,
-      quizUrl: data.type === "Quiz" ? data.quizUrl : null,
-      attempts: data.type === "Quiz" ? (data.attempts ?? null) : null,
-    },
+    return tx.content.create({
+      data: {
+        sectionId,
+        title: data.title,
+        type: data.type,
+        description: data.description ?? null,
+        order,
+        textUrl: data.type === "Text" ? data.textUrl : null,
+        quizUrl: data.type === "Quiz" ? data.quizUrl : null,
+        attempts: data.type === "Quiz" ? (data.attempts ?? null) : null,
+      },
+    });
   });
 
   await attachTypeSpecific(created.id, data);
@@ -202,12 +295,56 @@ export async function updateContent(
     return null;
   }
 
+  if (typeof data.order === "number" && data.order !== existing.order) {
+    await prisma.$transaction(async (tx) => {
+      const collision = await tx.content.findFirst({
+        where: {
+          sectionId: existing.sectionId,
+          order: data.order,
+          id: { not: id },
+        },
+        select: { id: true },
+      });
+      if (collision) {
+        // Move the colliding row out of the way, but keep this row's original
+        // order temporarily so the unique constraint holds. We rotate the
+        // window: [target..current) shifts by +1, current goes to target.
+        const toShift = await tx.content.findMany({
+          where: {
+            sectionId: existing.sectionId,
+            order: { gte: data.order, lt: existing.order },
+            id: { not: id },
+          },
+          select: { id: true, order: true },
+          orderBy: { order: "asc" },
+        });
+        for (let i = 0; i < toShift.length; i++) {
+          const row = toShift[i]!;
+          await tx.content.update({
+            where: { id: row.id },
+            data: { order: -(row.order + 1) },
+          });
+        }
+        for (let i = 0; i < toShift.length; i++) {
+          const row = toShift[i]!;
+          await tx.content.update({
+            where: { id: row.id },
+            data: { order: row.order + 1 },
+          });
+        }
+      }
+      await tx.content.update({
+        where: { id },
+        data: { order: data.order },
+      });
+    });
+  }
+
   await prisma.content.update({
     where: { id },
     data: {
       title: data.title,
       description: data.description,
-      order: data.order,
       textUrl: type === "Text" ? (data.textUrl ?? null) : undefined,
       quizUrl: type === "Quiz" ? (data.quizUrl ?? null) : undefined,
       attempts: type === "Quiz" ? (data.attempts ?? null) : undefined,
@@ -352,5 +489,80 @@ export async function publishContent(id: string) {
     where: { id },
     data: { updatedAt: new Date() },
     include: contentInclude,
+  });
+}
+
+export async function reorderContents(sectionId: string, orderedIds: string[]) {
+  await ensureSectionExists(sectionId);
+  await prisma.$transaction(async (tx) => {
+    await renumberContentsInTransaction(sectionId, orderedIds, tx);
+  });
+  return prisma.content.findMany({
+    where: { sectionId },
+    select: { id: true, order: true },
+    orderBy: { order: "asc" },
+  });
+}
+
+export async function moveContent(
+  id: string,
+  direction: MoveContentInput["direction"],
+) {
+  const current = await prisma.content.findUnique({
+    where: { id },
+    select: { id: true, sectionId: true, order: true },
+  });
+  if (!current) throw new NotFoundError("Content not found");
+
+  const siblings = await prisma.content.findMany({
+    where: { sectionId: current.sectionId },
+    select: { id: true, order: true },
+    orderBy: { order: "asc" },
+  });
+  if (siblings.length < 2) {
+    return prisma.content.findMany({
+      where: { sectionId: current.sectionId },
+      select: { id: true, order: true },
+      orderBy: { order: "asc" },
+    });
+  }
+
+  const index = siblings.findIndex((s) => s.id === id);
+  if (index === -1) {
+    throw new ConflictError("Content not found in its section");
+  }
+
+  let targetIndex: number;
+  switch (direction) {
+    case "up":
+      targetIndex = Math.max(0, index - 1);
+      break;
+    case "down":
+      targetIndex = Math.min(siblings.length - 1, index + 1);
+      break;
+    case "top":
+      targetIndex = 0;
+      break;
+    case "bottom":
+      targetIndex = siblings.length - 1;
+      break;
+  }
+
+  if (targetIndex === index) {
+    return siblings;
+  }
+
+  const next = [...siblings];
+  const [moved] = next.splice(index, 1);
+  next.splice(targetIndex, 0, moved!);
+  const orderedIds = next.map((s) => s.id);
+
+  await prisma.$transaction(async (tx) => {
+    await renumberContentsInTransaction(current.sectionId, orderedIds, tx);
+  });
+  return prisma.content.findMany({
+    where: { sectionId: current.sectionId },
+    select: { id: true, order: true },
+    orderBy: { order: "asc" },
   });
 }

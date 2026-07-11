@@ -79,6 +79,11 @@ export const listSectionsQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).optional(),
 });
 
+export const reorderSectionsSchema = z.object({
+  orderedIds: z.array(z.string().min(1)).min(1).max(1000),
+});
+export type ReorderSectionsInput = z.infer<typeof reorderSectionsSchema>;
+
 export type CreateCourseInput = z.infer<typeof createCourseSchema>;
 export type UpdateCourseInput = z.infer<typeof updateCourseSchema>;
 export type ListCoursesQuery = z.infer<typeof listCoursesQuerySchema>;

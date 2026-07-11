@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ChevronsDown,
+  ChevronsUp,
+  FileText,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { Button, buttonVariants } from "@lms/ui/components/button";
 import { Badge } from "@lms/ui/components/badge";
 import {
@@ -20,8 +30,10 @@ import { ContentForm } from "@/components/content-form";
 import {
   useContents,
   useDeleteContent,
+  useMoveContent,
   useUpdateContent,
   type ContentItem,
+  type MoveDirection,
 } from "@/hooks/use-contents";
 import { useSection, type Section } from "@/hooks/use-courses";
 
@@ -61,6 +73,7 @@ export function SectionDetailClient({
   );
   const deleteContent = useDeleteContent(courseId, sectionId);
   const updateContent = useUpdateContent(courseId, sectionId);
+  const moveContent = useMoveContent(courseId, sectionId);
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
@@ -81,6 +94,10 @@ export function SectionDetailClient({
     if (!deletingId) return;
     await deleteContent.mutateAsync(deletingId);
     setDeletingId(null);
+  }
+
+  async function handleMove(contentId: string, direction: MoveDirection) {
+    await moveContent.mutateAsync({ contentId, direction });
   }
 
   return (
@@ -174,7 +191,47 @@ export function SectionDetailClient({
                       <span>{item._count.progress} progress</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move to top"
+                      disabled={idx === 0 || moveContent.isPending}
+                      onClick={() => handleMove(item.id, "top")}
+                    >
+                      <ChevronsUp className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move up"
+                      disabled={idx === 0 || moveContent.isPending}
+                      onClick={() => handleMove(item.id, "up")}
+                    >
+                      <ArrowUp className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move down"
+                      disabled={
+                        idx === items.length - 1 || moveContent.isPending
+                      }
+                      onClick={() => handleMove(item.id, "down")}
+                    >
+                      <ArrowDown className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Move to bottom"
+                      disabled={
+                        idx === items.length - 1 || moveContent.isPending
+                      }
+                      onClick={() => handleMove(item.id, "bottom")}
+                    >
+                      <ChevronsDown className="size-4" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon-sm"

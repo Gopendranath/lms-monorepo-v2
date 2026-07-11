@@ -42,6 +42,7 @@ model Section {
   course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
   contents Content[]
 
+  @@unique([courseId, order])
   @@index([courseId])
   @@map("section")
 }
@@ -77,6 +78,7 @@ model Content {
   notes       ContentNote[]
   progress    ContentProgress[]
 
+  @@unique([sectionId, order])
   @@index([sectionId])
   @@index([type])
   @@map("content")

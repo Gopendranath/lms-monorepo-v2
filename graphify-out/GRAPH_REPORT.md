@@ -1,314 +1,243 @@
-# Graph Report - D:\Codes\LMS\lms-monorepo-v2 (2026-07-09)
+# Graph Report - . (2026-07-10)
 
 ## Corpus Check
 
-- 326 files · ~67,012 words
+- 29 files · ~70,107 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
 
-- 332 nodes · 70 edges · 270 communities (8 shown, 262 thin omitted)
-- Extraction: 59% EXTRACTED · 40% INFERRED · 1% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.9)
+- 618 nodes · 686 edges · 199 communities (22 shown, 177 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 
-- Role & Permission System
-- Monorepo Architecture Overview
-- Server Architecture Patterns
-- Next.js Frontend Best Practices
-- Admin Web Content Management
-- Admin Web Roles And Users
-- Server Error Class Hierarchy
-- Response Envelope Pattern
-- Default Next.js File Icons
-- Default Next.js Globe Icons
-- Next Js Logo
-- Vercel Logo Icon
-- Next Js Default
-- Course Detail
-- Turborepo Logo Dark Light
-- Next Js Default (15)
-- Next Js Default (16)
-- Next Js Logo (17)
-- Vercel Logo
-- Next Js Default (19)
-- Role System User
-- Turborepo Logo Dark Light (21)
-- Admin Web Src App Admin Courses Id Page
-- Admin Web Src App Admin Courses Id Secti
-- Admin Web Src App Admin Courses Id Secti (24)
-- Admin Web Src App Admin Courses Page Cou
-- Admin Web Src App Admin Enrollments Page
-- Admin Web Src App Admin Layout Adminlayo
-- Admin Web Src App Admin Page Home
-- Admin Web Src App Admin Permissions Page
-- Admin Web Src App Admin Reports Page Rep
-- Admin Web Src App Admin Roles Page Roles
-- Admin Web Src App Admin Settings Page Se
-- Admin Web Src App Admin Users Id Page Us
-- Admin Web Src App Admin Users Page Users
-- Admin Web Src App Error Rooterror
-- Admin Web Src App Layout Rootlayout
-- Admin Web Src App Loading Rootloading
-- Admin Web Src App Login Page Loginpage
-- Admin Web Src App Not Found Notfound
-- Admin Web Src Components Confirm Dialog
-- Admin Web Src Components Content Form Bu
-- Admin Web Src Components Content Form Bu (42)
-- Admin Web Src Components Content Form Co
-- Admin Web Src Components Content Form Co (44)
-- Admin Web Src Components Content Form Us
-- Admin Web Src Components Course Form Cou
-- Admin Web Src Components Section Form Se
-- Admin Web Src Components Status Badge St
-- Admin Web Src Components User Form Userf
-- Admin Web Src Hooks Use Analytics Useana
-- Admin Web Src Hooks Use Contents Capston
-- Admin Web Src Hooks Use Contents Content
-- Admin Web Src Hooks Use Contents Content (53)
-- Admin Web Src Hooks Use Contents Createc
-- Admin Web Src Hooks Use Contents Createc (55)
-- Admin Web Src Hooks Use Contents Heatmap
-- Admin Web Src Hooks Use Contents Languag
-- Admin Web Src Hooks Use Contents Paginat
-- Admin Web Src Hooks Use Contents Timelin
-- Admin Web Src Hooks Use Contents Updatec
-- Admin Web Src Hooks Use Contents Usecont
-- Admin Web Src Hooks Use Contents Usecont (62)
-- Admin Web Src Hooks Use Contents Usecrea
-- Admin Web Src Hooks Use Contents Usedele
-- Admin Web Src Hooks Use Contents Useupda
-- Admin Web Src Hooks Use Contents Videoco
-- Admin Web Src Hooks Use Courses Coursefi
-- Admin Web Src Hooks Use Courses Createco
-- Admin Web Src Hooks Use Courses Createse
-- Admin Web Src Hooks Use Courses Paginate
-- Admin Web Src Hooks Use Courses Paginate (71)
-- Admin Web Src Hooks Use Courses Section
-- Admin Web Src Hooks Use Courses Updateco
-- Admin Web Src Hooks Use Courses Updatese
-- Admin Web Src Hooks Use Courses Usecours
-- Admin Web Src Hooks Use Courses Usecours (76)
-- Admin Web Src Hooks Use Courses Usecreat
-- Admin Web Src Hooks Use Courses Usecreat (78)
-- Admin Web Src Hooks Use Courses Usedelet
-- Admin Web Src Hooks Use Courses Usedelet (80)
-- Admin Web Src Hooks Use Courses Useprefe
-- Admin Web Src Hooks Use Courses Usesecti
-- Admin Web Src Hooks Use Courses Usesecti (83)
-- Admin Web Src Hooks Use Courses Usetoggl
-- Admin Web Src Hooks Use Courses Useupdat
-- Admin Web Src Hooks Use Courses Useupdat (86)
-- Admin Web Src Hooks Use Current User Use
-- Admin Web Src Hooks Use Current User Use (88)
-- Admin Web Src Hooks Use Current User Use (89)
-- Admin Web Src Hooks Use Current User Use (90)
-- Admin Web Src Hooks Use Current User Use (91)
-- Admin Web Src Hooks Use Current User Use (92)
-- Admin Web Src Hooks Use Current User Use (93)
-- Admin Web Src Hooks Use Current User Use (94)
-- Admin Web Src Hooks Use Enrollments Enro
-- Admin Web Src Hooks Use Enrollments Enro (96)
-- Admin Web Src Hooks Use Enrollments Pagi
-- Admin Web Src Hooks Use Enrollments Used
-- Admin Web Src Hooks Use Enrollments Usee
-- Admin Web Src Hooks Use Enrollments Usep
-- Admin Web Src Hooks Use Enrollments Useu
-- Admin Web Src Hooks Use Roles Useroles
-- Admin Web Src Hooks Use Settings Usesave
-- Admin Web Src Hooks Use Settings Usesett
-- Admin Web Src Hooks Use Upload Manager U
-- Admin Web Src Hooks Use Uploads Uploaded
-- Admin Web Src Hooks Use Uploads Uploadki
-- Admin Web Src Hooks Use Uploads Uploadop
-- Admin Web Src Hooks Use Uploads Usefileu
-- Admin Web Src Hooks Use User Permissions
-- Admin Web Src Hooks Use User Permissions (111)
-- Admin Web Src Hooks Use User Permissions (112)
-- Admin Web Src Hooks Use User Permissions (113)
-- Admin Web Src Hooks Use User Permissions (114)
-- Admin Web Src Hooks Use Users Createuser
-- Admin Web Src Hooks Use Users Paginatedr
-- Admin Web Src Hooks Use Users Updateuser
-- Admin Web Src Hooks Use Users Usecreateu
-- Admin Web Src Hooks Use Users Usedeleteu
-- Admin Web Src Hooks Use Users Useprefetc
-- Admin Web Src Hooks Use Users User
-- Admin Web Src Hooks Use Users Userfilter
-- Admin Web Src Hooks Use Users Userrolefi
-- Admin Web Src Hooks Use Users Usesetuser
-- Admin Web Src Hooks Use Users Usetoggleu
-- Admin Web Src Hooks Use Users Useupdateu
-- Admin Web Src Hooks Use Users Useuser
-- Admin Web Src Hooks Use Users Useusers
-- Admin Web Src Lib Permissions Permission
-- Admin Web Src Lib Query Provider Querypr
-- Admin Web Src Lib Server Api Serverapier
-- Admin Web Src Lib Server Api Serverfetch
-- Admin Web Src Proxy Proxy
-- Admin Web Src Stores Upload Store Isacti
-- Admin Web Src Stores Upload Store Upload
-- Admin Web Src Stores Upload Store Upload (136)
-- Docs App Layout Rootlayout
-- Lms Web Src App Layout Rootlayout
-- Lms Web Src Components App Sidebar Appsi
-- Lms Web Src Lib Query Provider Queryprov
-- Server Src Lib Permissions Cache Getmype
-- Server Src Lib Permissions Cache Getuser
-- Server Src Lib Permissions Cache Getuser (143)
-- Server Src Lib Permissions Cache Hasuser
-- Server Src Lib Permissions Cache Invalid
-- Server Src Lib Permissions Cache Listall
-- Server Src Lib Prisma Rethrowifnotfound
-- Server Src Middleware Require Permission
-- Server Src Middleware Require Role Requi
-- Server Src Middleware Validate Validate
-- Server Src Services Admin Analytics Serv
-- Server Src Services Admin Analytics Serv (152)
-- Server Src Services Admin Analytics Serv (153)
-- Server Src Services Admin Analytics Serv (154)
-- Server Src Services Admin Analytics Serv (155)
-- Server Src Services Admin Content Servic
-- Server Src Services Admin Content Servic (157)
-- Server Src Services Admin Content Servic (158)
-- Server Src Services Admin Content Servic (159)
-- Server Src Services Admin Content Servic (160)
-- Server Src Services Admin Content Servic (161)
-- Server Src Services Admin Content Servic (162)
-- Server Src Services Admin Course Service
-- Server Src Services Admin Course Service (164)
-- Server Src Services Admin Course Service (165)
-- Server Src Services Admin Course Service (166)
-- Server Src Services Admin Course Service (167)
-- Server Src Services Admin Course Service (168)
-- Server Src Services Admin Course Service (169)
-- Server Src Services Admin Enrollment Ser
-- Server Src Services Admin Enrollment Ser (171)
-- Server Src Services Admin Enrollment Ser (172)
-- Server Src Services Admin Enrollment Ser (173)
-- Server Src Services Admin Permission Ser
-- Server Src Services Admin Permission Ser (175)
-- Server Src Services Admin Permission Ser (176)
-- Server Src Services Admin Permission Ser (177)
-- Server Src Services Admin Permission Ser (178)
-- Server Src Services Admin Permission Ser (179)
-- Server Src Services Admin Permission Ser (180)
-- Server Src Services Admin Role Service C
-- Server Src Services Admin Role Service D
-- Server Src Services Admin Role Service G
-- Server Src Services Admin Role Service L
-- Server Src Services Admin Role Service U
-- Server Src Services Admin Section Servic
-- Server Src Services Admin Section Servic (187)
-- Server Src Services Admin Section Servic (188)
-- Server Src Services Admin Section Servic (189)
-- Server Src Services Admin Section Servic (190)
-- Server Src Services Admin System Service
-- Server Src Services Admin System Service (192)
-- Server Src Services Admin System Service (193)
-- Server Src Services Admin System Service (194)
-- Server Src Services Admin Upload Service
-- Server Src Services Admin Upload Service (196)
-- Server Src Services Admin Upload Service (197)
-- Server Src Services Admin Upload Service (198)
-- Server Src Services Admin Upload Service (199)
-- Server Src Services Admin User Service C
-- Server Src Services Admin User Service D
-- Server Src Services Admin User Service G
-- Server Src Services Admin User Service L
-- Server Src Services Admin User Service S
-- Server Src Services Admin User Service T
-- Server Src Services Admin User Service U
-- Server Src Workers Email Emailjob
-- Server Src Workers Video Videojob
-- Server Src Workers Video Videojobresult
-- Web App Layout Rootlayout
-- Web App Page Home
-- Db Src Error Handler Handleprismaerror
-- Db Src Index Connect
-- Objects Src Error Handler Handles3Error
-- Objects Src Index Abortmultipart
-- Objects Src Index Connect
-- Objects Src Index Deleteobject
-- Objects Src Index Presignmultipartcomple
-- Objects Src Index Presignmultipartcreate
-- Objects Src Index Presignmultipartparts
-- Objects Src Index Presignput
-- Objects Src Index Presignresult
-- Objects Src Index Publicurlfor
-- Queue Src Index Connect
-- Queue Src Index Createqueue
-- Queue Src Index Createworker
-- Redis Src Error Handler Handlerediserror
-- Redis Src Index Connect
-- Stripe Src Error Handler Handlestripeerr
-- Stripe Src Index Connect
-- Types Src Error Handler Handlezoderror
-- Types Src Errors Normalizederror
-- Types Src Index Infer
-- Types Src Index Inferinput
-- Types Src Index Inferoutput
-- Types Src Schemas Content Capstoneconten
-- Types Src Schemas Content Completemultip
-- Types Src Schemas Content Createcontenti
-- Types Src Schemas Content Filedescriptor
-- Types Src Schemas Content Heatmapentryin
-- Types Src Schemas Content Languagemap
-- Types Src Schemas Content Listcontentsqu
-- Types Src Schemas Content Multipartpartu
-- Types Src Schemas Content Presignmultipa
-- Types Src Schemas Content Presignuploadi
-- Types Src Schemas Content Timelineentryi
-- Types Src Schemas Content Updatecontenti
-- Types Src Schemas Content Videocontentin
-- Types Src Schemas Course Createcourseinp
-- Types Src Schemas Course Createsectionin
-- Types Src Schemas Course Listcoursesquer
-- Types Src Schemas Course Listsectionsque
-- Types Src Schemas Course Updatecourseinp
-- Types Src Schemas Course Updatesectionin
-- Types Src Schemas Permission Editablerol
-- Types Src Schemas Permission Permissiona
-- Types Src Schemas Permission Permissionr
-- Types Src Schemas Permission Updateuserp
-- Types Src Schemas Permission Userpermiss
-- Types Src Schemas User Createuserinput
-- Types Src Schemas User Listusersquery
-- Types Src Schemas User Setuserroleinput
-- Types Src Schemas User Toggleuserbaninpu
-- Types Src Schemas User Updateuserinput
-- Ui Src Components Chart Chartconfig
-- Ui Src Components Mode Toggle Modetoggle
-- Ui Src Components Theme Provider Themepr
-- Ui Src Hooks Use Mobile Useismobile
-- Ui Src Lib Utils Cn
+- Server Content Controller
+- AGENTS.md Role & Access Model
+- Admin Course Detail Page
+- Server Content Service
+- Admin Add-Content Client
+- Admin Web Package & Deps
+- Server Upload Service (R2)
+- Content Form Component
+- File Picker & Thumbnails
+- Content Hooks & Form State
+- Server Upload Controller
+- Turborepo Pipeline Config
+- Section Detail Page
+- UI Dialog Components
+- Server AGENTS.md Conventions
+- Community 15
+- Community 16
+- Community 17
+- Community 18
+- Community 19
+- Community 20
+- Community 21
+- Community 22
+- Community 23
+- Community 24
+- Community 25
+- Community 26
+- Community 27
+- Community 28
+- Community 29
+- Community 30
+- Community 31
+- Community 32
+- Community 33
+- Community 34
+- Community 35
+- Community 36
+- Community 37
+- Community 38
+- Community 39
+- Community 40
+- Community 41
+- Community 42
+- Community 43
+- Community 44
+- Community 45
+- Community 46
+- Community 47
+- Community 48
+- Community 49
+- Community 50
+- Community 51
+- Community 52
+- Community 53
+- Community 54
+- Community 55
+- Community 56
+- Community 57
+- Community 58
+- Community 59
+- Community 60
+- Community 61
+- Community 62
+- Community 63
+- Community 64
+- Community 65
+- Community 66
+- Community 67
+- Community 68
+- Community 69
+- Community 70
+- Community 71
+- Community 72
+- Community 73
+- Community 74
+- Community 75
+- Community 76
+- Community 77
+- Community 78
+- Community 79
+- Community 80
+- Community 81
+- Community 82
+- Community 83
+- Community 84
+- Community 85
+- Community 86
+- Community 87
+- Community 88
+- Community 89
+- Community 90
+- Community 91
+- Community 92
+- Community 93
+- Community 94
+- Community 95
+- Community 96
+- Community 97
+- Community 98
+- Community 99
+- Community 100
+- Community 101
+- Community 102
+- Community 103
+- Community 104
+- Community 105
+- Community 106
+- Community 107
+- Community 108
+- Community 109
+- Community 110
+- Community 111
+- Community 112
+- Community 113
+- Community 114
+- Community 115
+- Community 116
+- Community 117
+- Community 118
+- Community 119
+- Community 120
+- Community 121
+- Community 122
+- Community 123
+- Community 124
+- Community 125
+- Community 126
+- Community 127
+- Community 128
+- Community 129
+- Community 130
+- Community 131
+- Community 132
+- Community 133
+- Community 134
+- Community 135
+- Community 136
+- Community 137
+- Community 138
+- Community 139
+- Community 140
+- Community 141
+- Community 142
+- Community 143
+- Community 144
+- Community 145
+- Community 146
+- Community 147
+- Community 148
+- Community 149
+- Community 150
+- Community 151
+- Community 152
+- Community 153
+- Community 154
+- Community 155
+- Community 156
+- Community 157
+- Community 158
+- Community 159
+- Community 160
+- Community 161
+- Community 162
+- Community 163
+- Community 164
+- Community 165
+- Community 166
+- Community 167
+- Community 168
+- Community 169
+- Community 170
+- Community 171
+- Community 172
+- Community 173
+- Community 174
+- Community 175
+- Community 176
+- Community 177
+- Community 178
+- Community 179
+- Community 180
+- Community 181
+- Community 182
+- Community 183
+- Community 184
+- Community 185
+- Community 186
+- Community 187
+- Community 188
+- Community 189
+- Community 190
+- Community 191
+- Community 192
+- Community 193
+- Community 194
+- Community 195
+- Community 196
+- Community 197
+- Community 198
 
 ## God Nodes (most connected - your core abstractions)
 
-1. `LMS Monorepo Structure` - 9 edges
-2. `Role Model (4 canonical roles)` - 7 edges
-3. `Frontend Technology Stack` - 5 edges
-4. `Server Folder Structure` - 5 edges
-5. `UserRole` - 4 edges
-6. `AppError` - 4 edges
-7. `asyncHandler wrapper` - 4 edges
-8. `admin-web README` - 4 edges
-9. `FormState` - 3 edges
-10. `Super Admin role` - 3 edges
+1. `api()` - 27 edges
+2. `Server App (Express 5 REST API, port 4000)` - 19 edges
+3. `useFileUpload()` - 13 edges
+4. `Super Admin Role` - 11 edges
+5. `LMS Web App (Next.js 16, port 3002)` - 10 edges
+6. `collectContentKeys()` - 9 edges
+7. `purgeR2Keys()` - 9 edges
+8. `Admin Web App (Next.js 16, port 3003)` - 9 edges
+9. `keyFromUrl()` - 8 edges
+10. `CourseDetailClient()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 
-- `Anonymous role (seed doc only)` --conceptually_related_to--> `Role Model (4 canonical roles)` [AMBIGUOUS]
-  users.txt → AGENTS.md
-- `Response Envelope Pattern` --semantically_similar_to--> `Response Envelope (server-specific)` [INFERRED] [semantically similar]
-  AGENTS.md → apps/server/AGENTS.md
-- `Monorepo Considerations` --semantically_similar_to--> `Workspace Protocol Imports` [INFERRED] [semantically similar]
-  NEXTJS_BEST_PRACTICES.md → AGENTS.md
 - `Server Actions Pattern` --semantically_similar_to--> `validate() Middleware` [INFERRED] [semantically similar]
   NEXTJS_BEST_PRACTICES.md → apps/server/AGENTS.md
-- `Thin Controllers, Fat Services` --rationale_for--> `Server Folder Structure` [INFERRED]
-  AGENTS.md → apps/server/AGENTS.md
+- `Anonymous role (seed doc only)` --conceptually_related_to--> `Role Model (4-tier RBAC)` [AMBIGUOUS]
+  users.txt → AGENTS.md
+- `@lms/eslint-config README` --conceptually_related_to--> `Monorepo Considerations` [INFERRED]
+  packages/eslint-config/README.md → NEXTJS_BEST_PRACTICES.md
+- `presignSingle()` --calls--> `presignPut()` [EXTRACTED]
+  apps/server/src/services/admin/upload.service.ts → packages/objects/src/index.ts
+- `ensureUpload()` --calls--> `keyFromUrl()` [EXTRACTED]
+  apps/server/src/services/admin/upload.service.ts → packages/objects/src/index.ts
 
 ## Import Cycles
 
@@ -316,78 +245,153 @@
 
 ## Hyperedges (group relationships)
 
-- **Permission Enforcement Flow** — agents_role_model, agents_permission_system, apps_server_agents_asynchandler, agents_app_access_model [INFERRED 0.85]
+- **Role Model Participants** — agents_superadmin, agents_admin, agents_maintainer, agents_user [EXTRACTED 1.00]
+- **Monorepo Applications (5 apps)** — agents_server_app, agents_admin_web_app, agents_lms_web_app, agents_web_app, agents_docs_app [EXTRACTED 1.00]
+- **Shared Workspace Packages (9 packages)** — agents_package_db, agents_package_types, agents_package_redis, agents_package_queue, agents_package_object, agents_package_stripe, agents_package_ui, agents_package_eslint_config, agents_package_typescript_config [EXTRACTED 1.00]
+- **Permission Check Flow (role + override + cache + middleware)** — agents_role_model, agents_user_permission_overrides, agents_permission_cache, agents_require_permission_middleware, agents_require_superadmin_middleware [EXTRACTED 1.00]
 - **create-next-app boilerplate cluster** — apps_admin_web_readme, apps_docs_readme, apps_lms_web_readme, apps_web_readme [EXTRACTED 1.00]
 - **Zod-at-the-boundary validation pattern** — apps_server_agents_validate_middleware, apps_server_agents_apperror, nextjs_best_practices_server_actions [INFERRED 0.85]
 - **create-next-app default boilerplate SVG assets** — apps_admin_web_public_file, apps_admin_web_public_globe, apps_admin_web_public_next, apps_admin_web_public_vercel, apps_admin_web_public_window, apps_docs_public_file_text, apps_docs_public_globe, apps_docs_public_next, apps_docs_public_turborepo_dark, apps_docs_public_turborepo_light, apps_docs_public_vercel, apps_docs_public_window [INFERRED 0.85]
 - **create-next-app boilerplate SVG assets** — apps_lms-web_public_file, apps_lms-web_public_globe, apps_lms-web_public_next, apps_lms-web_public_vercel, apps_lms-web_public_window, apps_web_public_file_text, apps_web_public_globe, apps_web_public_next, apps_web_public_turborepo_dark, apps_web_public_turborepo_light, apps_web_public_vercel, apps_web_public_window [INFERRED 0.95]
 
-## Communities (270 total, 262 thin omitted)
+## Communities (199 total, 177 thin omitted)
 
-### Community 0 - "Role & Permission System"
+### Community 0 - "Server Content Controller"
 
-Cohesion: 0.14
-Nodes (14): Admin role, App Access Model, Maintainer role, Permission System Architecture, Role Model (4 canonical roles), Super Admin role, User role, Seeded User: admin@lms.com (+6 more)
+Cohesion: 0.05
+Nodes (44): createForSection, getById, list, listBySection, publish, remove, update, Infer (+36 more)
 
-### Community 1 - "Monorepo Architecture Overview"
+### Community 1 - "AGENTS.md Role & Access Model"
 
-Cohesion: 0.24
-Nodes (11): LMS Monorepo Structure, Server Technology Stack, Workspace Protocol Imports, admin-web README, docs README, lms-web README, web README, Monorepo Considerations (+3 more)
+Cohesion: 0.08
+Nodes (45): Admin Role, Admin Web App (Next.js 16, port 3003), App Access Model, Async Handler Wrapper, Better Auth v1.6 (email/password + GitHub OAuth), Centralized Error Handler, Custom Error Classes (AppError hierarchy), Docs App (Next.js 16, port 3001) (+37 more)
 
-### Community 2 - "Server Architecture Patterns"
+### Community 2 - "Admin Course Detail Page"
 
-Cohesion: 0.36
-Nodes (8): Middleware Registration Order, Thin Controllers, Fat Services, AppError Custom Error Hierarchy, asyncHandler wrapper, Server Folder Structure, Graceful Shutdown, validate() Middleware, Server Actions Pattern
+Cohesion: 0.10
+Nodes (33): CourseDetailClient(), CourseDetailClientProps, AddContentPageProps, useContent(), useCreateContent(), Course, CourseDetail, CourseFilters (+25 more)
 
-### Community 3 - "Next.js Frontend Best Practices"
+### Community 3 - "Server Content Service"
 
-Cohesion: 0.40
-Nodes (5): Frontend Technology Stack, App Router convention, Data Fetching Patterns, Performance Guidelines, Server vs Client Components
+Cohesion: 0.09
+Nodes (24): attachTypeSpecific(), contentInclude, createContent(), deleteContent(), ensureSectionExists(), listContent(), listContentBySection(), nextOrder() (+16 more)
 
-### Community 4 - "Admin Web Content Management"
+### Community 4 - "Admin Add-Content Client"
 
-Cohesion: 0.40
-Nodes (5): FormState, ContentType, FileDescriptor, TimelineInput, VideoMaterial
+Cohesion: 0.10
+Nodes (22): AddContentClient(), AddContentClientProps, ConfigureViewProps, typeMeta, typeOrder, UploadsPanel(), UploadsPanelProps, UploadTaskRow() (+14 more)
 
-### Community 5 - "Admin Web Roles And Users"
+### Community 5 - "Admin Web Package & Deps"
+
+Cohesion: 0.06
+Nodes (34): dependencies, better-auth, @lms/ui, lucide-react, motion, next, react, react-dom (+26 more)
+
+### Community 6 - "Server Upload Service (R2)"
+
+Cohesion: 0.15
+Nodes (24): cancelMultipart(), completeUpload(), deleteUploadByUrl(), ensureUpload(), KIND_PREFIX, presignMultipartExtraParts(), presignMultipartStart(), presignSingle() (+16 more)
+
+### Community 7 - "Content Form Component"
+
+Cohesion: 0.12
+Nodes (9): buildPayload(), ContentFormBody(), ContentFormProps, FieldProps, Tabs(), TabsContent(), TabsList(), tabsListVariants (+1 more)
+
+### Community 8 - "File Picker & Thumbnails"
+
+Cohesion: 0.16
+Nodes (17): ThumbnailField(), FileListPicker(), FileListProps, FilePicker(), FilePickerProps, LanguageMapPicker(), LanguageMapPickerProps, LanguageMapValue (+9 more)
+
+### Community 9 - "Content Hooks & Form State"
+
+Cohesion: 0.13
+Nodes (17): ContentFormBodyProps, FormState, CapstoneContent, ContentListFilters, ContentType, contentTypes, CreateContentInput, CreateContentInputBase (+9 more)
+
+### Community 10 - "Server Upload Controller"
+
+Cohesion: 0.15
+Nodes (10): complete, ensure, parts, presign, presignMultipart, remove, router, router (+2 more)
+
+### Community 11 - "Turborepo Pipeline Config"
+
+Cohesion: 0.12
+Nodes (15): dependsOn, inputs, outputs, dependsOn, cache, persistent, dependsOn, env (+7 more)
+
+### Community 12 - "Section Detail Page"
+
+Cohesion: 0.29
+Nodes (8): SectionDetailPageProps, SectionDetailClient(), SectionDetailClientProps, typeIcon, ContentItem, useContents(), useDeleteContent(), useUpdateContent()
+
+### Community 13 - "UI Dialog Components"
+
+Cohesion: 0.18
+Nodes (6): Dialog(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogTitle()
+
+### Community 14 - "Server AGENTS.md Conventions"
+
+Cohesion: 0.47
+Nodes (6): AppError Custom Error Hierarchy, asyncHandler wrapper, Server Folder Structure, Graceful Shutdown, validate() Middleware, Server Actions Pattern
+
+### Community 15 - "Community 15"
+
+Cohesion: 0.50
+Nodes (5): SingleFormView(), buildInitialFormState(), ContentForm(), useContentFormState(), useDeleteUpload()
+
+### Community 16 - "Community 16"
 
 Cohesion: 0.40
 Nodes (5): CurrentUser, MePermissionsResponse, Role, SystemSettings, UserRole
 
-### Community 6 - "Server Error Class Hierarchy"
+### Community 17 - "Community 17"
 
 Cohesion: 0.40
 Nodes (5): AppError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError
 
-### Community 7 - "Response Envelope Pattern"
+### Community 18 - "Community 18"
 
-Cohesion: 1.00
-Nodes (3): Response Envelope Pattern, Response Envelope (server-specific), ok/created/noContent helpers
+Cohesion: 0.40
+Nodes (4): VideoJob, VideoJobResult, videoQueue, videoWorker
+
+### Community 19 - "Community 19"
+
+Cohesion: 0.40
+Nodes (4): post-commit script, GRAPHIFY_CHANGED, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
+
+### Community 20 - "Community 20"
+
+Cohesion: 0.50
+Nodes (4): admin-web README, docs README, lms-web README, web README
+
+### Community 21 - "Community 21"
+
+Cohesion: 0.50
+Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
 ## Ambiguous Edges - Review These
 
-- `Role Model (4 canonical roles)` → `Anonymous role (seed doc only)` [AMBIGUOUS]
+- `Anonymous role (seed doc only)` → `Role Model (4-tier RBAC)` [AMBIGUOUS]
   users.txt · relation: conceptually_related_to
 
 ## Knowledge Gaps
 
-- **302 isolated node(s):** `CourseDetailPage`, `AddContentPage`, `SectionDetailPage`, `CoursesPage`, `EnrollmentsPage` (+297 more)
+- **341 isolated node(s):** `name`, `version`, `type`, `private`, `dev` (+336 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **262 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **177 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 
 _Questions this graph is uniquely positioned to answer:_
 
-- **What is the exact relationship between `Role Model (4 canonical roles)` and `Anonymous role (seed doc only)`?**
+- **What is the exact relationship between `Anonymous role (seed doc only)` and `Role Model (4-tier RBAC)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `LMS Monorepo Structure` connect `Monorepo Architecture Overview` to `Next.js Frontend Best Practices`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
-- **Why does `Frontend Technology Stack` connect `Next.js Frontend Best Practices` to `Monorepo Architecture Overview`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
-- **Are the 4 inferred relationships involving `Frontend Technology Stack` (e.g. with `App Router convention` and `Data Fetching Patterns`) actually correct?**
-  _`Frontend Technology Stack` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `CourseDetailPage`, `AddContentPage`, `SectionDetailPage` to the rest of the system?**
-  _307 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Role & Permission System` be split into smaller, more focused modules?**
-  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+- **Why does `api()` connect `Admin Course Detail Page` to `Admin Add-Content Client`, `Content Form Component`, `File Picker & Thumbnails`, `Content Hooks & Form State`, `Section Detail Page`, `Community 15`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `keyFromUrl()` connect `Server Content Service` to `Server Upload Service (R2)`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Are the 7 inferred relationships involving `Server App (Express 5 REST API, port 4000)` (e.g. with `@lms/db Package (Prisma 7 + PostgreSQL)` and `@lms/object Package (Cloudflare R2 S3-compatible)`) actually correct?**
+  _`Server App (Express 5 REST API, port 4000)` has 7 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `name`, `version`, `type` to the rest of the system?**
+  _355 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Server Content Controller` be split into smaller, more focused modules?**
+  _Cohesion score 0.04717853839037928 - nodes in this community are weakly interconnected._
+- **Should `AGENTS.md Role & Access Model` be split into smaller, more focused modules?**
+  _Cohesion score 0.07777777777777778 - nodes in this community are weakly interconnected._

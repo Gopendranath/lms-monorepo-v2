@@ -234,3 +234,17 @@ export const deleteUploadSchema = z.object({
   url: z.url(),
 });
 export type DeleteUploadInput = z.infer<typeof deleteUploadSchema>;
+
+// ──────────────────────────────────────────
+// Reorder
+// ──────────────────────────────────────────
+
+export const reorderContentsSchema = z.object({
+  orderedIds: z.array(z.string().min(1)).min(1).max(1000),
+});
+export type ReorderContentsInput = z.infer<typeof reorderContentsSchema>;
+
+export const moveContentSchema = z.object({
+  direction: z.enum(["up", "down", "top", "bottom"]),
+});
+export type MoveContentInput = z.infer<typeof moveContentSchema>;

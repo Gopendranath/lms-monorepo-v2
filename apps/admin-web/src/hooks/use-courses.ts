@@ -353,3 +353,79 @@ export function useDeleteSection(courseId: string) {
     },
   });
 }
+
+export function useReorderSections(courseId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (orderedIds: string[]) =>
+      api(`/admin/courses/${courseId}/sections/reorder`).post<
+        { id: string; order: number }[]
+      >({ orderedIds }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: sectionQueryKeys.all(courseId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.courses.all });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.courses.detail(courseId),
+      });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+}
+
+export type SectionMoveDirection = "up" | "down" | "top" | "bottom";
+
+export function useMoveSection(courseId: string) {
+  const queryClient = useQueryClient();
+  const reorder = useReorderSections(courseId);
+
+  return useMutation({
+    mutationFn: async ({
+      sections,
+      sectionId,
+      direction,
+    }: {
+      sections: Section[];
+      sectionId: string;
+      direction: SectionMoveDirection;
+    }) => {
+      const sorted = [...sections].sort((a, b) => a.order - b.order);
+      const index = sorted.findIndex((s) => s.id === sectionId);
+      if (index === -1) throw new Error("Section not found");
+
+      let targetIndex: number;
+      switch (direction) {
+        case "up":
+          targetIndex = Math.max(0, index - 1);
+          break;
+        case "down":
+          targetIndex = Math.min(sorted.length - 1, index + 1);
+          break;
+        case "top":
+          targetIndex = 0;
+          break;
+        case "bottom":
+          targetIndex = sorted.length - 1;
+          break;
+      }
+      if (targetIndex === index) return;
+
+      const next = [...sorted];
+      const [moved] = next.splice(index, 1);
+      next.splice(targetIndex, 0, moved!);
+      await reorder.mutateAsync(next.map((s) => s.id));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: sectionQueryKeys.all(courseId),
+      });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+}

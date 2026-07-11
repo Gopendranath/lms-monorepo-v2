@@ -1,0 +1,1643 @@
+{
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\applypatch-msg": {
+    "size": 39,
+    "mtime_ns": 1783554433824174000,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\commit-msg": {
+    "size": 39,
+    "mtime_ns": 1783554433820645500,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\h": {
+    "size": 551,
+    "mtime_ns": 1783168872556231800,
+    "word_count": 95
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\husky.sh": {
+    "size": 160,
+    "mtime_ns": 1783554433838196500,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\post-applypatch": {
+    "size": 39,
+    "mtime_ns": 1783554433825344700,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\post-checkout": {
+    "size": 39,
+    "mtime_ns": 1783554433830102800,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\post-commit": {
+    "size": 39,
+    "mtime_ns": 1783554433822658100,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\post-merge": {
+    "size": 39,
+    "mtime_ns": 1783554433830102800,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\post-rewrite": {
+    "size": 39,
+    "mtime_ns": 1783554433826071600,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-applypatch": {
+    "size": 39,
+    "mtime_ns": 1783554433824815400,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-auto-gc": {
+    "size": 39,
+    "mtime_ns": 1783554433832121100,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-commit": {
+    "size": 39,
+    "mtime_ns": 1783554433820645500,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-merge-commit": {
+    "size": 39,
+    "mtime_ns": 1783554433820645500,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-push": {
+    "size": 39,
+    "mtime_ns": 1783554433832121100,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\pre-rebase": {
+    "size": 39,
+    "mtime_ns": 1783554433826071600,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\_\\prepare-commit-msg": {
+    "size": 39,
+    "mtime_ns": 1783554433820645500,
+    "word_count": 5
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\post-checkout": {
+    "size": 8593,
+    "mtime_ns": 1783602685529086400,
+    "word_count": 1015,
+    "hash": "91b82796c2d69d68966a7654f4f6facbf3890f020c1619e1dc0ac7423cad844c"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.husky\\post-commit": {
+    "size": 9186,
+    "mtime_ns": 1783602685529086400,
+    "word_count": 1092,
+    "hash": "90ff99a1f237e51dae3395b28ddf4d4358a03d28123dab1077e2e470f24f7dd8"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.opencode\\opencode.json": {
+    "size": 98,
+    "mtime_ns": 1783630874040007600,
+    "word_count": 6,
+    "hash": "105cceca82db174663f9ed4e4e21a97160fb9903e33006ad49f869544e4e46b5"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.opencode\\package.json": {
+    "size": 65,
+    "mtime_ns": 1783602519434797300,
+    "word_count": 7
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\.opencode\\plugins\\graphify.js": {
+    "size": 1402,
+    "mtime_ns": 1783630874063527400,
+    "word_count": 197
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\AGENTS.md": {
+    "size": 13672,
+    "mtime_ns": 1783630875797249700,
+    "word_count": 1701,
+    "hash": "c2bcc832b55b08b6613e2a1563e0273bc6035c0f298f8c33501c98307338b005"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\NEXTJS_BEST_PRACTICES.md": {
+    "size": 5710,
+    "mtime_ns": 1783459988950226800,
+    "word_count": 777
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\README.md": {
+    "size": 4532,
+    "mtime_ns": 1783475248722473200,
+    "word_count": 467
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\README.md": {
+    "size": 1450,
+    "mtime_ns": 1779288718976260000,
+    "word_count": 155
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\components.json": {
+    "size": 444,
+    "mtime_ns": 1783281027314389700,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\eslint.config.mjs": {
+    "size": 187,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 19
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\next-env.d.ts": {
+    "size": 251,
+    "mtime_ns": 1783619144227015000,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\next.config.ts": {
+    "size": 680,
+    "mtime_ns": 1783630875827157700,
+    "word_count": 59
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\package.json": {
+    "size": 996,
+    "mtime_ns": 1783554409809894800,
+    "word_count": 81,
+    "hash": "c640d647f72762dfc5d36fe23c16d94b32707b422930515c0b40524f9783f4b1"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\postcss.config.mjs": {
+    "size": 94,
+    "mtime_ns": 1779288719000610300,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\public\\file.svg": {
+    "size": 391,
+    "mtime_ns": 1779288719011168000,
+    "word_count": 50
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\public\\globe.svg": {
+    "size": 1035,
+    "mtime_ns": 1779288719012732100,
+    "word_count": 154
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\public\\next.svg": {
+    "size": 1375,
+    "mtime_ns": 1779288719013766800,
+    "word_count": 183
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\public\\vercel.svg": {
+    "size": 128,
+    "mtime_ns": 1779288719015744200,
+    "word_count": 12
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\public\\window.svg": {
+    "size": 385,
+    "mtime_ns": 1779288719017253600,
+    "word_count": 63
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\course-detail-client.tsx": {
+    "size": 10054,
+    "mtime_ns": 1783552433077678100,
+    "word_count": 684
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\page.tsx": {
+    "size": 1358,
+    "mtime_ns": 1783543324084466900,
+    "word_count": 129
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\sections\\[sectionId]\\add\\add-content-client.tsx": {
+    "size": 15318,
+    "mtime_ns": 1783630875940159500,
+    "word_count": 1378
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\sections\\[sectionId]\\add\\page.tsx": {
+    "size": 1197,
+    "mtime_ns": 1783554536867129600,
+    "word_count": 119
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\sections\\[sectionId]\\page.tsx": {
+    "size": 1200,
+    "mtime_ns": 1783552416637376100,
+    "word_count": 116
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\[id]\\sections\\[sectionId]\\section-detail-client.tsx": {
+    "size": 7634,
+    "mtime_ns": 1783630875973774800,
+    "word_count": 582
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\courses-client.tsx": {
+    "size": 9964,
+    "mtime_ns": 1783543974389093800,
+    "word_count": 719
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\courses\\page.tsx": {
+    "size": 1104,
+    "mtime_ns": 1783461105261351500,
+    "word_count": 119
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\enrollments\\enrollments-client.tsx": {
+    "size": 9177,
+    "mtime_ns": 1783461350425177300,
+    "word_count": 586
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\enrollments\\page.tsx": {
+    "size": 943,
+    "mtime_ns": 1783460826955418600,
+    "word_count": 102
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\layout.tsx": {
+    "size": 423,
+    "mtime_ns": 1783460445213722300,
+    "word_count": 38
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\page.tsx": {
+    "size": 6564,
+    "mtime_ns": 1783461105332481900,
+    "word_count": 395
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\permissions\\page.tsx": {
+    "size": 909,
+    "mtime_ns": 1783467082449479500,
+    "word_count": 116
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\permissions\\permissions-client.tsx": {
+    "size": 3968,
+    "mtime_ns": 1783469179576529800,
+    "word_count": 255
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\reports\\page.tsx": {
+    "size": 3317,
+    "mtime_ns": 1783461105348253100,
+    "word_count": 223
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\roles\\page.tsx": {
+    "size": 1884,
+    "mtime_ns": 1783548640028139800,
+    "word_count": 146
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\settings\\page.tsx": {
+    "size": 352,
+    "mtime_ns": 1783461105373138500,
+    "word_count": 37
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\settings\\settings-form.tsx": {
+    "size": 7829,
+    "mtime_ns": 1783464615189196800,
+    "word_count": 480
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\users\\[id]\\page.tsx": {
+    "size": 1003,
+    "mtime_ns": 1783463786116059200,
+    "word_count": 112
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\users\\[id]\\user-detail-client.tsx": {
+    "size": 7575,
+    "mtime_ns": 1783474997116136000,
+    "word_count": 558
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\users\\page.tsx": {
+    "size": 1288,
+    "mtime_ns": 1783464677049918500,
+    "word_count": 151
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\(admin)\\users\\users-client.tsx": {
+    "size": 12997,
+    "mtime_ns": 1783465113368284700,
+    "word_count": 938
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\error.tsx": {
+    "size": 861,
+    "mtime_ns": 1783460488439785000,
+    "word_count": 95
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\layout.tsx": {
+    "size": 920,
+    "mtime_ns": 1783461105479730800,
+    "word_count": 84
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\loading.tsx": {
+    "size": 247,
+    "mtime_ns": 1783460474212730900,
+    "word_count": 26
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\login\\page.tsx": {
+    "size": 1165,
+    "mtime_ns": 1783460380299417300,
+    "word_count": 95
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\app\\not-found.tsx": {
+    "size": 749,
+    "mtime_ns": 1783450392115732300,
+    "word_count": 67
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\app-sidebar.tsx": {
+    "size": 4863,
+    "mtime_ns": 1783554516929621000,
+    "word_count": 327
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\confirm-dialog.tsx": {
+    "size": 1453,
+    "mtime_ns": 1783461105526556400,
+    "word_count": 95
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\content-form.tsx": {
+    "size": 36619,
+    "mtime_ns": 1783630876069210300,
+    "word_count": 2836
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\course-form.tsx": {
+    "size": 4569,
+    "mtime_ns": 1783543974430627000,
+    "word_count": 328
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\file-picker.tsx": {
+    "size": 10743,
+    "mtime_ns": 1783615098426303200,
+    "word_count": 885
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\login-form.tsx": {
+    "size": 4191,
+    "mtime_ns": 1783460405391838700,
+    "word_count": 337
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\page-header.tsx": {
+    "size": 591,
+    "mtime_ns": 1783461105549574500,
+    "word_count": 55
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\section-form.tsx": {
+    "size": 3603,
+    "mtime_ns": 1783543974441774700,
+    "word_count": 269
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\status-badge.tsx": {
+    "size": 709,
+    "mtime_ns": 1783464264144286400,
+    "word_count": 72
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\upload-nav-indicator.tsx": {
+    "size": 6229,
+    "mtime_ns": 1783630876113917100,
+    "word_count": 578
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\user-form.tsx": {
+    "size": 4122,
+    "mtime_ns": 1783464218357221400,
+    "word_count": 322
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\components\\user-permissions-editor.tsx": {
+    "size": 9827,
+    "mtime_ns": 1783475244886498700,
+    "word_count": 796
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\query-keys.ts": {
+    "size": 1695,
+    "mtime_ns": 1783630876122824100,
+    "word_count": 201
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-analytics.ts": {
+    "size": 600,
+    "mtime_ns": 1783457783668654400,
+    "word_count": 62
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-contents.ts": {
+    "size": 7444,
+    "mtime_ns": 1783630876147451200,
+    "word_count": 754
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-courses.ts": {
+    "size": 8892,
+    "mtime_ns": 1783552407619167700,
+    "word_count": 819
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-current-user.ts": {
+    "size": 2469,
+    "mtime_ns": 1783467187997554500,
+    "word_count": 294
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-enrollments.ts": {
+    "size": 3130,
+    "mtime_ns": 1783461105602037500,
+    "word_count": 298
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-roles.ts": {
+    "size": 575,
+    "mtime_ns": 1783548620642970700,
+    "word_count": 74
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-settings.ts": {
+    "size": 1207,
+    "mtime_ns": 1783464529964821300,
+    "word_count": 115
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-upload-manager.ts": {
+    "size": 7837,
+    "mtime_ns": 1783630876195331000,
+    "word_count": 711
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-uploads.ts": {
+    "size": 5278,
+    "mtime_ns": 1783630876212087200,
+    "word_count": 562
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-user-permissions.ts": {
+    "size": 2051,
+    "mtime_ns": 1783469232944496100,
+    "word_count": 183
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\hooks\\use-users.ts": {
+    "size": 5464,
+    "mtime_ns": 1783471237418783800,
+    "word_count": 542
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\lib\\api.ts": {
+    "size": 1709,
+    "mtime_ns": 1783614996389396500,
+    "word_count": 195
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\lib\\auth-client.ts": {
+    "size": 465,
+    "mtime_ns": 1783449517467374200,
+    "word_count": 44
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\lib\\permissions.ts": {
+    "size": 1756,
+    "mtime_ns": 1783469213915401000,
+    "word_count": 210
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\lib\\query-provider.tsx": {
+    "size": 1040,
+    "mtime_ns": 1783461105664636600,
+    "word_count": 108
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\lib\\server-api.ts": {
+    "size": 1436,
+    "mtime_ns": 1783461105680316400,
+    "word_count": 167
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\proxy.ts": {
+    "size": 688,
+    "mtime_ns": 1783461105688759400,
+    "word_count": 61
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\src\\stores\\upload-store.ts": {
+    "size": 2307,
+    "mtime_ns": 1783630876241973000,
+    "word_count": 265
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\admin-web\\tsconfig.json": {
+    "size": 372,
+    "mtime_ns": 1783282524689687600,
+    "word_count": 31
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\README.md": {
+    "size": 1411,
+    "mtime_ns": 1783475245176230100,
+    "word_count": 153
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\app\\layout.tsx": {
+    "size": 1047,
+    "mtime_ns": 1783280344784394000,
+    "word_count": 91
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\app\\page.tsx": {
+    "size": 3117,
+    "mtime_ns": 1783475245132738500,
+    "word_count": 165
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\components.json": {
+    "size": 444,
+    "mtime_ns": 1783279314032516600,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\eslint.config.js": {
+    "size": 141,
+    "mtime_ns": 1783275032556156800,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\next-env.d.ts": {
+    "size": 247,
+    "mtime_ns": 1783475245143733300,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\next.config.js": {
+    "size": 96,
+    "mtime_ns": 1783278257803154900,
+    "word_count": 11
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\package.json": {
+    "size": 793,
+    "mtime_ns": 1783279308493028500,
+    "word_count": 68
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\postcss.config.mjs": {
+    "size": 94,
+    "mtime_ns": 1783279309885064800,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\file-text.svg": {
+    "size": 648,
+    "mtime_ns": 1783274784397111300,
+    "word_count": 53
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\globe.svg": {
+    "size": 2888,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 317
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\next.svg": {
+    "size": 1375,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 183
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\turborepo-dark.svg": {
+    "size": 4332,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 367
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\turborepo-light.svg": {
+    "size": 4349,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 367
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\vercel.svg": {
+    "size": 377,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 32
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\public\\window.svg": {
+    "size": 753,
+    "mtime_ns": 1783274784398112000,
+    "word_count": 100
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\docs\\tsconfig.json": {
+    "size": 411,
+    "mtime_ns": 1783279324740305000,
+    "word_count": 33
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\README.md": {
+    "size": 1450,
+    "mtime_ns": 1779288718976260000,
+    "word_count": 155
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\components.json": {
+    "size": 444,
+    "mtime_ns": 1783281025411095000,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\eslint.config.mjs": {
+    "size": 187,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 19
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\next-env.d.ts": {
+    "size": 247,
+    "mtime_ns": 1783384585514321400,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\next.config.ts": {
+    "size": 129,
+    "mtime_ns": 1783475245196160000,
+    "word_count": 19
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\package.json": {
+    "size": 941,
+    "mtime_ns": 1783383614164694100,
+    "word_count": 77
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\postcss.config.mjs": {
+    "size": 94,
+    "mtime_ns": 1779288719000610300,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\public\\file.svg": {
+    "size": 391,
+    "mtime_ns": 1779288719011168000,
+    "word_count": 50
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\public\\globe.svg": {
+    "size": 1035,
+    "mtime_ns": 1779288719012732100,
+    "word_count": 154
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\public\\next.svg": {
+    "size": 1375,
+    "mtime_ns": 1779288719013766800,
+    "word_count": 183
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\public\\vercel.svg": {
+    "size": 128,
+    "mtime_ns": 1779288719015744200,
+    "word_count": 12
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\public\\window.svg": {
+    "size": 385,
+    "mtime_ns": 1779288719017253600,
+    "word_count": 63
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\app\\layout.tsx": {
+    "size": 1243,
+    "mtime_ns": 1783475245237067600,
+    "word_count": 107
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\app\\page.tsx": {
+    "size": 3607,
+    "mtime_ns": 1783475245248795700,
+    "word_count": 247
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\components\\app-sidebar.tsx": {
+    "size": 3198,
+    "mtime_ns": 1783281709853548200,
+    "word_count": 220
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\lib\\query-provider.tsx": {
+    "size": 879,
+    "mtime_ns": 1783475245285134600,
+    "word_count": 91
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\store\\index.ts": {
+    "size": 27,
+    "mtime_ns": 1783475245291096800,
+    "word_count": 4
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\src\\store\\session.ts": {
+    "size": 446,
+    "mtime_ns": 1783475245309231100,
+    "word_count": 61
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\lms-web\\tsconfig.json": {
+    "size": 372,
+    "mtime_ns": 1783282522123639800,
+    "word_count": 31
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\AGENTS.md": {
+    "size": 9494,
+    "mtime_ns": 1783475245397520900,
+    "word_count": 1267
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\eslint.config.mjs": {
+    "size": 282,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 28
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\package.json": {
+    "size": 1099,
+    "mtime_ns": 1783441962308055300,
+    "word_count": 84
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\app.ts": {
+    "size": 823,
+    "mtime_ns": 1783475245415404400,
+    "word_count": 91
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\config\\env.ts": {
+    "size": 667,
+    "mtime_ns": 1783475245439891700,
+    "word_count": 54
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\analytics.controller.ts": {
+    "size": 1364,
+    "mtime_ns": 1783444780477132300,
+    "word_count": 158
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\content.controller.ts": {
+    "size": 3905,
+    "mtime_ns": 1783553793183060500,
+    "word_count": 376
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\course.controller.ts": {
+    "size": 2660,
+    "mtime_ns": 1783548782762475600,
+    "word_count": 283
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\enrollment.controller.ts": {
+    "size": 1718,
+    "mtime_ns": 1783444780552000700,
+    "word_count": 191
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\permission.controller.ts": {
+    "size": 1823,
+    "mtime_ns": 1783469233214249000,
+    "word_count": 198
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\role.controller.ts": {
+    "size": 1068,
+    "mtime_ns": 1783548788339430400,
+    "word_count": 126
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\section.controller.ts": {
+    "size": 2218,
+    "mtime_ns": 1783543974592911200,
+    "word_count": 240
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\system.controller.ts": {
+    "size": 1344,
+    "mtime_ns": 1783444780579010100,
+    "word_count": 158
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\upload.controller.ts": {
+    "size": 3477,
+    "mtime_ns": 1783623615750163200,
+    "word_count": 367
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\controllers\\admin\\user.controller.ts": {
+    "size": 2453,
+    "mtime_ns": 1783466640872865300,
+    "word_count": 263
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\index.ts": {
+    "size": 1656,
+    "mtime_ns": 1783475245692128300,
+    "word_count": 172
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\async-handler.ts": {
+    "size": 193,
+    "mtime_ns": 1783475245707604200,
+    "word_count": 22
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\auth.ts": {
+    "size": 654,
+    "mtime_ns": 1783450298397464700,
+    "word_count": 72
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\errors.ts": {
+    "size": 713,
+    "mtime_ns": 1783467187731721400,
+    "word_count": 83
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\logger.ts": {
+    "size": 370,
+    "mtime_ns": 1783297806298414800,
+    "word_count": 45
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\permissions-cache.ts": {
+    "size": 3097,
+    "mtime_ns": 1783543974620341200,
+    "word_count": 397
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\permissions.ts": {
+    "size": 1725,
+    "mtime_ns": 1783548367038339700,
+    "word_count": 169
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\lib\\prisma.ts": {
+    "size": 599,
+    "mtime_ns": 1783548414923006300,
+    "word_count": 86
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\error-handler.ts": {
+    "size": 1550,
+    "mtime_ns": 1783475245807083700,
+    "word_count": 181
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\not-found.ts": {
+    "size": 233,
+    "mtime_ns": 1783384435851595800,
+    "word_count": 30
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\require-auth.ts": {
+    "size": 882,
+    "mtime_ns": 1783436895357365600,
+    "word_count": 103
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\require-permission.ts": {
+    "size": 1129,
+    "mtime_ns": 1783469233131946500,
+    "word_count": 128
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\require-role.ts": {
+    "size": 549,
+    "mtime_ns": 1783464659340682000,
+    "word_count": 58
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\require-superadmin.ts": {
+    "size": 648,
+    "mtime_ns": 1783466528742438700,
+    "word_count": 82
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\middleware\\validate.ts": {
+    "size": 1035,
+    "mtime_ns": 1783464575507987500,
+    "word_count": 125
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\analytics.ts": {
+    "size": 860,
+    "mtime_ns": 1783466686238293800,
+    "word_count": 65
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\content.ts": {
+    "size": 847,
+    "mtime_ns": 1783630876288481500,
+    "word_count": 65
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\courses.ts": {
+    "size": 2124,
+    "mtime_ns": 1783553805973976500,
+    "word_count": 143
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\enrollments.ts": {
+    "size": 774,
+    "mtime_ns": 1783548337051248600,
+    "word_count": 59
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\index.ts": {
+    "size": 749,
+    "mtime_ns": 1783552107305269500,
+    "word_count": 70
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\permissions.ts": {
+    "size": 873,
+    "mtime_ns": 1783469233234030200,
+    "word_count": 68
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\roles.ts": {
+    "size": 770,
+    "mtime_ns": 1783467187907127000,
+    "word_count": 59
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\system.ts": {
+    "size": 758,
+    "mtime_ns": 1783466687539948200,
+    "word_count": 59
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\uploads.ts": {
+    "size": 1003,
+    "mtime_ns": 1783623621387966500,
+    "word_count": 71
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\admin\\users.ts": {
+    "size": 957,
+    "mtime_ns": 1783467187901407400,
+    "word_count": 71
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\courses.ts": {
+    "size": 107,
+    "mtime_ns": 1783288501124939100,
+    "word_count": 16
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\health.ts": {
+    "size": 689,
+    "mtime_ns": 1783444780710768400,
+    "word_count": 82
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\index.ts": {
+    "size": 240,
+    "mtime_ns": 1783475246006612200,
+    "word_count": 28
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\routes\\users.ts": {
+    "size": 107,
+    "mtime_ns": 1783288500449426400,
+    "word_count": 16
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\analytics.service.ts": {
+    "size": 4716,
+    "mtime_ns": 1783444780743229200,
+    "word_count": 537
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\content.service.ts": {
+    "size": 10222,
+    "mtime_ns": 1783630876323502400,
+    "word_count": 1141
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\course.service.ts": {
+    "size": 4367,
+    "mtime_ns": 1783610370189502400,
+    "word_count": 526
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\enrollment.service.ts": {
+    "size": 1897,
+    "mtime_ns": 1783444780824545200,
+    "word_count": 235
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\permission.service.ts": {
+    "size": 5511,
+    "mtime_ns": 1783469233166541600,
+    "word_count": 685
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\r2-cleanup.ts": {
+    "size": 2866,
+    "mtime_ns": 1783624915107477700,
+    "word_count": 349
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\role.service.ts": {
+    "size": 1714,
+    "mtime_ns": 1783548598694848400,
+    "word_count": 204
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\section.service.ts": {
+    "size": 3078,
+    "mtime_ns": 1783610334393967900,
+    "word_count": 370
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\system.service.ts": {
+    "size": 2959,
+    "mtime_ns": 1783444780852202800,
+    "word_count": 325
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\upload.service.ts": {
+    "size": 2956,
+    "mtime_ns": 1783630876373475900,
+    "word_count": 303
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\services\\admin\\user.service.ts": {
+    "size": 5753,
+    "mtime_ns": 1783548444731247700,
+    "word_count": 706
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\types\\express.d.ts": {
+    "size": 307,
+    "mtime_ns": 1783464647608510900,
+    "word_count": 40
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\workers\\email.ts": {
+    "size": 751,
+    "mtime_ns": 1783475246352286900,
+    "word_count": 86
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\src\\workers\\video.ts": {
+    "size": 1857,
+    "mtime_ns": 1783552119163681200,
+    "word_count": 222
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\server\\tsconfig.json": {
+    "size": 250,
+    "mtime_ns": 1783441962308055300,
+    "word_count": 20
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\README.md": {
+    "size": 1411,
+    "mtime_ns": 1783475246473659500,
+    "word_count": 153
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\app\\layout.tsx": {
+    "size": 1047,
+    "mtime_ns": 1783280341921205600,
+    "word_count": 91
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\app\\page.tsx": {
+    "size": 3032,
+    "mtime_ns": 1783475246437133700,
+    "word_count": 201
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\components.json": {
+    "size": 444,
+    "mtime_ns": 1783279312465023500,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\eslint.config.js": {
+    "size": 141,
+    "mtime_ns": 1783275032125294000,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\next-env.d.ts": {
+    "size": 247,
+    "mtime_ns": 1783475246444088600,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\next.config.js": {
+    "size": 96,
+    "mtime_ns": 1783278257806913400,
+    "word_count": 11
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\package.json": {
+    "size": 792,
+    "mtime_ns": 1783279305440578500,
+    "word_count": 68
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\postcss.config.mjs": {
+    "size": 94,
+    "mtime_ns": 1783279309199258800,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\file-text.svg": {
+    "size": 648,
+    "mtime_ns": 1783274784402205400,
+    "word_count": 53
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\globe.svg": {
+    "size": 2888,
+    "mtime_ns": 1783274784402205400,
+    "word_count": 317
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\next.svg": {
+    "size": 1375,
+    "mtime_ns": 1783274784403206800,
+    "word_count": 183
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\turborepo-dark.svg": {
+    "size": 4332,
+    "mtime_ns": 1783274784403206800,
+    "word_count": 367
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\turborepo-light.svg": {
+    "size": 4349,
+    "mtime_ns": 1783274784403206800,
+    "word_count": 367
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\vercel.svg": {
+    "size": 377,
+    "mtime_ns": 1783274784403206800,
+    "word_count": 32
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\public\\window.svg": {
+    "size": 753,
+    "mtime_ns": 1783274784403206800,
+    "word_count": 100
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\apps\\web\\tsconfig.json": {
+    "size": 411,
+    "mtime_ns": 1783279323288346100,
+    "word_count": 33
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\package.json": {
+    "size": 1264,
+    "mtime_ns": 1783385047257246000,
+    "word_count": 117
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\package.json": {
+    "size": 989,
+    "mtime_ns": 1783450694452763100,
+    "word_count": 89
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\prisma.config.ts": {
+    "size": 390,
+    "mtime_ns": 1783450692887445100,
+    "word_count": 48
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\prisma\\migrations\\20260707152952_admin_routes\\migration.sql": {
+    "size": 8754,
+    "mtime_ns": 1783438192594898200,
+    "word_count": 965
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\prisma\\migrations\\20260707185939_seed_setup\\migration.sql": {
+    "size": 10080,
+    "mtime_ns": 1783450779880899200,
+    "word_count": 1220
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\prisma\\seed.ts": {
+    "size": 15955,
+    "mtime_ns": 1783468901820759700,
+    "word_count": 1551
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\src\\error-handler.ts": {
+    "size": 1217,
+    "mtime_ns": 1783475246644551600,
+    "word_count": 139
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\src\\index.ts": {
+    "size": 712,
+    "mtime_ns": 1783475246673204800,
+    "word_count": 86
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\db\\tsconfig.json": {
+    "size": 183,
+    "mtime_ns": 1783284810730676400,
+    "word_count": 16
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\eslint-config\\README.md": {
+    "size": 72,
+    "mtime_ns": 1783475246693425900,
+    "word_count": 7
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\eslint-config\\base.js": {
+    "size": 685,
+    "mtime_ns": 1783274784404206000,
+    "word_count": 66
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\eslint-config\\next.js": {
+    "size": 1554,
+    "mtime_ns": 1783274784404206000,
+    "word_count": 134
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\eslint-config\\package.json": {
+    "size": 657,
+    "mtime_ns": 1783275029103536200,
+    "word_count": 44
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\eslint-config\\react-internal.js": {
+    "size": 1129,
+    "mtime_ns": 1783274784405205900,
+    "word_count": 101
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\objects\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\objects\\package.json": {
+    "size": 622,
+    "mtime_ns": 1783289681912594200,
+    "word_count": 52
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\objects\\src\\error-handler.ts": {
+    "size": 842,
+    "mtime_ns": 1783289651347459400,
+    "word_count": 98
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\objects\\src\\index.ts": {
+    "size": 12096,
+    "mtime_ns": 1783630876691669400,
+    "word_count": 1450
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\objects\\tsconfig.json": {
+    "size": 239,
+    "mtime_ns": 1783286551442059500,
+    "word_count": 20
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\queue\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\queue\\package.json": {
+    "size": 582,
+    "mtime_ns": 1783298725804587000,
+    "word_count": 52
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\queue\\src\\index.ts": {
+    "size": 1558,
+    "mtime_ns": 1783475246747079100,
+    "word_count": 193
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\queue\\tsconfig.json": {
+    "size": 186,
+    "mtime_ns": 1783298482161455100,
+    "word_count": 16
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\redis\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\redis\\package.json": {
+    "size": 558,
+    "mtime_ns": 1783289663130264800,
+    "word_count": 50
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\redis\\src\\error-handler.ts": {
+    "size": 711,
+    "mtime_ns": 1783289662292354100,
+    "word_count": 82
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\redis\\src\\index.ts": {
+    "size": 827,
+    "mtime_ns": 1783475246779684800,
+    "word_count": 108
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\redis\\tsconfig.json": {
+    "size": 239,
+    "mtime_ns": 1783285682001366000,
+    "word_count": 20
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\stripe\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\stripe\\package.json": {
+    "size": 558,
+    "mtime_ns": 1783289665448548400,
+    "word_count": 50
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\stripe\\src\\error-handler.ts": {
+    "size": 1245,
+    "mtime_ns": 1783475246805988500,
+    "word_count": 120
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\stripe\\src\\index.ts": {
+    "size": 516,
+    "mtime_ns": 1783475246817562300,
+    "word_count": 66
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\stripe\\tsconfig.json": {
+    "size": 239,
+    "mtime_ns": 1783285355615346700,
+    "word_count": 20
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\eslint.config.mjs": {
+    "size": 126,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 13
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\package.json": {
+    "size": 495,
+    "mtime_ns": 1783287607885830200,
+    "word_count": 46
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\error-handler.ts": {
+    "size": 417,
+    "mtime_ns": 1783289647308602800,
+    "word_count": 49
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\errors.ts": {
+    "size": 97,
+    "mtime_ns": 1783289646583217500,
+    "word_count": 12
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\index.ts": {
+    "size": 439,
+    "mtime_ns": 1783551846619836200,
+    "word_count": 55
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\schemas\\base.ts": {
+    "size": 0,
+    "mtime_ns": 1783286993825623700,
+    "word_count": 0
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\schemas\\content.ts": {
+    "size": 8656,
+    "mtime_ns": 1783630876722169400,
+    "word_count": 542
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\schemas\\course.ts": {
+    "size": 2934,
+    "mtime_ns": 1783543974752667400,
+    "word_count": 281
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\schemas\\permission.ts": {
+    "size": 1179,
+    "mtime_ns": 1783548382264435500,
+    "word_count": 116
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\src\\schemas\\user.ts": {
+    "size": 1603,
+    "mtime_ns": 1783464552620317500,
+    "word_count": 156
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\types\\tsconfig.json": {
+    "size": 216,
+    "mtime_ns": 1783283025894225400,
+    "word_count": 18
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\typescript-config\\base.json": {
+    "size": 553,
+    "mtime_ns": 1783278446500601500,
+    "word_count": 39
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\typescript-config\\nextjs.json": {
+    "size": 284,
+    "mtime_ns": 1783274784405205900,
+    "word_count": 24
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\typescript-config\\package.json": {
+    "size": 158,
+    "mtime_ns": 1783275029524951600,
+    "word_count": 15
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\typescript-config\\react-library.json": {
+    "size": 143,
+    "mtime_ns": 1783274784406211900,
+    "word_count": 11
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\components.json": {
+    "size": 444,
+    "mtime_ns": 1783279198376148000,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\eslint.config.mjs": {
+    "size": 213,
+    "mtime_ns": 1783384872457695500,
+    "word_count": 22
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\package.json": {
+    "size": 1248,
+    "mtime_ns": 1783383066085250900,
+    "word_count": 92
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\accordion.tsx": {
+    "size": 2670,
+    "mtime_ns": 1783475246930223200,
+    "word_count": 163
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\alert-dialog.tsx": {
+    "size": 5294,
+    "mtime_ns": 1783475246955181500,
+    "word_count": 355
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\alert.tsx": {
+    "size": 2066,
+    "mtime_ns": 1783475246975791700,
+    "word_count": 164
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\aspect-ratio.tsx": {
+    "size": 412,
+    "mtime_ns": 1783475246989632300,
+    "word_count": 42
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\attachment.tsx": {
+    "size": 6141,
+    "mtime_ns": 1783475247020021500,
+    "word_count": 431
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\avatar.tsx": {
+    "size": 3062,
+    "mtime_ns": 1783475247042121200,
+    "word_count": 223
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\badge.tsx": {
+    "size": 1940,
+    "mtime_ns": 1783475247046823800,
+    "word_count": 143
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\breadcrumb.tsx": {
+    "size": 2584,
+    "mtime_ns": 1783475247079954900,
+    "word_count": 208
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\bubble.tsx": {
+    "size": 4834,
+    "mtime_ns": 1783475247107232500,
+    "word_count": 299
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\button-group.tsx": {
+    "size": 2503,
+    "mtime_ns": 1783475247141089300,
+    "word_count": 173
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\button.tsx": {
+    "size": 3253,
+    "mtime_ns": 1783475247193309300,
+    "word_count": 192
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\calendar.tsx": {
+    "size": 8370,
+    "mtime_ns": 1783475247268138000,
+    "word_count": 520
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\card.tsx": {
+    "size": 2638,
+    "mtime_ns": 1783475247294247200,
+    "word_count": 203
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\carousel.tsx": {
+    "size": 5688,
+    "mtime_ns": 1783475247314553800,
+    "word_count": 504
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\chart.tsx": {
+    "size": 10587,
+    "mtime_ns": 1783475247369465900,
+    "word_count": 912
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\checkbox.tsx": {
+    "size": 1362,
+    "mtime_ns": 1783475247378507000,
+    "word_count": 88
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\collapsible.tsx": {
+    "size": 664,
+    "mtime_ns": 1783475247407025800,
+    "word_count": 56
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\combobox.tsx": {
+    "size": 9112,
+    "mtime_ns": 1783475247451506600,
+    "word_count": 597
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\command.tsx": {
+    "size": 5041,
+    "mtime_ns": 1783475247481841400,
+    "word_count": 356
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\context-menu.tsx": {
+    "size": 8090,
+    "mtime_ns": 1783475247520816700,
+    "word_count": 527
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\dialog.tsx": {
+    "size": 4058,
+    "mtime_ns": 1783619108012840500,
+    "word_count": 315
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\direction.tsx": {
+    "size": 105,
+    "mtime_ns": 1783475247557569700,
+    "word_count": 9
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\drawer.tsx": {
+    "size": 11361,
+    "mtime_ns": 1783475247596945600,
+    "word_count": 565
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\dropdown-menu.tsx": {
+    "size": 8815,
+    "mtime_ns": 1783475247632356300,
+    "word_count": 571
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\empty.tsx": {
+    "size": 2380,
+    "mtime_ns": 1783475247645231100,
+    "word_count": 207
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\field.tsx": {
+    "size": 6066,
+    "mtime_ns": 1783475247693151000,
+    "word_count": 463
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\hover-card.tsx": {
+    "size": 1869,
+    "mtime_ns": 1783475247702051400,
+    "word_count": 126
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\input-group.tsx": {
+    "size": 5304,
+    "mtime_ns": 1783475247727137100,
+    "word_count": 369
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\input-otp.tsx": {
+    "size": 2564,
+    "mtime_ns": 1783475247755346100,
+    "word_count": 195
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\input.tsx": {
+    "size": 1052,
+    "mtime_ns": 1783475247767154500,
+    "word_count": 79
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\item.tsx": {
+    "size": 4897,
+    "mtime_ns": 1783475247797354000,
+    "word_count": 406
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\kbd.tsx": {
+    "size": 848,
+    "mtime_ns": 1783475247840012500,
+    "word_count": 68
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\label.tsx": {
+    "size": 530,
+    "mtime_ns": 1783475247859389200,
+    "word_count": 47
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\marker.tsx": {
+    "size": 1968,
+    "mtime_ns": 1783475247890588100,
+    "word_count": 168
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\menubar.tsx": {
+    "size": 8254,
+    "mtime_ns": 1783475247933434500,
+    "word_count": 562
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\message-scroller.tsx": {
+    "size": 4079,
+    "mtime_ns": 1783475247957239000,
+    "word_count": 260
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\message.tsx": {
+    "size": 2252,
+    "mtime_ns": 1783475247990280400,
+    "word_count": 187
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\mode-toggle.tsx": {
+    "size": 685,
+    "mtime_ns": 1783475248005229800,
+    "word_count": 70
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\native-select.tsx": {
+    "size": 2139,
+    "mtime_ns": 1783475248022156400,
+    "word_count": 148
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\navigation-menu.tsx": {
+    "size": 7442,
+    "mtime_ns": 1783475248058289100,
+    "word_count": 388
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\pagination.tsx": {
+    "size": 2889,
+    "mtime_ns": 1783475248095705900,
+    "word_count": 243
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\popover.tsx": {
+    "size": 2592,
+    "mtime_ns": 1783475248115310500,
+    "word_count": 189
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\progress.tsx": {
+    "size": 1757,
+    "mtime_ns": 1783475248128460300,
+    "word_count": 137
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\radio-group.tsx": {
+    "size": 1667,
+    "mtime_ns": 1783475248165699900,
+    "word_count": 115
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\resizable.tsx": {
+    "size": 1687,
+    "mtime_ns": 1783475248190847200,
+    "word_count": 115
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\scroll-area.tsx": {
+    "size": 1638,
+    "mtime_ns": 1783475248208771100,
+    "word_count": 106
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\select.tsx": {
+    "size": 6706,
+    "mtime_ns": 1783475248236466100,
+    "word_count": 434
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\separator.tsx": {
+    "size": 613,
+    "mtime_ns": 1783475248245014700,
+    "word_count": 48
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\sheet.tsx": {
+    "size": 4414,
+    "mtime_ns": 1783475248272239000,
+    "word_count": 307
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\sidebar.tsx": {
+    "size": 21785,
+    "mtime_ns": 1783475248347232600,
+    "word_count": 1656
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\skeleton.tsx": {
+    "size": 284,
+    "mtime_ns": 1783475248357156000,
+    "word_count": 29
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\slider.tsx": {
+    "size": 1885,
+    "mtime_ns": 1783475248371810900,
+    "word_count": 129
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\sonner.tsx": {
+    "size": 1135,
+    "mtime_ns": 1783475248391667900,
+    "word_count": 105
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\spinner.tsx": {
+    "size": 366,
+    "mtime_ns": 1783475248423713500,
+    "word_count": 36
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\switch.tsx": {
+    "size": 1720,
+    "mtime_ns": 1783475248487682300,
+    "word_count": 98
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\table.tsx": {
+    "size": 2424,
+    "mtime_ns": 1783475248514945200,
+    "word_count": 197
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\tabs.tsx": {
+    "size": 3721,
+    "mtime_ns": 1783614145713790200,
+    "word_count": 215
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\textarea.tsx": {
+    "size": 853,
+    "mtime_ns": 1783475248558635800,
+    "word_count": 62
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\theme-provider.tsx": {
+    "size": 299,
+    "mtime_ns": 1783475248571884900,
+    "word_count": 29
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\toggle-group.tsx": {
+    "size": 3210,
+    "mtime_ns": 1783475248584419000,
+    "word_count": 209
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\toggle.tsx": {
+    "size": 1776,
+    "mtime_ns": 1783475248592997000,
+    "word_count": 135
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\components\\tooltip.tsx": {
+    "size": 2861,
+    "mtime_ns": 1783475248608471200,
+    "word_count": 176
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\hooks\\use-mobile.ts": {
+    "size": 585,
+    "mtime_ns": 1783475248635358900,
+    "word_count": 58
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\src\\lib\\utils.ts": {
+    "size": 169,
+    "mtime_ns": 1783475248654032000,
+    "word_count": 22
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\packages\\ui\\tsconfig.json": {
+    "size": 225,
+    "mtime_ns": 1783279200736120400,
+    "word_count": 18
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\pnpm-workspace.yaml": {
+    "size": 177,
+    "mtime_ns": 1783300752784465400,
+    "word_count": 18
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\turbo.json": {
+    "size": 875,
+    "mtime_ns": 1783623086652094800,
+    "word_count": 56,
+    "hash": "9a6b8d57ce70272ae51c046032f6d8dc664fc392305cddc5a406a57e334243d6"
+  },
+  "D:\\Codes\\LMS\\lms-monorepo-v2\\users.txt": {
+    "size": 1326,
+    "mtime_ns": 1783451863241125500,
+    "word_count": 76
+  }
+}

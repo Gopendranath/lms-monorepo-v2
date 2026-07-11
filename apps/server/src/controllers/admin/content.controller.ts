@@ -5,8 +5,12 @@ import { NotFoundError } from "../../lib/errors.js";
 import {
   createContentSchema,
   listContentsQuerySchema,
+  moveContentSchema,
+  reorderContentsSchema,
   updateContentSchema,
   type CreateContentInput,
+  type MoveContentInput,
+  type ReorderContentsInput,
   type UpdateContentInput,
 } from "@lms/types";
 import * as contentService from "../../services/admin/content.service.js";
@@ -107,5 +111,25 @@ export const createForSection: RequestHandler[] = [
       req.body as CreateContentInput,
     );
     res.status(201).json({ success: true, data: item });
+  }),
+];
+
+export const reorder: RequestHandler[] = [
+  validate(reorderContentsSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const sectionId = req.params.sectionId as string;
+    const { orderedIds } = req.body as ReorderContentsInput;
+    const items = await contentService.reorderContents(sectionId, orderedIds);
+    res.status(200).json({ success: true, data: items });
+  }),
+];
+
+export const move: RequestHandler[] = [
+  validate(moveContentSchema),
+  asyncHandler(async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const { direction } = req.body as MoveContentInput;
+    const items = await contentService.moveContent(id, direction);
+    res.status(200).json({ success: true, data: items });
   }),
 ];

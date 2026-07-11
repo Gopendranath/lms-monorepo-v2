@@ -287,3 +287,47 @@ export function useDeleteUpload() {
       }>({ url }),
   });
 }
+
+export type MoveDirection = "up" | "down" | "top" | "bottom";
+
+export function useMoveContent(courseId: string, sectionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      contentId,
+      direction,
+    }: {
+      contentId: string;
+      direction: MoveDirection;
+    }) =>
+      api(`/admin/content/${contentId}/move`).post<
+        { id: string; order: number }[]
+      >({ direction }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.contents.all(courseId, sectionId),
+      });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+}
+
+export function useReorderContents(courseId: string, sectionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderedIds: string[]) =>
+      api(
+        `/admin/courses/${courseId}/sections/${sectionId}/contents/reorder`,
+      ).post<{ id: string; order: number }[]>({ orderedIds }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.contents.all(courseId, sectionId),
+      });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+}
