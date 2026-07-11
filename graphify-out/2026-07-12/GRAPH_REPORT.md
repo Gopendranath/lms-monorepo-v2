@@ -1,15 +1,21 @@
-# Graph Report - D:\Codes\LMS\lms-monorepo-v2 (2026-07-11)
+# Graph Report - lms-monorepo-v2 (2026-07-12)
 
 ## Corpus Check
 
-- 15 files · ~71,872 words
+- 303 files · ~74,289 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
 
-- 658 nodes · 720 edges · 193 communities (23 shown, 170 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.92)
+- 817 nodes · 860 edges · 168 communities (29 shown, 139 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+
+- Built from commit: `856df4ff`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 
@@ -27,7 +33,6 @@
 - Types Course Schemas
 - Admin Upload Hooks
 - Admin File Picker Component
-- UI Dialog Components
 - Server AGENTS.md Conventions
 - UI Tabs Components
 - Content Form Subcomponents
@@ -97,11 +102,6 @@
 - Community 81
 - Community 82
 - Community 83
-- Community 84
-- Community 85
-- Community 86
-- Community 87
-- Community 88
 - Community 89
 - Community 90
 - Community 91
@@ -116,10 +116,7 @@
 - Community 100
 - Community 101
 - Community 102
-- Community 103
 - Community 104
-- Community 105
-- Community 106
 - Community 107
 - Community 108
 - Community 109
@@ -135,22 +132,11 @@
 - Community 119
 - Community 120
 - Community 121
-- Community 122
-- Community 123
-- Community 124
-- Community 125
-- Community 126
 - Community 127
 - Community 128
 - Community 129
 - Community 130
 - Community 131
-- Community 132
-- Community 133
-- Community 134
-- Community 135
-- Community 136
-- Community 137
 - Community 138
 - Community 139
 - Community 140
@@ -187,10 +173,6 @@
 - Community 171
 - Community 172
 - Community 173
-- Community 174
-- Community 175
-- Community 176
-- Community 177
 - Community 178
 - Community 179
 - Community 180
@@ -203,35 +185,32 @@
 - Community 187
 - Community 188
 - Community 189
-- Community 190
-- Community 191
-- Community 192
 
 ## God Nodes (most connected - your core abstractions)
 
 1. `Server App (Express 5 REST API, port 4000)` - 19 edges
-2. `useFileUpload()` - 13 edges
-3. `Super Admin Role` - 11 edges
-4. `LMS Web App (Next.js 16, port 3002)` - 10 edges
-5. `Admin Web App (Next.js 16, port 3003)` - 9 edges
-6. `keyFromUrl()` - 8 edges
-7. `CourseDetailClient()` - 8 edges
-8. `useUploadManager()` - 7 edges
-9. `api()` - 7 edges
-10. `useUploadStore` - 7 edges
+2. `serverFetch()` - 11 edges
+3. `useFileUpload()` - 11 edges
+4. `Super Admin Role` - 11 edges
+5. `LMS Web App (Next.js 16, port 3002)` - 10 edges
+6. `scripts` - 9 edges
+7. `Admin Web App (Next.js 16, port 3003)` - 9 edges
+8. `keyFromUrl()` - 8 edges
+9. `ServerApiError` - 7 edges
+10. `AppError` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 
 - `Server Actions Pattern` --semantically_similar_to--> `validate() Middleware` [INFERRED] [semantically similar]
   NEXTJS_BEST_PRACTICES.md → apps/server/AGENTS.md
-- `Anonymous role (seed doc only)` --conceptually_related_to--> `Role Model (4-tier RBAC)` [AMBIGUOUS]
-  users.txt → AGENTS.md
 - `@lms/eslint-config README` --conceptually_related_to--> `Monorepo Considerations` [INFERRED]
   packages/eslint-config/README.md → NEXTJS_BEST_PRACTICES.md
 - `presignSingle()` --calls--> `presignPut()` [EXTRACTED]
   apps/server/src/services/admin/upload.service.ts → packages/objects/src/index.ts
 - `SystemRole` --references--> `UserRole` [EXTRACTED]
   apps/server/src/services/admin/role.service.ts → packages/types/src/schemas/user.ts
+- `admin-web README` --semantically_similar_to--> `docs README` [INFERRED] [semantically similar]
+  apps/admin-web/README.md → apps/docs/README.md
 
 ## Import Cycles
 
@@ -247,7 +226,7 @@
 - **Zod-at-the-boundary validation pattern** — apps_server_agents_validate_middleware, apps_server_agents_apperror, nextjs_best_practices_server_actions [INFERRED 0.85]
 - **create-next-app boilerplate SVG assets** — apps_lms-web_public_file, apps_lms-web_public_globe, apps_lms-web_public_next, apps_lms-web_public_vercel, apps_lms-web_public_window, apps_web_public_file_text, apps_web_public_globe, apps_web_public_next, apps_web_public_turborepo_dark, apps_web_public_turborepo_light, apps_web_public_vercel, apps_web_public_window [INFERRED 0.95]
 
-## Communities (193 total, 170 thin omitted)
+## Communities (168 total, 139 thin omitted)
 
 ### Community 0 - "Server Course Service"
 
@@ -257,12 +236,12 @@ Nodes (35): courseDetailSelect, courseSelect, deleteCourse(), collectContentKeys
 ### Community 1 - "AGENTS.md Role & Access Model"
 
 Cohesion: 0.08
-Nodes (45): Admin Role, Admin Web App (Next.js 16, port 3003), App Access Model, Async Handler Wrapper, Better Auth v1.6 (email/password + GitHub OAuth), Centralized Error Handler, Custom Error Classes (AppError hierarchy), Docs App (Next.js 16, port 3001) (+37 more)
+Nodes (44): Admin Role, Admin Web App (Next.js 16, port 3003), App Access Model, Async Handler Wrapper, Better Auth v1.6 (email/password + GitHub OAuth), Centralized Error Handler, Custom Error Classes (AppError hierarchy), Docs App (Next.js 16, port 3001) (+36 more)
 
 ### Community 2 - "Server Section Controller"
 
-Cohesion: 0.07
-Nodes (27): create, getById, list, remove, reorder, update, AppError, ConflictError (+19 more)
+Cohesion: 0.09
+Nodes (18): create, getById, list, remove, reorder, update, AppError, ConflictError (+10 more)
 
 ### Community 3 - "Types Schemas Package"
 
@@ -271,38 +250,38 @@ Nodes (41): Infer, InferInput, InferOutput, baseContentFields, CapstoneContentIn
 
 ### Community 4 - "Admin Add-Content Client"
 
-Cohesion: 0.08
-Nodes (25): AddContentClient(), AddContentClientProps, ConfigureViewProps, typeMeta, typeOrder, UploadsPanel(), UploadsPanelProps, UploadTaskRow() (+17 more)
+Cohesion: 0.19
+Nodes (13): summarize(), UploadNavIndicator(), UploadRow(), queryKeys, makeId(), StartOptions, taskMeta, useUploadManager() (+5 more)
 
 ### Community 5 - "Admin Web Package & Deps"
 
-Cohesion: 0.06
-Nodes (34): dependencies, better-auth, @lms/ui, lucide-react, motion, next, react, react-dom (+26 more)
+Cohesion: 0.05
+Nodes (38): dependencies, better-auth, @lms/types, @lms/ui, lucide-react, motion, next, react (+30 more)
 
 ### Community 6 - "Admin Section Detail Page"
 
-Cohesion: 0.11
-Nodes (23): SectionDetailPageProps, SectionDetailClient(), SectionDetailClientProps, typeIcon, CapstoneContent, ContentItem, ContentListFilters, contentTypes (+15 more)
+Cohesion: 0.05
+Nodes (37): FileListPicker(), FileListProps, FilePicker(), FilePickerProps, LanguageMapPicker(), LanguageMapPickerProps, LanguageMapValue, CapstoneContent (+29 more)
 
 ### Community 7 - "Admin Course Detail Page"
 
-Cohesion: 0.13
-Nodes (23): CourseDetailClient(), CourseDetailClientProps, Course, CourseDetail, CourseFilters, CreateCourseInput, CreateSectionInput, PaginatedResult (+15 more)
+Cohesion: 0.08
+Nodes (16): Course, CourseDetail, CourseFilters, CreateCourseInput, CreateSectionInput, PaginatedResult, PaginatedSections, prefetchCoursesPage() (+8 more)
 
 ### Community 8 - "Server Content Controller"
 
 Cohesion: 0.09
-Nodes (19): createForSection, getById, list, listBySection, move, publish, remove, reorder (+11 more)
+Nodes (20): createForSection, getById, getMarkdown, list, listBySection, move, publish, remove (+12 more)
 
 ### Community 9 - "Admin Content Form Component"
 
-Cohesion: 0.13
-Nodes (8): ContentFormBodyProps, ContentFormProps, FieldProps, FormState, ContentType, FileDescriptor, TimelineInput, VideoMaterial
+Cohesion: 0.07
+Nodes (15): AddContentClientProps, ConfigureViewProps, SingleFormView(), typeMeta, typeOrder, UploadsPanelProps, buildInitialFormState(), buildPayload() (+7 more)
 
 ### Community 10 - "Turborepo Pipeline Config"
 
 Cohesion: 0.12
-Nodes (15): dependsOn, inputs, outputs, dependsOn, cache, persistent, dependsOn, env (+7 more)
+Nodes (16): dependsOn, inputs, outputs, dependsOn, cache, dependsOn, persistent, dependsOn (+8 more)
 
 ### Community 11 - "Types Course Schemas"
 
@@ -311,33 +290,23 @@ Nodes (14): CreateCourseInput, createCourseSchema, CreateSectionInput, createSec
 
 ### Community 12 - "Admin Upload Hooks"
 
-Cohesion: 0.18
-Nodes (11): PresignMultipartResponse, PresignResponse, PresignSingleResponse, putFile(), UploadedFile, uploadMultipart(), UploadOptions, api() (+3 more)
+Cohesion: 0.06
+Nodes (32): dependencies, bcryptjs, dotenv, @lms/types, pg, @prisma/adapter-pg, @prisma/client, devDependencies (+24 more)
 
 ### Community 13 - "Admin File Picker Component"
 
-Cohesion: 0.25
-Nodes (10): ThumbnailField(), FileListPicker(), FileListProps, FilePicker(), FilePickerProps, LanguageMapPicker(), LanguageMapPickerProps, LanguageMapValue (+2 more)
-
-### Community 14 - "UI Dialog Components"
-
-Cohesion: 0.18
-Nodes (6): Dialog(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogTitle()
+Cohesion: 0.09
+Nodes (22): default, dependencies, zod, devDependencies, eslint, @lms/eslint-config, @lms/typescript-config, @types/node (+14 more)
 
 ### Community 15 - "Server AGENTS.md Conventions"
 
 Cohesion: 0.47
 Nodes (6): AppError Custom Error Hierarchy, asyncHandler wrapper, Server Folder Structure, Graceful Shutdown, validate() Middleware, Server Actions Pattern
 
-### Community 16 - "UI Tabs Components"
-
-Cohesion: 0.40
-Nodes (5): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger()
-
 ### Community 17 - "Content Form Subcomponents"
 
-Cohesion: 0.50
-Nodes (5): SingleFormView(), buildInitialFormState(), ContentForm(), useContentFormState(), useDeleteUpload()
+Cohesion: 0.15
+Nodes (14): app, env, envSchema, auth, ac, adminRole, maintainerRole, roles (+6 more)
 
 ### Community 18 - "Admin User & Role Hooks"
 
@@ -364,32 +333,57 @@ Nodes (4): admin-web README, docs README, lms-web README, web README
 Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
-## Ambiguous Edges - Review These
+### Community 41 - "Community 41"
 
-- `Anonymous role (seed doc only)` → `Role Model (4-tier RBAC)` [AMBIGUOUS]
-  users.txt · relation: conceptually_related_to
+Cohesion: 0.22
+Nodes (9): attachTypeSpecific(), createContent(), ensureSectionExists(), listContent(), listContentBySection(), moveContent(), nextOrderInTx(), renumberContentsInTransaction() (+1 more)
+
+### Community 44 - "Community 44"
+
+Cohesion: 0.07
+Nodes (27): CourseDetailClient(), CourseDetailClientProps, CourseDetailPage(), CourseDetailPageProps, AddContentClient(), AddContentPageProps, EditMarkdownClient(), EditMarkdownClientProps (+19 more)
+
+### Community 47 - "Community 47"
+
+Cohesion: 0.08
+Nodes (24): AdminLayout(), PermissionsPage(), ActionValue, ALL_ROLES, ALL_SCOPES, ANY_ACTION, PermissionsClient(), roleFilterOptions (+16 more)
+
+### Community 107 - "Community 107"
+
+Cohesion: 0.53
+Nodes (5): clearAuthCookie(), config, proxy(), PUBLIC_PATHS, verifySession()
+
+### Community 131 - "Community 131"
+
+Cohesion: 0.17
+Nodes (11): getUser, listUsers, me, resetUser, updateUser, ensureUserExists(), getRoleDefaults(), resetUserPermissionsToRoleDefault() (+3 more)
+
+### Community 173 - "Community 173"
+
+Cohesion: 0.12
+Nodes (15): EditableRole, editableRoles, ListUsersWithPermissionsQuery, listUsersWithPermissionsQuerySchema, PermissionAction, permissionActions, permissionPairList, PermissionResource (+7 more)
 
 ## Knowledge Gaps
 
-- **361 isolated node(s):** `name`, `version`, `type`, `private`, `dev` (+356 more)
+- **445 isolated node(s):** `name`, `version`, `type`, `private`, `dev` (+440 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **170 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **139 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 
 _Questions this graph is uniquely positioned to answer:_
 
-- **What is the exact relationship between `Anonymous role (seed doc only)` and `Role Model (4-tier RBAC)`?**
-  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `ContentItem` connect `Admin Section Detail Page` to `Admin Content Form Component`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `queryKeys` connect `Admin Add-Content Client` to `Admin Content Form Component`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Why does `useFileUpload()` connect `Admin Section Detail Page` to `Admin Add-Content Client`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `Server App (Express 5 REST API, port 4000)` (e.g. with `@lms/db Package (Prisma 7 + PostgreSQL)` and `@lms/object Package (Cloudflare R2 S3-compatible)`) actually correct?**
   _`Server App (Express 5 REST API, port 4000)` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `type` to the rest of the system?**
-  _375 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _459 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Server Course Service` be split into smaller, more focused modules?**
   _Cohesion score 0.08309178743961353 - nodes in this community are weakly interconnected._
 - **Should `AGENTS.md Role & Access Model` be split into smaller, more focused modules?**
-  _Cohesion score 0.07777777777777778 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.080338266384778 - nodes in this community are weakly interconnected._
 - **Should `Server Section Controller` be split into smaller, more focused modules?**
-  _Cohesion score 0.06767676767676768 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09032258064516129 - nodes in this community are weakly interconnected._

@@ -57,6 +57,11 @@ export function EditCapstoneClient({
   const [attachments, setAttachments] = useState<FileDescriptor[]>(
     content.capstone?.attachments ?? [],
   );
+  const [markdown, setMarkdown] = useState<string | null>(null);
+  const [markdownDirty, setMarkdownDirty] = useState(false);
+  const [markdownLoadError, setMarkdownLoadError] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!content.capstone?.configUrl) {
@@ -86,6 +91,40 @@ export function EditCapstoneClient({
       cancelled = true;
     };
   }, [content.id, content.capstone?.configUrl]);
+
+  useEffect(() => {
+    if (!content.markdownUrl) {
+      setMarkdown("");
+      return;
+    }
+    let cancelled = false;
+    setMarkdownLoadError(null);
+    fetch(`/api/v1/admin/content/${content.id}/description-markdown`, {
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (!cancelled) {
+          setMarkdown(text);
+          setMarkdownDirty(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMarkdownLoadError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load description markdown",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [content.id, content.markdownUrl]);
 
   function handleRemoveUpload(file: FileDescriptor) {
     deleteUpload.mutate(file.url, {
@@ -122,11 +161,33 @@ export function EditCapstoneClient({
         configUrl = uploaded.url;
       }
 
+      let markdownUrl: string | null | undefined;
+      if (markdownDirty && markdown != null) {
+        const slug =
+          title
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || "capstone";
+        const mdFile = new File([markdown], `${slug}-description.md`, {
+          type: "text/markdown",
+        });
+        const mdUploaded = await uploadFile(mdFile, {
+          kind: "content-markdown",
+        });
+        if (!mdUploaded) {
+          setSaving(false);
+          return;
+        }
+        markdownUrl = mdUploaded.url;
+      }
+
       await updateContent.mutateAsync({
         contentId: content.id,
         data: {
           title: title.trim() || content.title,
           description: description.trim() || null,
+          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
           capstone: {
             configUrl,
             attachments,
@@ -212,6 +273,36 @@ export function EditCapstoneClient({
             id="edit-capstone-desc"
             placeholder="Optional markdown description…"
             rows={8}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Markdown description</CardTitle>
+          <CardDescription>
+            {markdownDirty
+              ? "Unsaved changes"
+              : "Rich description shown to learners when they open this capstone. Stored as a .md file in R2."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {markdownLoadError && (
+            <div className="mb-3 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+              Failed to load description: {markdownLoadError}. You can still
+              write new markdown and save to overwrite.
+            </div>
+          )}
+          <MarkdownTextEditor
+            value={markdown ?? ""}
+            onChange={(next) => {
+              setMarkdown(next);
+              setMarkdownDirty(true);
+            }}
+            id="edit-capstone-description-markdown"
+            placeholder="# Description&#10;&#10;Optional rich markdown shown to learners."
+            rows={12}
+            disabled={markdown == null && !markdownLoadError}
           />
         </CardContent>
       </Card>

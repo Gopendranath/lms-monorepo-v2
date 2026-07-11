@@ -3,13 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
   ChevronsDown,
   ChevronsUp,
+  Eye,
   FileText,
+  Loader2,
+  NotebookText,
   Pencil,
   Plus,
   Trash2,
@@ -24,6 +29,13 @@ import {
   CardTitle,
 } from "@lms/ui/components/card";
 import { Skeleton } from "@lms/ui/components/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@lms/ui/components/dialog";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -118,8 +130,68 @@ export function SectionDetailClient({
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
+  const [descriptionItem, setDescriptionItem] = useState<ContentItem | null>(
+    null,
+  );
+  const [descriptionMarkdown, setDescriptionMarkdown] = useState<string | null>(
+    null,
+  );
+  const [descriptionLoadError, setDescriptionLoadError] = useState<
+    string | null
+  >(null);
+  const [descriptionLoading, setDescriptionLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!descriptionItem) {
+      setDescriptionMarkdown(null);
+      setDescriptionLoadError(null);
+      setDescriptionLoading(false);
+      return;
+    }
+    if (descriptionItem.type === "Video") {
+      setDescriptionMarkdown(descriptionItem.description ?? "");
+      setDescriptionLoadError(null);
+      setDescriptionLoading(false);
+      return;
+    }
+    if (!descriptionItem.markdownUrl) {
+      setDescriptionMarkdown(null);
+      setDescriptionLoadError(null);
+      setDescriptionLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setDescriptionLoading(true);
+    setDescriptionLoadError(null);
+    fetch(`/api/v1/admin/content/${descriptionItem.id}/description-markdown`, {
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (!cancelled) {
+          setDescriptionMarkdown(text);
+          setDescriptionLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setDescriptionLoadError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load description markdown",
+          );
+          setDescriptionLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [descriptionItem]);
 
   const items = contentsData?.content ?? [];
   const total = contentsData?.total ?? 0;
@@ -202,107 +274,121 @@ export function SectionDetailClient({
             </div>
           ) : (
             <div className="space-y-2">
-              {items.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-lg border p-3"
-                >
-                  <span className="flex size-8 items-center justify-center rounded-md bg-muted text-base">
-                    {typeIcon[item.type] ?? <FileText className="size-4" />}
-                  </span>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-medium">
-                        {item.title}
-                      </p>
-                      <Badge variant="secondary" className="text-xs">
-                        {item.type}
-                      </Badge>
+              {items.map((item, idx) => {
+                const hasDescription =
+                  item.type !== "Video"
+                    ? Boolean(item.markdownUrl)
+                    : Boolean(item.description);
+                return (
+                  <div
+                    key={item.id}
+                    className="flex w-full items-center gap-3 rounded-lg border p-3 text-left"
+                  >
+                    <span className="flex size-8 items-center justify-center rounded-md bg-muted text-base">
+                      {typeIcon[item.type] ?? <FileText className="size-4" />}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium">
+                          {item.title}
+                        </p>
+                        <Badge variant="secondary" className="text-xs">
+                          {item.type}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span>#{item.order ?? idx + 1}</span>
+                        {item.type === "Video" && item.video?.playlist && (
+                          <StatusBadge status="HLS ready" />
+                        )}
+                        {item.type === "Quiz" && item.attempts != null && (
+                          <span>Max attempts: {item.attempts}</span>
+                        )}
+                        <span>{item._count.progress} progress</span>
+                      </div>
                     </div>
-                    {item.description && (
-                      <p className="line-clamp-1 text-xs text-muted-foreground">
-                        {item.description}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span>#{item.order ?? idx + 1}</span>
-                      {item.type === "Video" && item.video?.playlist && (
-                        <StatusBadge status="HLS ready" />
-                      )}
-                      {item.type === "Quiz" && item.attempts != null && (
-                        <span>Max attempts: {item.attempts}</span>
-                      )}
-                      <span>{item._count.progress} progress</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Move to top"
-                      disabled={idx === 0 || isMoving}
-                      onClick={() => handleMove(item.id, "top")}
-                    >
-                      <ChevronsUp className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Move up"
-                      disabled={idx === 0 || isMoving}
-                      onClick={() => handleMove(item.id, "up")}
-                    >
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Move down"
-                      disabled={idx === items.length - 1 || isMoving}
-                      onClick={() => handleMove(item.id, "down")}
-                    >
-                      <ArrowDown className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title="Move to bottom"
-                      disabled={idx === items.length - 1 || isMoving}
-                      onClick={() => handleMove(item.id, "bottom")}
-                    >
-                      <ChevronsDown className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      title={editTitleFor(item.type)}
-                      onClick={() => {
-                        const target = editRouteFor(
-                          courseId,
-                          sectionId,
-                          item.id,
-                          item.type,
-                        );
-                        if (target) {
-                          router.push(target);
-                          return;
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title={
+                          item.type === "Video"
+                            ? "View description"
+                            : "View markdown description"
                         }
-                        setEditingItem(item);
-                      }}
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-destructive"
-                      onClick={() => setDeletingId(item.id)}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                        disabled={!hasDescription}
+                        onClick={() => setDescriptionItem(item)}
+                      >
+                        <Eye className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Move to top"
+                        disabled={idx === 0 || isMoving}
+                        onClick={() => handleMove(item.id, "top")}
+                      >
+                        <ChevronsUp className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Move up"
+                        disabled={idx === 0 || isMoving}
+                        onClick={() => handleMove(item.id, "up")}
+                      >
+                        <ArrowUp className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Move down"
+                        disabled={idx === items.length - 1 || isMoving}
+                        onClick={() => handleMove(item.id, "down")}
+                      >
+                        <ArrowDown className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Move to bottom"
+                        disabled={idx === items.length - 1 || isMoving}
+                        onClick={() => handleMove(item.id, "bottom")}
+                      >
+                        <ChevronsDown className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        title={editTitleFor(item.type)}
+                        onClick={() => {
+                          const target = editRouteFor(
+                            courseId,
+                            sectionId,
+                            item.id,
+                            item.type,
+                          );
+                          if (target) {
+                            router.push(target);
+                            return;
+                          }
+                          setEditingItem(item);
+                        }}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-destructive"
+                        onClick={() => setDeletingId(item.id)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>
@@ -337,6 +423,57 @@ export function SectionDetailClient({
         }}
         isPending={updateContent.isPending}
       />
+
+      <Dialog
+        open={!!descriptionItem}
+        onOpenChange={(o) => {
+          if (!o) setDescriptionItem(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
+          {descriptionItem && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <NotebookText className="size-4" />
+                  {descriptionItem.title}
+                </DialogTitle>
+                <DialogDescription>
+                  {descriptionItem.type === "Video"
+                    ? "Short description for this content."
+                    : "Markdown description loaded from R2."}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-3">
+                {descriptionLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" />
+                    Loading description…
+                  </div>
+                ) : descriptionLoadError ? (
+                  <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+                    Failed to load description: {descriptionLoadError}
+                  </div>
+                ) : descriptionMarkdown == null ? (
+                  <div className="text-sm text-muted-foreground">
+                    No description available.
+                  </div>
+                ) : descriptionMarkdown.trim().length === 0 ? (
+                  <div className="text-sm italic text-muted-foreground">
+                    Description is empty.
+                  </div>
+                ) : (
+                  <article className="prose prose-sm dark:prose-invert max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {descriptionMarkdown}
+                    </ReactMarkdown>
+                  </article>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

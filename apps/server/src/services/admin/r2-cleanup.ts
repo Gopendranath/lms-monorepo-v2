@@ -8,6 +8,7 @@ interface UrlBearingItem {
 interface ContentUrlShape {
   textUrl?: string | null;
   quizUrl?: string | null;
+  markdownUrl?: string | null;
   video?: {
     source?: string | null;
     thumbnail?: string | null;
@@ -37,6 +38,7 @@ export function collectContentKeys(content: ContentUrlShape): string[] {
   const keys: string[] = [];
   pushKey(keys, content.textUrl);
   pushKey(keys, content.quizUrl);
+  pushKey(keys, content.markdownUrl);
   if (content.video) {
     pushKey(keys, content.video.source);
     pushKey(keys, content.video.thumbnail);

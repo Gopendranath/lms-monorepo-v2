@@ -2,18 +2,18 @@
 
 ## Corpus Check
 
-- 303 files · ~74,289 words
+- 314 files · ~81,466 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
 
-- 817 nodes · 860 edges · 168 communities (29 shown, 139 thin omitted)
+- 895 nodes · 975 edges · 175 communities (36 shown, 139 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
 
-- Built from commit: `856df4ff`
+- Built from commit: `11d83285`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -102,6 +102,11 @@
 - Community 81
 - Community 82
 - Community 83
+- file-picker.tsx
+- quiz.ts
+- add-content-client.tsx
+- quiz-editor.tsx
+- edit-quiz-client.tsx
 - Community 89
 - Community 90
 - Community 91
@@ -116,7 +121,9 @@
 - Community 100
 - Community 101
 - Community 102
+- buildInitialFormState
 - Community 104
+- resolveQuizUrl
 - Community 107
 - Community 108
 - Community 109
@@ -190,14 +197,14 @@
 
 1. `Server App (Express 5 REST API, port 4000)` - 19 edges
 2. `serverFetch()` - 11 edges
-3. `useFileUpload()` - 11 edges
-4. `Super Admin Role` - 11 edges
-5. `LMS Web App (Next.js 16, port 3002)` - 10 edges
-6. `scripts` - 9 edges
-7. `Admin Web App (Next.js 16, port 3003)` - 9 edges
-8. `keyFromUrl()` - 8 edges
+3. `Super Admin Role` - 11 edges
+4. `LMS Web App (Next.js 16, port 3002)` - 10 edges
+5. `scripts` - 9 edges
+6. `Admin Web App (Next.js 16, port 3003)` - 9 edges
+7. `keyFromUrl()` - 8 edges
+8. `newQuizQuestionDraft()` - 7 edges
 9. `ServerApiError` - 7 edges
-10. `AppError` - 7 edges
+10. `useFileUpload()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 
@@ -226,7 +233,7 @@
 - **Zod-at-the-boundary validation pattern** — apps_server_agents_validate_middleware, apps_server_agents_apperror, nextjs_best_practices_server_actions [INFERRED 0.85]
 - **create-next-app boilerplate SVG assets** — apps_lms-web_public_file, apps_lms-web_public_globe, apps_lms-web_public_next, apps_lms-web_public_vercel, apps_lms-web_public_window, apps_web_public_file_text, apps_web_public_globe, apps_web_public_next, apps_web_public_turborepo_dark, apps_web_public_turborepo_light, apps_web_public_vercel, apps_web_public_window [INFERRED 0.95]
 
-## Communities (168 total, 139 thin omitted)
+## Communities (175 total, 139 thin omitted)
 
 ### Community 0 - "Server Course Service"
 
@@ -241,17 +248,17 @@ Nodes (44): Admin Role, Admin Web App (Next.js 16, port 3003), App Access Model,
 ### Community 2 - "Server Section Controller"
 
 Cohesion: 0.09
-Nodes (18): create, getById, list, remove, reorder, update, AppError, ConflictError (+10 more)
+Nodes (17): create, getById, list, remove, reorder, update, AppError, ConflictError (+9 more)
 
 ### Community 3 - "Types Schemas Package"
 
 Cohesion: 0.05
-Nodes (41): Infer, InferInput, InferOutput, baseContentFields, CapstoneContentInput, capstoneContentSchema, CompleteMultipartInput, completeMultipartSchema (+33 more)
+Nodes (38): baseContentFields, CapstoneContentInput, capstoneContentSchema, CompleteMultipartInput, completeMultipartSchema, contentTypes, contentTypeSchema, CreateContentInput (+30 more)
 
 ### Community 4 - "Admin Add-Content Client"
 
-Cohesion: 0.19
-Nodes (13): summarize(), UploadNavIndicator(), UploadRow(), queryKeys, makeId(), StartOptions, taskMeta, useUploadManager() (+5 more)
+Cohesion: 0.10
+Nodes (26): summarize(), UploadNavIndicator(), UploadRow(), queryKeys, makeId(), StartOptions, taskMeta, useUploadManager() (+18 more)
 
 ### Community 5 - "Admin Web Package & Deps"
 
@@ -260,8 +267,8 @@ Nodes (38): dependencies, better-auth, @lms/types, @lms/ui, lucide-react, motion
 
 ### Community 6 - "Admin Section Detail Page"
 
-Cohesion: 0.05
-Nodes (37): FileListPicker(), FileListProps, FilePicker(), FilePickerProps, LanguageMapPicker(), LanguageMapPickerProps, LanguageMapValue, CapstoneContent (+29 more)
+Cohesion: 0.08
+Nodes (17): CapstoneContent, ContentItem, ContentListFilters, ContentType, contentTypes, CreateContentInput, CreateContentInputBase, FileDescriptor (+9 more)
 
 ### Community 7 - "Admin Course Detail Page"
 
@@ -270,13 +277,13 @@ Nodes (16): Course, CourseDetail, CourseFilters, CreateCourseInput, CreateSectio
 
 ### Community 8 - "Server Content Controller"
 
-Cohesion: 0.09
-Nodes (20): createForSection, getById, getMarkdown, list, listBySection, move, publish, remove (+12 more)
+Cohesion: 0.08
+Nodes (22): createForSection, getById, getCapstoneConfig, getMarkdown, getQuizJson, list, listBySection, move (+14 more)
 
 ### Community 9 - "Admin Content Form Component"
 
-Cohesion: 0.07
-Nodes (15): AddContentClientProps, ConfigureViewProps, SingleFormView(), typeMeta, typeOrder, UploadsPanelProps, buildInitialFormState(), buildPayload() (+7 more)
+Cohesion: 0.12
+Nodes (7): ContentFormBodyProps, ContentFormProps, FieldProps, FormState, UploadFn, QuizDraftMeta, QuizDraftQuestions
 
 ### Community 10 - "Turborepo Pipeline Config"
 
@@ -335,18 +342,53 @@ Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
 ### Community 41 - "Community 41"
 
-Cohesion: 0.22
-Nodes (9): attachTypeSpecific(), createContent(), ensureSectionExists(), listContent(), listContentBySection(), moveContent(), nextOrderInTx(), renumberContentsInTransaction() (+1 more)
+Cohesion: 0.20
+Nodes (10): attachTypeSpecific(), contentInclude, createContent(), ensureSectionExists(), listContent(), listContentBySection(), moveContent(), nextOrderInTx() (+2 more)
 
 ### Community 44 - "Community 44"
 
 Cohesion: 0.07
-Nodes (27): CourseDetailClient(), CourseDetailClientProps, CourseDetailPage(), CourseDetailPageProps, AddContentClient(), AddContentPageProps, EditMarkdownClient(), EditMarkdownClientProps (+19 more)
+Nodes (29): CourseDetailClient(), CourseDetailClientProps, CourseDetailPage(), CourseDetailPageProps, AddContentClient(), AddContentPageProps, EditMarkdownClient(), EditMarkdownClientProps (+21 more)
 
 ### Community 47 - "Community 47"
 
 Cohesion: 0.08
 Nodes (24): AdminLayout(), PermissionsPage(), ActionValue, ALL_ROLES, ALL_SCOPES, ANY_ACTION, PermissionsClient(), roleFilterOptions (+16 more)
+
+### Community 84 - "file-picker.tsx"
+
+Cohesion: 0.09
+Nodes (21): EditCapstoneClient(), EditCapstoneClientProps, EditCapstonePageProps, EditOtherClient(), EditOtherClientProps, EditOtherPageProps, EditSupplementaryClient(), EditSupplementaryClientProps (+13 more)
+
+### Community 85 - "quiz.ts"
+
+Cohesion: 0.11
+Nodes (17): Infer, InferInput, InferOutput, baseQuestion, multipleChoiceQuestion, optionText, pointsSchema, questionId (+9 more)
+
+### Community 86 - "add-content-client.tsx"
+
+Cohesion: 0.12
+Nodes (7): AddContentClientProps, ConfigureViewProps, typeMeta, typeOrder, UploadsPanelProps, buildPayload(), ContentFormBody()
+
+### Community 87 - "quiz-editor.tsx"
+
+Cohesion: 0.14
+Nodes (11): nextLocalId(), OptionsEditor(), QuestionCard(), QuizBuildError, QuizBuildResult, QuizJsonEditor(), QuizJsonEditorProps, QuizManualEditorProps (+3 more)
+
+### Community 88 - "edit-quiz-client.tsx"
+
+Cohesion: 0.26
+Nodes (9): EditQuizClient(), EditQuizClientProps, jsonToManualQuestions(), Mode, EditQuizPageProps, jsonToQuizDraft(), newQuizQuestionDraft(), QuizManualEditor() (+1 more)
+
+### Community 103 - "buildInitialFormState"
+
+Cohesion: 0.50
+Nodes (5): SingleFormView(), buildInitialFormState(), ContentForm(), useContentFormState(), newQuizDraft()
+
+### Community 105 - "resolveQuizUrl"
+
+Cohesion: 0.50
+Nodes (4): resolveQuizUrl(), uploadQuizJsonFile(), buildQuizJson(), safeNumber()
 
 ### Community 107 - "Community 107"
 
@@ -365,7 +407,7 @@ Nodes (15): EditableRole, editableRoles, ListUsersWithPermissionsQuery, listUser
 
 ## Knowledge Gaps
 
-- **445 isolated node(s):** `name`, `version`, `type`, `private`, `dev` (+440 more)
+- **482 isolated node(s):** `AddContentClientProps`, `typeMeta`, `typeOrder`, `ConfigureViewProps`, `UploadsPanelProps` (+477 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **139 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -373,17 +415,17 @@ Nodes (15): EditableRole, editableRoles, ListUsersWithPermissionsQuery, listUser
 
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `queryKeys` connect `Admin Add-Content Client` to `Admin Content Form Component`?**
-  _High betweenness centrality (0.008) - this node is a cross-community bridge._
-- **Why does `useFileUpload()` connect `Admin Section Detail Page` to `Admin Add-Content Client`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `contentInclude` connect `Community 41` to `Server Course Service`, `Server Section Controller`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `Server App (Express 5 REST API, port 4000)` (e.g. with `@lms/db Package (Prisma 7 + PostgreSQL)` and `@lms/object Package (Cloudflare R2 S3-compatible)`) actually correct?**
   _`Server App (Express 5 REST API, port 4000)` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `name`, `version`, `type` to the rest of the system?**
-  _459 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `AddContentClientProps`, `typeMeta`, `typeOrder` to the rest of the system?**
+  _496 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Server Course Service` be split into smaller, more focused modules?**
   _Cohesion score 0.08309178743961353 - nodes in this community are weakly interconnected._
 - **Should `AGENTS.md Role & Access Model` be split into smaller, more focused modules?**
   _Cohesion score 0.080338266384778 - nodes in this community are weakly interconnected._
 - **Should `Server Section Controller` be split into smaller, more focused modules?**
-  _Cohesion score 0.09032258064516129 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09425287356321839 - nodes in this community are weakly interconnected._
+- **Should `Types Schemas Package` be split into smaller, more focused modules?**
+  _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._

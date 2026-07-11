@@ -59,9 +59,10 @@ model Content {
   type        String // Video | Text | Quiz | Capstone | Supplementary | Other
   order       Int     @default(0)
 
-  textUrl  String? // Text type
-  quizUrl  String? // Quiz type
-  attempts Int? // Quiz type
+  textUrl     String? // Text body markdown
+  quizUrl     String? // Quiz JSON
+  attempts    Int? // Quiz type
+  markdownUrl String? // R2 markdown description (non-Video types)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

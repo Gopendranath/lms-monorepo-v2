@@ -71,6 +71,7 @@ export interface ContentItem {
   order: number;
   textUrl: string | null;
   quizUrl: string | null;
+  markdownUrl: string | null;
   attempts: number | null;
   createdAt: string;
   updatedAt: string;
@@ -125,21 +126,32 @@ export type CreateContentInput =
       timelines?: TimelineInput[];
       heatmap?: { time: number; value: number }[];
     })
-  | (CreateContentInputBase & { type: "Text"; textUrl: string })
+  | (CreateContentInputBase & {
+      type: "Text";
+      textUrl: string;
+      markdownUrl?: string;
+    })
   | (CreateContentInputBase & {
       type: "Quiz";
       quizUrl: string;
+      markdownUrl?: string;
       attempts?: number;
     })
   | (CreateContentInputBase & {
       type: "Capstone";
+      markdownUrl?: string;
       capstone?: { configUrl?: string; attachments?: FileDescriptor[] };
     })
   | (CreateContentInputBase & {
       type: "Supplementary";
+      markdownUrl?: string;
       supplements?: FileDescriptor[];
     })
-  | (CreateContentInputBase & { type: "Other"; others?: FileDescriptor[] });
+  | (CreateContentInputBase & {
+      type: "Other";
+      markdownUrl?: string;
+      others?: FileDescriptor[];
+    });
 
 export interface UpdateContentInput {
   title?: string;
@@ -147,6 +159,7 @@ export interface UpdateContentInput {
   order?: number;
   textUrl?: string | null;
   quizUrl?: string | null;
+  markdownUrl?: string | null;
   attempts?: number | null;
   video?: {
     source?: string | null;

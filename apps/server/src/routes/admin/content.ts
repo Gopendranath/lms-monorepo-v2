@@ -52,5 +52,10 @@ router.get(
   requirePermission("content", "read"),
   contentController.getCapstoneConfig,
 );
+router.get(
+  "/:id/description-markdown",
+  requirePermission("content", "read"),
+  contentController.getDescriptionMarkdown,
+);
 
 export default router;

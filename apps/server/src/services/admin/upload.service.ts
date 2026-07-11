@@ -21,6 +21,7 @@ const KIND_PREFIX: Record<PresignUploadInput["kind"], string> = {
   "text-markdown": "text",
   "quiz-json": "quizzes",
   "capstone-config": "capstones",
+  "content-markdown": "content-descriptions",
   attachment: "capstones/attachments",
   supplement: "supplements",
   other: "misc",

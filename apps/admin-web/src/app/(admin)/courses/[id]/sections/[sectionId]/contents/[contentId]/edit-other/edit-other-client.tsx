@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
@@ -16,8 +16,12 @@ import {
   CardTitle,
 } from "@lms/ui/components/card";
 import { PageHeader } from "@/components/page-header";
-import { RichDescriptionField } from "@/components/markdown-text-editor";
+import {
+  MarkdownTextEditor,
+  RichDescriptionField,
+} from "@/components/markdown-text-editor";
 import { FileListPicker } from "@/components/file-picker";
+import { useFileUpload } from "@/hooks/use-uploads";
 import {
   useDeleteUpload,
   useUpdateContent,
@@ -40,6 +44,7 @@ export function EditOtherClient({
   const router = useRouter();
   const updateContent = useUpdateContent(courseId, sectionId);
   const deleteUpload = useDeleteUpload();
+  const { upload: uploadFile } = useFileUpload();
 
   const [title, setTitle] = useState<string>(content.title);
   const [description, setDescription] = useState<string>(
@@ -48,6 +53,45 @@ export function EditOtherClient({
   const [others, setOthers] = useState<FileDescriptor[]>(content.others ?? []);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [markdown, setMarkdown] = useState<string | null>(null);
+  const [markdownDirty, setMarkdownDirty] = useState(false);
+  const [markdownLoadError, setMarkdownLoadError] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!content.markdownUrl) {
+      setMarkdown("");
+      return;
+    }
+    let cancelled = false;
+    setMarkdownLoadError(null);
+    fetch(`/api/v1/admin/content/${content.id}/description-markdown`, {
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (!cancelled) {
+          setMarkdown(text);
+          setMarkdownDirty(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMarkdownLoadError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load description markdown",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [content.id, content.markdownUrl]);
 
   function handleRemoveUpload(file: FileDescriptor) {
     deleteUpload.mutate(file.url, {
@@ -65,11 +109,32 @@ export function EditOtherClient({
     if (saving) return;
     setSaving(true);
     try {
+      let markdownUrl: string | null | undefined;
+      if (markdownDirty && markdown != null) {
+        const slug =
+          (title.trim() || content.title)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || "other";
+        const mdFile = new File([markdown], `${slug}-description.md`, {
+          type: "text/markdown",
+        });
+        const mdUploaded = await uploadFile(mdFile, {
+          kind: "content-markdown",
+        });
+        if (!mdUploaded) {
+          setSaving(false);
+          return;
+        }
+        markdownUrl = mdUploaded.url;
+      }
+
       await updateContent.mutateAsync({
         contentId: content.id,
         data: {
           title: title.trim() || content.title,
           description: description.trim() || null,
+          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
           others,
         },
       });
@@ -146,6 +211,36 @@ export function EditOtherClient({
             id="edit-other-description"
             placeholder="Write a description, or load from a markdown file / URL…"
             rows={16}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Markdown description</CardTitle>
+          <CardDescription>
+            {markdownDirty
+              ? "Unsaved changes"
+              : "Rich description shown to learners when they open this content. Stored as a .md file in R2."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {markdownLoadError && (
+            <div className="mb-3 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+              Failed to load description: {markdownLoadError}. You can still
+              write new markdown and save to overwrite.
+            </div>
+          )}
+          <MarkdownTextEditor
+            value={markdown ?? ""}
+            onChange={(next) => {
+              setMarkdown(next);
+              setMarkdownDirty(true);
+            }}
+            id="edit-other-description-markdown"
+            placeholder="# Description&#10;&#10;Optional rich markdown shown to learners."
+            rows={12}
+            disabled={markdown == null && !markdownLoadError}
           />
         </CardContent>
       </Card>

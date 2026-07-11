@@ -370,7 +370,23 @@ function SingleFormView({
       if (typeof resolved === "string") quizUrl = resolved;
     }
 
-    const data = buildPayload({ ...state, textUrl, quizUrl });
+    let markdownUrl = state.markdownUrl;
+    if (state.type !== "Video" && state.markdownEditor.trim().length > 0) {
+      const slug =
+        state.title
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "") || "content-description";
+      const file = new File([state.markdownEditor], `${slug}-description.md`, {
+        type: "text/markdown",
+      });
+      const uploaded = await uploadFile(file, { kind: "content-markdown" });
+      if (!uploaded) return;
+      markdownUrl = uploaded.url;
+    }
+
+    const data = buildPayload({ ...state, textUrl, quizUrl, markdownUrl });
     if (!data) {
       toast.error("Title is required");
       return;

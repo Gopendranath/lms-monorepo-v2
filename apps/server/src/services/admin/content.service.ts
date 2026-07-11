@@ -205,6 +205,7 @@ export async function createContent(
         textUrl: data.type === "Text" ? data.textUrl : null,
         quizUrl: data.type === "Quiz" ? data.quizUrl : null,
         attempts: data.type === "Quiz" ? (data.attempts ?? null) : null,
+        markdownUrl: data.type === "Video" ? null : (data.markdownUrl ?? null),
       },
     });
   });
@@ -349,6 +350,12 @@ export async function updateContent(
       textUrl: type === "Text" ? (data.textUrl ?? null) : undefined,
       quizUrl: type === "Quiz" ? (data.quizUrl ?? null) : undefined,
       attempts: type === "Quiz" ? (data.attempts ?? null) : undefined,
+      markdownUrl:
+        type === "Video"
+          ? undefined
+          : data.markdownUrl === undefined
+            ? undefined
+            : data.markdownUrl,
     },
   });
 

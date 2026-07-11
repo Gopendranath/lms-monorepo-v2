@@ -42,6 +42,13 @@ import {
   DialogTitle,
 } from "@lms/ui/components/dialog";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@lms/ui/components/card";
+import {
   FileListPicker,
   FilePicker,
   LanguageMapPicker,
@@ -68,7 +75,10 @@ import {
   type TimelineInput,
   type UpdateContentInput,
 } from "@/hooks/use-contents";
-import { RichDescriptionField } from "@/components/markdown-text-editor";
+import {
+  MarkdownTextEditor,
+  RichDescriptionField,
+} from "@/components/markdown-text-editor";
 import { QUIZ_JSON_DEMO } from "@lms/types";
 
 // ──────────────────────────────────────────
@@ -80,6 +90,9 @@ export interface FormState {
   title: string;
   description: string;
   order: string;
+  // Markdown description (R2) — non-Video types only
+  markdownUrl: string;
+  markdownEditor: string;
   // Video
   videoSource: FileDescriptor | null;
   videoPlaylist: string;
@@ -118,6 +131,8 @@ export function buildInitialFormState(
     title: content?.title ?? "",
     description: content?.description ?? "",
     order: content?.order != null ? String(content.order) : "",
+    markdownUrl: content?.markdownUrl ?? "",
+    markdownEditor: "",
     videoSource: content?.video?.source
       ? {
           filename: "Source video",
@@ -214,6 +229,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
   if (!title) return null;
   const order = state.order ? Number(state.order) : undefined;
   const description = state.description.trim() || undefined;
+  const markdownUrl = state.markdownUrl.trim() || undefined;
 
   switch (state.type) {
     case "Video": {
@@ -256,6 +272,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
         title,
         order,
         textUrl: state.textUrl.trim(),
+        markdownUrl,
       };
     case "Quiz":
       return {
@@ -264,6 +281,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
         description,
         order,
         quizUrl: state.quizUrl.trim(),
+        markdownUrl,
         attempts: state.attempts ? Number(state.attempts) : undefined,
       };
     case "Capstone":
@@ -272,6 +290,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
         title,
         description,
         order,
+        markdownUrl,
         capstone: {
           configUrl: state.capstoneConfig?.url,
           attachments: state.capstoneAttachments,
@@ -283,6 +302,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
         title,
         description,
         order,
+        markdownUrl,
         supplements: state.supplements,
       };
     case "Other":
@@ -291,6 +311,7 @@ export function buildPayload(state: FormState): CreateContentInput | null {
         title,
         description,
         order,
+        markdownUrl,
         others: state.others,
       };
   }
@@ -300,6 +321,7 @@ export function buildUpdatePayload(state: FormState): UpdateContentInput {
   const title = state.title.trim();
   const order = state.order ? Number(state.order) : undefined;
   const description = state.description.trim() || null;
+  const markdownUrl = state.markdownUrl.trim() || null;
   const payload: UpdateContentInput = {
     title: title || undefined,
     description:
@@ -342,14 +364,17 @@ export function buildUpdatePayload(state: FormState): UpdateContentInput {
     case "Text":
       payload.description = undefined;
       payload.textUrl = state.textUrl.trim() || null;
+      payload.markdownUrl = markdownUrl;
       break;
     case "Quiz":
       payload.description = undefined;
       payload.quizUrl = state.quizUrl.trim() || null;
+      payload.markdownUrl = markdownUrl;
       payload.attempts = state.attempts ? Number(state.attempts) : null;
       break;
     case "Capstone":
       payload.description = description;
+      payload.markdownUrl = markdownUrl;
       payload.capstone = {
         configUrl: state.capstoneConfig?.url ?? null,
         attachments: state.capstoneAttachments,
@@ -357,10 +382,12 @@ export function buildUpdatePayload(state: FormState): UpdateContentInput {
       break;
     case "Supplementary":
       payload.description = description;
+      payload.markdownUrl = markdownUrl;
       payload.supplements = state.supplements;
       break;
     case "Other":
       payload.description = description;
+      payload.markdownUrl = markdownUrl;
       payload.others = state.others;
       break;
   }
@@ -607,6 +634,14 @@ export function ContentFormBody({
         </div>
       )}
 
+      {state.type !== "Video" && (
+        <MarkdownDescriptionFields
+          state={state}
+          update={update}
+          onRemoveUpload={onRemoveUpload}
+        />
+      )}
+
       {renderTypeFields()}
 
       {!hideFooter &&
@@ -632,6 +667,87 @@ interface FieldProps {
   state: FormState;
   update: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
   onRemoveUpload?: (file: FileDescriptor) => void;
+}
+
+function MarkdownDescriptionFields({
+  state,
+  update,
+  onRemoveUpload,
+}: FieldProps) {
+  const editorHasContent = state.markdownEditor.trim().length > 0;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Markdown description</CardTitle>
+        <CardDescription>
+          {editorHasContent
+            ? "Editor content will be uploaded as a .md file in storage on save."
+            : "Optional rich description shown to learners when they click this content. Written in markdown, stored in R2."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <MarkdownTextEditor
+          value={state.markdownEditor}
+          onChange={(next) => {
+            update("markdownEditor", next);
+            if (next.length > 0 && state.markdownUrl) {
+              update("markdownUrl", "");
+            }
+          }}
+          id="content-markdown-editor"
+          placeholder="# Description&#10;&#10;Write the markdown learners will see when they open this content."
+          rows={12}
+        />
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center" aria-hidden>
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              or use an existing file
+            </span>
+          </div>
+        </div>
+        <FilePicker
+          label="Markdown file"
+          description="Upload a .md file to store in R2."
+          kind="content-markdown"
+          accept=".md,text/markdown"
+          value={
+            state.markdownUrl && !editorHasContent
+              ? {
+                  filename: "Markdown description",
+                  size: "0",
+                  filetype: "text/markdown",
+                  url: state.markdownUrl,
+                }
+              : null
+          }
+          onChange={(f) => {
+            update("markdownUrl", f?.url ?? "");
+            if (f?.url) update("markdownEditor", "");
+          }}
+          onRemove={onRemoveUpload}
+          disabled={editorHasContent}
+        />
+        <div className="space-y-2">
+          <Label htmlFor="content-markdown-url">
+            or paste an existing markdown URL
+          </Label>
+          <Input
+            id="content-markdown-url"
+            value={editorHasContent ? "" : state.markdownUrl}
+            onChange={(e) => {
+              update("markdownUrl", e.target.value);
+              if (e.target.value) update("markdownEditor", "");
+            }}
+            placeholder="https://... description .md URL"
+            disabled={editorHasContent}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 function VideoFields({ state, update, onRemoveUpload }: FieldProps) {

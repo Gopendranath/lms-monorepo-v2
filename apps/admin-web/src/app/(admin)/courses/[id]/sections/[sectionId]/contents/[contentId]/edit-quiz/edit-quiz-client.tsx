@@ -18,6 +18,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@lms/ui/components/tabs";
 import { Separator } from "@lms/ui/components/separator";
 import { PageHeader } from "@/components/page-header";
+import { MarkdownTextEditor } from "@/components/markdown-text-editor";
 import {
   QuizJsonEditor,
   QuizManualEditor,
@@ -60,6 +61,11 @@ export function EditQuizClient({
     content.attempts != null ? String(content.attempts) : "",
   );
   const [demoCopied, setDemoCopied] = useState(false);
+  const [markdown, setMarkdown] = useState<string | null>(null);
+  const [markdownDirty, setMarkdownDirty] = useState(false);
+  const [markdownLoadError, setMarkdownLoadError] = useState<string | null>(
+    null,
+  );
 
   async function handleCopyDemo() {
     try {
@@ -113,6 +119,40 @@ export function EditQuizClient({
     };
   }, [content.id, content.quizUrl]);
 
+  useEffect(() => {
+    if (!content.markdownUrl) {
+      setMarkdown("");
+      return;
+    }
+    let cancelled = false;
+    setMarkdownLoadError(null);
+    fetch(`/api/v1/admin/content/${content.id}/description-markdown`, {
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (!cancelled) {
+          setMarkdown(text);
+          setMarkdownDirty(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setMarkdownLoadError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load description markdown",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [content.id, content.markdownUrl]);
+
   function handleFormat() {
     const result = validateQuizJsonString(jsonText);
     if (result.ok && result.data) {
@@ -163,11 +203,33 @@ export function EditQuizClient({
         setSaving(false);
         return;
       }
+
+      let markdownUrl: string | null | undefined;
+      if (markdownDirty && markdown != null) {
+        const slug =
+          (title.trim() || content.title)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || "quiz";
+        const mdFile = new File([markdown], `${slug}-description.md`, {
+          type: "text/markdown",
+        });
+        const mdUploaded = await uploadFile(mdFile, {
+          kind: "content-markdown",
+        });
+        if (!mdUploaded) {
+          setSaving(false);
+          return;
+        }
+        markdownUrl = mdUploaded.url;
+      }
+
       await updateContent.mutateAsync({
         contentId: content.id,
         data: {
           title: title.trim() || content.title,
           quizUrl: uploaded.url,
+          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
           attempts: attempts ? Number(attempts) : null,
         },
       });
@@ -289,6 +351,36 @@ export function EditQuizClient({
           </Tabs>
         </div>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Markdown description</CardTitle>
+          <CardDescription>
+            {markdownDirty
+              ? "Unsaved changes"
+              : "Rich description shown to learners when they open this quiz. Stored as a .md file in R2."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {markdownLoadError && (
+            <div className="mb-3 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+              Failed to load description: {markdownLoadError}. You can still
+              write new markdown and save to overwrite.
+            </div>
+          )}
+          <MarkdownTextEditor
+            value={markdown ?? ""}
+            onChange={(next) => {
+              setMarkdown(next);
+              setMarkdownDirty(true);
+            }}
+            id="edit-quiz-description-markdown"
+            placeholder="# Description&#10;&#10;Optional rich markdown shown to learners."
+            rows={12}
+            disabled={markdown == null && !markdownLoadError}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

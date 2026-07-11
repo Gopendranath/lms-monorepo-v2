@@ -1,11 +1,11 @@
 {
   ".husky/_/applypatch-msg": {
-    "mtime": 1783793844.7064776,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/commit-msg": {
-    "mtime": 1783793844.7043588,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
@@ -15,67 +15,67 @@
     "semantic_hash": "15239a01c5554e56ff745570fb583a91"
   },
   ".husky/_/husky.sh": {
-    "mtime": 1783793844.7163677,
+    "mtime": 1783799606.071095,
     "ast_hash": "13871d2ab13e8423790ecb2c01c78c18",
     "semantic_hash": "13871d2ab13e8423790ecb2c01c78c18"
   },
   ".husky/_/post-applypatch": {
-    "mtime": 1783793844.7095056,
+    "mtime": 1783799606.0670493,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/post-checkout": {
-    "mtime": 1783793844.7135983,
+    "mtime": 1783799606.0690708,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/post-commit": {
-    "mtime": 1783793844.7064776,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/post-merge": {
-    "mtime": 1783793844.715353,
+    "mtime": 1783799606.0690708,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/post-rewrite": {
-    "mtime": 1783793844.7135983,
+    "mtime": 1783799606.0670493,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-applypatch": {
-    "mtime": 1783793844.708493,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-auto-gc": {
-    "mtime": 1783793844.7163677,
+    "mtime": 1783799606.071095,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-commit": {
-    "mtime": 1783793844.6996803,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-merge-commit": {
-    "mtime": 1783793844.6996803,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-push": {
-    "mtime": 1783793844.715353,
+    "mtime": 1783799606.071095,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/pre-rebase": {
-    "mtime": 1783793844.7115853,
+    "mtime": 1783799606.0670493,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
   ".husky/_/prepare-commit-msg": {
-    "mtime": 1783793844.7043588,
+    "mtime": 1783799606.062533,
     "ast_hash": "0b71c2e7d39daa010985d529f1320b37",
     "semantic_hash": "0b71c2e7d39daa010985d529f1320b37"
   },
@@ -115,7 +115,7 @@
     "semantic_hash": "12abb6e54419031ea3201c8506fa3ec1"
   },
   "apps/admin-web/next-env.d.ts": {
-    "mtime": 1783795216.5885036,
+    "mtime": 1783801847.8330395,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
   },
@@ -145,8 +145,8 @@
     "semantic_hash": ""
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/add/add-content-client.tsx": {
-    "mtime": 1783796291.2842498,
-    "ast_hash": "43d83c064e3676c98cb2cd3bb107ab64",
+    "mtime": 1783808040.803581,
+    "ast_hash": "82fffd117a7e1ea09ce5236f63547cda",
     "semantic_hash": ""
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/add/page.tsx": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/section-detail-client.tsx": {
-    "mtime": 1783793795.7393987,
-    "ast_hash": "0c71eccc5ae59c723e6435a7921f5ee4",
+    "mtime": 1783808041.0638504,
+    "ast_hash": "85b7a45953a90038cd25cfa6484e0886",
     "semantic_hash": ""
   },
   "apps/admin-web/src/app/(admin)/courses/courses-client.tsx": {
@@ -280,8 +280,8 @@
     "semantic_hash": "0654b441c7779fb0cdae80db21b7f6c1"
   },
   "apps/admin-web/src/components/content-form.tsx": {
-    "mtime": 1783793019.6827176,
-    "ast_hash": "3ef4d6ce410077d2d0867665b9ff1bc8",
+    "mtime": 1783808041.2433808,
+    "ast_hash": "298d17ddcf381226053f1a13a19a0e97",
     "semantic_hash": ""
   },
   "apps/admin-web/src/components/course-form.tsx": {
@@ -290,9 +290,9 @@
     "semantic_hash": "1dbdc03d0f9c6f779a6087d9ec54ebd8"
   },
   "apps/admin-web/src/components/file-picker.tsx": {
-    "mtime": 1783615098.4263031,
-    "ast_hash": "a92508b717a873b4733dae90a7be5b13",
-    "semantic_hash": "a92508b717a873b4733dae90a7be5b13"
+    "mtime": 1783807184.410028,
+    "ast_hash": "8d4077aec7d66269a85aa121c791a298",
+    "semantic_hash": ""
   },
   "apps/admin-web/src/components/login-form.tsx": {
     "mtime": 1783775711.9379337,
@@ -450,9 +450,9 @@
     "semantic_hash": "07c9254697f4e80772da2ff024a5d3ed"
   },
   "apps/docs/next-env.d.ts": {
-    "mtime": 1783475245.1437333,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
-    "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
+    "mtime": 1783799971.6259513,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "semantic_hash": ""
   },
   "apps/docs/next.config.js": {
     "mtime": 1783278257.803155,
@@ -485,9 +485,9 @@
     "semantic_hash": "12abb6e54419031ea3201c8506fa3ec1"
   },
   "apps/lms-web/next-env.d.ts": {
-    "mtime": 1783384585.5143213,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
-    "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
+    "mtime": 1783799971.6284647,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "semantic_hash": ""
   },
   "apps/lms-web/next.config.ts": {
     "mtime": 1783788676.1965466,
@@ -565,8 +565,8 @@
     "semantic_hash": "1f2576e0aff17b12a286348bbf6116d6"
   },
   "apps/server/src/controllers/admin/content.controller.ts": {
-    "mtime": 1783796291.9323473,
-    "ast_hash": "6544f85f8838ea05b1054115d600d2d2",
+    "mtime": 1783808041.6214323,
+    "ast_hash": "69b700891f0cc68c23f8a8eb7bceb11f",
     "semantic_hash": ""
   },
   "apps/server/src/controllers/admin/course.controller.ts": {
@@ -690,8 +690,8 @@
     "semantic_hash": ""
   },
   "apps/server/src/routes/admin/content.ts": {
-    "mtime": 1783793967.579268,
-    "ast_hash": "1e25714816d4d995aa43a7017807679f",
+    "mtime": 1783808041.6765418,
+    "ast_hash": "89fbe8263fd6d9c0215fa2a5c4f29975",
     "semantic_hash": ""
   },
   "apps/server/src/routes/admin/courses.ts": {
@@ -845,9 +845,9 @@
     "semantic_hash": "07c9254697f4e80772da2ff024a5d3ed"
   },
   "apps/web/next-env.d.ts": {
-    "mtime": 1783475246.4440887,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
-    "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
+    "mtime": 1783799971.8139672,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "semantic_hash": ""
   },
   "apps/web/next.config.js": {
     "mtime": 1783278257.8069134,
@@ -1045,9 +1045,9 @@
     "semantic_hash": "6f09ffd27063814c2a759a0ca8c15825"
   },
   "packages/types/src/index.ts": {
-    "mtime": 1783551846.619836,
-    "ast_hash": "6971d8867deaf7782d69f67d7fccb88a",
-    "semantic_hash": "6971d8867deaf7782d69f67d7fccb88a"
+    "mtime": 1783808044.3165536,
+    "ast_hash": "2ee2642e7a6d848953a223a93e9e9d03",
+    "semantic_hash": ""
   },
   "packages/types/src/schemas/base.ts": {
     "mtime": 1783286993.8256238,
@@ -1642,6 +1642,61 @@
   "apps/admin-web/src/lib/session.ts": {
     "mtime": 1783783125.3749776,
     "ast_hash": "7142a7ec37552db16bc4525156e99511",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-capstone/edit-capstone-client.tsx": {
+    "mtime": 1783807214.9068186,
+    "ast_hash": "d72b1009cb242a33ead8e4e19a249019",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-capstone/page.tsx": {
+    "mtime": 1783808040.866706,
+    "ast_hash": "a495b95a737574219593a5d34dd2c85b",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-other/edit-other-client.tsx": {
+    "mtime": 1783808040.8867204,
+    "ast_hash": "e5b8f6cc763e2c1945f3413746cc4dff",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-other/page.tsx": {
+    "mtime": 1783808040.8969445,
+    "ast_hash": "bb72afc4a40ec9cb0576fdc78d9e2d9f",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-quiz/edit-quiz-client.tsx": {
+    "mtime": 1783808040.9696877,
+    "ast_hash": "0eec3cff14abb18a2a4bf3d0f8de3329",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-quiz/page.tsx": {
+    "mtime": 1783801586.3580003,
+    "ast_hash": "5699dab68193287c09018e1824bd7cd0",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-supplementary/edit-supplementary-client.tsx": {
+    "mtime": 1783807225.1134799,
+    "ast_hash": "a8a45a0ddcc825d91e7b90280476cb82",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/app/(admin)/courses/[id]/sections/[sectionId]/contents/[contentId]/edit-supplementary/page.tsx": {
+    "mtime": 1783805677.2973144,
+    "ast_hash": "897ccad14d9d47e5ff7194cd84236d09",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/components/markdown-text-editor.tsx": {
+    "mtime": 1783808041.3352396,
+    "ast_hash": "8ab213e5de38ff1cf35be2429dc9abb0",
+    "semantic_hash": ""
+  },
+  "apps/admin-web/src/components/quiz-editor.tsx": {
+    "mtime": 1783808041.5172231,
+    "ast_hash": "8f71ae3f0df56f5d477acfcbe6e59b80",
+    "semantic_hash": ""
+  },
+  "packages/types/src/schemas/quiz.ts": {
+    "mtime": 1783808044.341436,
+    "ast_hash": "b031c395f2d39b176268425f7792c97a",
     "semantic_hash": ""
   }
 }

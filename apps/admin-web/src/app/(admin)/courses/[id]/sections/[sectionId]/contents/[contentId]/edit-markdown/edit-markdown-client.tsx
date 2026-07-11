@@ -44,6 +44,11 @@ export function EditMarkdownClient({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [description, setDescription] = useState<string | null>(null);
+  const [descriptionDirty, setDescriptionDirty] = useState(false);
+  const [descriptionLoadError, setDescriptionLoadError] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     if (!content.textUrl) {
@@ -74,6 +79,40 @@ export function EditMarkdownClient({
     };
   }, [content.id, content.textUrl]);
 
+  useEffect(() => {
+    if (!content.markdownUrl) {
+      setDescription("");
+      return;
+    }
+    let cancelled = false;
+    setDescriptionLoadError(null);
+    fetch(`/api/v1/admin/content/${content.id}/description-markdown`, {
+      credentials: "include",
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (!cancelled) {
+          setDescription(text);
+          setDescriptionDirty(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setDescriptionLoadError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load description markdown",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [content.id, content.markdownUrl]);
+
   async function handleSave() {
     if (markdown == null || saving) return;
     setSaving(true);
@@ -92,9 +131,28 @@ export function EditMarkdownClient({
         setSaving(false);
         return;
       }
+
+      let markdownUrl: string | null | undefined;
+      if (descriptionDirty && description != null) {
+        const mdFile = new File([description], `${slug}-description.md`, {
+          type: "text/markdown",
+        });
+        const mdUploaded = await uploadFile(mdFile, {
+          kind: "content-markdown",
+        });
+        if (!mdUploaded) {
+          setSaving(false);
+          return;
+        }
+        markdownUrl = mdUploaded.url;
+      }
+
       await updateContent.mutateAsync({
         contentId: content.id,
-        data: { textUrl: uploaded.url },
+        data: {
+          textUrl: uploaded.url,
+          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
+        },
       });
       toast.success("Markdown saved");
       setDirty(false);
@@ -203,6 +261,54 @@ export function EditMarkdownClient({
                 <article className="prose prose-sm dark:prose-invert max-w-none">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>
                     {markdown}
+                  </ReactMarkdown>
+                </article>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Markdown description</CardTitle>
+          <CardDescription>
+            {descriptionDirty
+              ? "Unsaved changes"
+              : "Rich description shown to learners when they open this text content. Stored as a separate .md file in R2."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {descriptionLoadError && (
+            <div className="mb-3 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+              Failed to load description: {descriptionLoadError}. You can still
+              write new markdown and save to overwrite.
+            </div>
+          )}
+          {mode === "raw" ? (
+            <Textarea
+              value={description ?? ""}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setDescriptionDirty(true);
+              }}
+              placeholder="Optional rich description shown to learners…"
+              rows={12}
+              className="font-mono text-sm"
+              disabled={description == null && !descriptionLoadError}
+            />
+          ) : (
+            <div className="min-h-[320px] rounded-md border bg-muted/20 p-4">
+              {description == null ? (
+                <p className="text-sm text-muted-foreground">Loading…</p>
+              ) : description.trim().length === 0 ? (
+                <p className="text-sm text-muted-foreground italic">
+                  Empty description. Switch to Raw to add content.
+                </p>
+              ) : (
+                <article className="prose prose-sm dark:prose-invert max-w-none">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {description}
                   </ReactMarkdown>
                 </article>
               )}

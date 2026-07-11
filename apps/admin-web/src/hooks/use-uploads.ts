@@ -14,6 +14,7 @@ export type UploadKind =
   | "text-markdown"
   | "quiz-json"
   | "capstone-config"
+  | "content-markdown"
   | "attachment"
   | "supplement"
   | "other"

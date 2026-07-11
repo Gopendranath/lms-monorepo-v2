@@ -263,3 +263,53 @@ export const getCapstoneConfig: RequestHandler = asyncHandler(
     res.status(200).type("text/markdown; charset=utf-8").send(text);
   },
 );
+
+export const getDescriptionMarkdown: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const item = await contentService.getContentById(id);
+    if (!item) throw new NotFoundError("Content not found");
+    if (item.type === "Video") {
+      res
+        .status(400)
+        .type("text/plain")
+        .send("Video content does not have a description markdown file");
+      return;
+    }
+    if (!item.markdownUrl) {
+      res
+        .status(400)
+        .type("text/plain")
+        .send("Content has no description markdown file");
+      return;
+    }
+
+    const key = keyFromUrl(item.markdownUrl);
+    if (!key) {
+      res.status(400).type("text/plain").send("Invalid markdownUrl");
+      return;
+    }
+
+    let publicUrl = item.markdownUrl;
+    try {
+      const ensured = await ensureCdnObject(key);
+      publicUrl = ensured.publicUrl;
+    } catch (err) {
+      console.warn(
+        `[content.getDescriptionMarkdown] ensureCdnObject failed for ${key}:`,
+        err,
+      );
+    }
+
+    const upstream = await fetch(publicUrl);
+    if (!upstream.ok) {
+      res
+        .status(upstream.status)
+        .type("text/plain")
+        .send(`Failed to fetch description markdown: HTTP ${upstream.status}`);
+      return;
+    }
+    const text = await upstream.text();
+    res.status(200).type("text/markdown; charset=utf-8").send(text);
+  },
+);
