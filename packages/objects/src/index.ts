@@ -9,7 +9,9 @@ import {
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   NotFound,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -413,4 +415,116 @@ export async function deleteObjectsFromBoth(
     results.shift();
   });
   return { deleted, failed };
+}
+
+/**
+ * List every key under ``prefix`` in the private bucket and delete them
+ * (private + best-effort CDN). Used by cleanup paths for content types
+ * that write a directory tree (HLS master + variants + segments) where
+ * only one entry — the master file — is tracked in the database.
+ *
+ * The prefix is normalized to end with a ``/``. The list is paged via
+ * ``ListObjectsV2``'s continuation token; the delete uses S3's batch
+ * ``DeleteObjects`` (up to 1000 keys per request). A safety cap
+ * (``maxObjects``) refuses to enumerate absurdly large prefixes; the
+ * default of 50 000 is well above what any single piece of content
+ * produces (a 60 min 4K HLS encode is ~2 500 .ts segments).
+ *
+ * Returns per-key outcomes across both buckets combined. CDN failures
+ * are logged but never throw.
+ */
+export async function deletePrefixFromBoth(
+  prefix: string,
+  options: { maxObjects?: number } = {},
+): Promise<{ deleted: string[]; failed: string[] }> {
+  const normalized = prefix.endsWith("/") ? prefix : `${prefix}/`;
+  const maxObjects = options.maxObjects ?? 50_000;
+
+  // 1. Enumerate keys in private bucket (source of truth).
+  const privateKeys: string[] = [];
+  let continuationToken: string | undefined;
+  do {
+    const out = await r2.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: normalized,
+        ContinuationToken: continuationToken,
+      }),
+    );
+    for (const obj of out.Contents ?? []) {
+      if (obj.Key) privateKeys.push(obj.Key);
+    }
+    if (privateKeys.length > maxObjects) {
+      throw new Error(
+        `prefix ${normalized} contains more than ${maxObjects} objects; refusing to bulk-delete (raise maxObjects or run in smaller batches)`,
+      );
+    }
+    continuationToken = out.IsTruncated ? out.NextContinuationToken : undefined;
+  } while (continuationToken);
+
+  if (privateKeys.length === 0) {
+    return { deleted: [], failed: [] };
+  }
+
+  // 2. Delete in private bucket using batch DeleteObjects (1000/request).
+  const BATCH = 1000;
+  const privateDeleted: string[] = [];
+  const privateFailed: string[] = [];
+  for (let i = 0; i < privateKeys.length; i += BATCH) {
+    const chunk = privateKeys.slice(i, i + BATCH);
+    try {
+      const res = await r2.send(
+        new DeleteObjectsCommand({
+          Bucket: bucket,
+          Delete: { Objects: chunk.map((Key) => ({ Key })) },
+        }),
+      );
+      for (const obj of res.Deleted ?? []) {
+        if (obj.Key) privateDeleted.push(obj.Key);
+      }
+      for (const obj of res.Errors ?? []) {
+        if (obj.Key) privateFailed.push(obj.Key);
+      }
+    } catch (err) {
+      console.warn(`[r2] batch delete threw for prefix ${normalized}:`, err);
+      privateFailed.push(...chunk);
+    }
+  }
+
+  // 3. Best-effort delete in CDN bucket. CDN is a lazy-replicated subset
+  //    of the private bucket, so we delete the same keys we listed
+  //    privately; R2 treats a missing key as a no-op so we don't need to
+  //    list the CDN bucket separately.
+  const cdnDeleted: string[] = [];
+  const cdnFailed: string[] = [];
+  if (cdnClient && cdnBucket && cdnBucket !== bucket) {
+    for (let i = 0; i < privateKeys.length; i += BATCH) {
+      const chunk = privateKeys.slice(i, i + BATCH);
+      try {
+        const res = await cdnClient.send(
+          new DeleteObjectsCommand({
+            Bucket: cdnBucket,
+            Delete: { Objects: chunk.map((Key) => ({ Key })) },
+          }),
+        );
+        for (const obj of res.Deleted ?? []) {
+          if (obj.Key) cdnDeleted.push(obj.Key);
+        }
+        for (const obj of res.Errors ?? []) {
+          if (obj.Key) cdnFailed.push(obj.Key);
+        }
+      } catch (err) {
+        console.warn(
+          `[r2] CDN batch delete threw for prefix ${normalized}:`,
+          err,
+        );
+        cdnFailed.push(...chunk);
+      }
+    }
+  }
+
+  return {
+    deleted: [...new Set([...privateDeleted, ...cdnDeleted])],
+    failed: [...new Set([...privateFailed, ...cdnFailed])],
+  };
 }

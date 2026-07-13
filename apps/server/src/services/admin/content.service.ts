@@ -6,7 +6,12 @@ import type {
 } from "@lms/types";
 import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
-import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
+import {
+  collectContentKeys,
+  collectContentPrefixes,
+  purgeR2Keys,
+  purgeR2Prefixes,
+} from "./r2-cleanup.js";
 
 /**
  * Renumber an entire section's content atomically using a 2-phase write so
@@ -228,6 +233,8 @@ async function attachTypeSpecific(contentId: string, data: CreateContentInput) {
         thumbnail: data.video.thumbnail ?? null,
         thumbnailSize: data.video.thumbnailSize ?? null,
         size: data.video.size ?? null,
+        sprite: data.video.sprite ?? null,
+        spriteVtt: data.video.spriteVtt ?? null,
         materials: data.video.materials?.length
           ? { create: data.video.materials }
           : undefined,
@@ -370,6 +377,8 @@ export async function updateContent(
         thumbnail: videoFields.thumbnail ?? null,
         thumbnailSize: videoFields.thumbnailSize ?? null,
         size: videoFields.size ?? null,
+        sprite: videoFields.sprite ?? null,
+        spriteVtt: videoFields.spriteVtt ?? null,
         materials: materials?.length ? { create: materials } : undefined,
         subtitles: subtitles?.length ? { create: subtitles } : undefined,
         transcriptions: transcriptions?.length
@@ -382,6 +391,8 @@ export async function updateContent(
         thumbnail: videoFields.thumbnail ?? null,
         thumbnailSize: videoFields.thumbnailSize ?? null,
         size: videoFields.size ?? null,
+        sprite: videoFields.sprite ?? null,
+        spriteVtt: videoFields.spriteVtt ?? null,
         materials: materials
           ? { deleteMany: {}, create: materials }
           : undefined,
@@ -484,6 +495,15 @@ export async function deleteContent(id: string) {
       );
     }
     await purgeR2Keys(keys, `content:${id}`);
+
+    const prefixes = collectContentPrefixes(content);
+    if (prefixes.length > 0) {
+      logger.info(
+        { contentId: id, type: content.type, prefixCount: prefixes.length },
+        "[deleteContent] purging R2 prefixes",
+      );
+    }
+    await purgeR2Prefixes(prefixes, `content:${id}`);
 
     await prisma.content.delete({ where: { id } });
     return content;

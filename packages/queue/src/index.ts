@@ -19,6 +19,14 @@ const connection = {
   host: redisUrl.hostname,
   port: Number(redisUrl.port) || 6379,
   password: redisUrl.password || undefined,
+  // ioredis (which BullMQ uses internally) only auto-enables TLS when
+  // you hand it a full URL like ``rediss://...``. The queue package
+  // builds a plain connection object, so we have to pass ``tls`` here
+  // ourselves when the URL scheme is ``rediss:``. Without this, BullMQ
+  // speaks plain TCP to a TLS-only endpoint (Upstash, ElastiCache with
+  // TLS, etc.); the first command may squeak through but every
+  // subsequent one comes back as ECONNRESET.
+  ...(redisUrl.protocol === "rediss:" ? { tls: {} } : {}),
   maxRetriesPerRequest: null,
 };
 

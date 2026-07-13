@@ -17,6 +17,12 @@ router.get(
   requirePermission("content", "read"),
   contentController.getById,
 );
+
+router.get(
+  "/:id/processing",
+  requirePermission("content", "read"),
+  contentController.processing,
+);
 router.patch(
   "/:id",
   requirePermission("content", "update"),

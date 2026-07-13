@@ -15,6 +15,11 @@ import {
 } from "@lms/types";
 import { ensureCdnObject, keyFromUrl } from "@lms/object";
 import * as contentService from "../../services/admin/content.service.js";
+import {
+  enqueueVideoJob,
+  getVideoProcessingStatus,
+} from "../../services/admin/video-processing.service.js";
+import { logger } from "../../lib/logger.js";
 
 // ──────────────────────────────────────────
 // Global content routes
@@ -107,13 +112,54 @@ export const createForSection: RequestHandler[] = [
   validate(createContentSchema),
   asyncHandler(async (req: Request, res: Response) => {
     const sectionId = req.params.sectionId as string;
-    const item = await contentService.createContent(
-      sectionId,
-      req.body as CreateContentInput,
-    );
+    const body = req.body as CreateContentInput;
+    const item = await contentService.createContent(sectionId, body);
+    if (!item) {
+      throw new NotFoundError("Content was created but could not be re-read");
+    }
+
+    // Enqueue the Modal pipeline when the new content is a Video with a
+    // source URL. We derive the R2 object key from the public URL so the
+    // worker can hand it to Modal without re-deriving. If enqueue fails
+    // the content row is still created — the admin can re-trigger by
+    // re-uploading or by a future retry endpoint.
+    if (item.type === "Video" && item.video?.source) {
+      const sourceKey = keyFromUrl(item.video.source);
+      if (sourceKey) {
+        try {
+          await enqueueVideoJob({
+            contentId: item.id,
+            sourceUrl: item.video.source,
+            sourceKey,
+            outputFormat: "hls",
+            resolution: "1080p",
+            userId: req.userId ?? "system",
+          });
+        } catch (err) {
+          logger.error(
+            { err, contentId: item.id },
+            "[createForSection] failed to enqueue video job",
+          );
+        }
+      } else {
+        logger.warn(
+          { contentId: item.id, source: item.video.source },
+          "[createForSection] could not derive R2 key from video source",
+        );
+      }
+    }
+
     res.status(201).json({ success: true, data: item });
   }),
 ];
+
+export const processing: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const status = await getVideoProcessingStatus(id);
+    res.status(200).json({ success: true, data: status });
+  },
+);
 
 export const reorder: RequestHandler[] = [
   validate(reorderContentsSchema),

@@ -3,7 +3,12 @@ import { prisma } from "@lms/db";
 import { NotFoundError } from "../../lib/errors.js";
 import { rethrowIfNotFound } from "../../lib/prisma.js";
 import { contentInclude } from "./content.service.js";
-import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
+import {
+  collectContentKeys,
+  collectContentPrefixes,
+  purgeR2Keys,
+  purgeR2Prefixes,
+} from "./r2-cleanup.js";
 
 const courseSelect = {
   id: true,
@@ -136,6 +141,7 @@ export async function deleteCourse(id: string) {
   }
 
   const keys: string[] = [];
+  const prefixes: string[] = [];
   const coverKey = keyFromUrl(course.coverImage ?? "");
   if (coverKey) keys.push(coverKey);
   const thumbKey = keyFromUrl(course.thumbnail ?? "");
@@ -143,9 +149,11 @@ export async function deleteCourse(id: string) {
   for (const section of course.sections) {
     for (const content of section.contents) {
       keys.push(...collectContentKeys(content));
+      prefixes.push(...collectContentPrefixes(content));
     }
   }
   await purgeR2Keys(keys, `course:${id}`);
+  await purgeR2Prefixes(prefixes, `course:${id}`);
 
   try {
     return await prisma.course.delete({

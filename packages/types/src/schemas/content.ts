@@ -46,6 +46,8 @@ export const videoContentSchema = z.object({
   thumbnail: z.url().optional().nullable(),
   thumbnailSize: z.coerce.number().int().nonnegative().optional().nullable(),
   size: z.coerce.number().int().nonnegative().optional().nullable(),
+  sprite: z.url().optional().nullable(),
+  spriteVtt: z.url().optional().nullable(),
   materials: z.array(fileDescriptorSchema).optional(),
   subtitles: z
     .array(z.object({ language: languageCodeSchema, url: z.url() }))

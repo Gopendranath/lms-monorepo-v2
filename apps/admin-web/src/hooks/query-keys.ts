@@ -33,6 +33,8 @@ export const queryKeys = {
         "contents",
         contentId,
       ] as const,
+    processing: (contentId: string) =>
+      ["contents", contentId, "processing"] as const,
   },
   users: {
     all: ["users"] as const,

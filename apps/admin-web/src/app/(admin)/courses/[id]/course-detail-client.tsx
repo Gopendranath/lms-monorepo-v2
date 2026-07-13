@@ -251,25 +251,29 @@ export function CourseDetailClient({
           ) : (
             <div className="space-y-2">
               {sections.map((section, idx) => (
-                <Link
+                <div
                   key={section.id}
-                  href={`/courses/${courseId}/sections/${section.id}`}
                   className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium">
+                  <Link
+                    href={`/courses/${courseId}/sections/${section.id}`}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
                       {idx + 1}
                     </span>
-                    <div className="space-y-0.5">
-                      <p className="text-sm font-medium">{section.title}</p>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="truncate text-sm font-medium">
+                        {section.title}
+                      </p>
                       {section.description && (
                         <p className="line-clamp-1 text-xs text-muted-foreground">
                           {section.description}
                         </p>
                       )}
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
+                  </Link>
+                  <div className="flex shrink-0 items-center gap-2">
                     <Badge variant="secondary" className="text-xs">
                       {section._count?.contents ?? 0} content
                     </Badge>
@@ -374,7 +378,7 @@ export function CourseDetailClient({
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
-                </Link>
+                </div>
               ))}
             </div>
           )}

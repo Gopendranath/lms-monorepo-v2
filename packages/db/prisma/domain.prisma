@@ -96,6 +96,10 @@ model VideoContent {
   thumbnail     String?
   thumbnailSize Int?
   size          Int?
+  /// Hover-preview sprite sheet (jpg). The companion WebVTT cue file is at
+  /// ``spriteVtt``; together they enable scrub-bar thumbnails on hover.
+  sprite        String?
+  spriteVtt     String?
 
   content        Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
   materials      VideoMaterial[]

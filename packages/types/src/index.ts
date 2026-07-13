@@ -15,3 +15,4 @@ export * from "./schemas/course.js";
 export * from "./schemas/permission.js";
 export * from "./schemas/content.js";
 export * from "./schemas/quiz.js";
+export * from "./schemas/video.js";

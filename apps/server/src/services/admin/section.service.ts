@@ -2,7 +2,12 @@ import { prisma } from "@lms/db";
 import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import type { CreateSectionInput, UpdateSectionInput } from "@lms/types";
 import { contentInclude } from "./content.service.js";
-import { collectContentKeys, purgeR2Keys } from "./r2-cleanup.js";
+import {
+  collectContentKeys,
+  collectContentPrefixes,
+  purgeR2Keys,
+  purgeR2Prefixes,
+} from "./r2-cleanup.js";
 
 /**
  * Renumber every section in a course atomically using a 2-phase write so the
@@ -252,10 +257,13 @@ export async function deleteSection(id: string) {
     if (!section) return null;
 
     const keys: string[] = [];
+    const prefixes: string[] = [];
     for (const content of section.contents) {
       keys.push(...collectContentKeys(content));
+      prefixes.push(...collectContentPrefixes(content));
     }
     await purgeR2Keys(keys, `section:${id}`);
+    await purgeR2Prefixes(prefixes, `section:${id}`);
 
     const deleted = await prisma.section.delete({
       where: { id },

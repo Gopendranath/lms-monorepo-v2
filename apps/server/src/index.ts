@@ -6,6 +6,7 @@ import { connect as connectR2 } from "@lms/object";
 import { connect as connectStripe } from "@lms/stripe";
 import { emailWorker, emailQueue } from "./workers/email.js";
 import { videoWorker, videoQueue } from "./workers/video.js";
+import { startCloudflareQueueConsumer } from "./workers/cloudflare-queue-consumer.js";
 import app from "./app.js";
 
 const results = await Promise.allSettled([
@@ -24,6 +25,8 @@ if (failures.length > 0) {
 await Promise.all([emailWorker.waitUntilReady(), videoWorker.waitUntilReady()]);
 logger.info("workers ready");
 
+const stopCfConsumer = startCloudflareQueueConsumer();
+
 const server = app.listen(env.PORT, () => {
   const addr = server.address();
   const host =
@@ -38,6 +41,7 @@ const server = app.listen(env.PORT, () => {
 
 const shutdown = async (signal: string) => {
   logger.info(`${signal} received. Shutting down gracefully...`);
+  stopCfConsumer();
   await Promise.all([emailWorker.close(), videoWorker.close()]);
   await Promise.all([emailQueue.close(), videoQueue.close()]);
   server.close(() => {

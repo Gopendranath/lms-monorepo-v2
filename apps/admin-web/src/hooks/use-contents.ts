@@ -38,6 +38,8 @@ export interface VideoContent {
   thumbnail: string | null;
   thumbnailSize: number | null;
   size: number | null;
+  sprite: string | null;
+  spriteVtt: string | null;
   materials: VideoMaterial[];
   subtitles: LanguageLink[];
   transcriptions: LanguageLink[];
