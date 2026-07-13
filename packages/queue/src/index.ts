@@ -12,6 +12,7 @@ export type {
   Queue,
   Worker,
 } from "bullmq";
+export { UnrecoverableError } from "bullmq";
 
 const redisUrl = new URL(process.env["REDIS_URL"]!);
 

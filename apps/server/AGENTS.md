@@ -6,7 +6,7 @@
 
 ## Folder Structure
 
-```
+```text
 src/
 ├── index.ts                  # Entry point: create app, start server, graceful shutdown
 ├── app.ts                    # Express app factory (register middleware + routes)

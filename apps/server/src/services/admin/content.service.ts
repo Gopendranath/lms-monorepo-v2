@@ -1,17 +1,68 @@
 import { prisma } from "@lms/db";
+import { cdnUrlFor } from "@lms/object";
 import type {
   CreateContentInput,
   MoveContentInput,
   UpdateContentInput,
+  VideoContentInput,
 } from "@lms/types";
 import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
+import { env } from "../../config/env.js";
 import {
   collectContentKeys,
   collectContentPrefixes,
   purgeR2Keys,
   purgeR2Prefixes,
 } from "./r2-cleanup.js";
+
+type UrlItem = { url: string };
+type MaterialItem = UrlItem & {
+  filename: string;
+  size: string;
+  filetype: string;
+};
+type SubtitleItem = UrlItem & { language: string };
+
+function cdn(value: string | null | undefined): string | null {
+  return cdnUrlFor(value, env.STORAGE_BASE_URL);
+}
+
+function cdnItem<T extends UrlItem>(item: T): T {
+  return { ...item, url: cdn(item.url) ?? "" };
+}
+
+function cdnList<T extends UrlItem>(items: T[] | undefined): T[] {
+  return items?.map(cdnItem) ?? [];
+}
+
+type NormalizedVideo = {
+  source: string | null;
+  playlist: string | null;
+  thumbnail: string | null;
+  sprite: string | null;
+  spriteVtt: string | null;
+  thumbnailSize: number | null;
+  size: number | null;
+  materials: MaterialItem[];
+  subtitles: SubtitleItem[];
+  transcriptions: SubtitleItem[];
+};
+
+function normalizeVideoFields(video: VideoContentInput): NormalizedVideo {
+  return {
+    source: cdn(video.source ?? null),
+    playlist: cdn(video.playlist ?? null),
+    thumbnail: cdn(video.thumbnail ?? null),
+    sprite: cdn(video.sprite ?? null),
+    spriteVtt: cdn(video.spriteVtt ?? null),
+    thumbnailSize: video.thumbnailSize ?? null,
+    size: video.size ?? null,
+    materials: cdnList(video.materials as MaterialItem[] | undefined),
+    subtitles: cdnList(video.subtitles as SubtitleItem[] | undefined),
+    transcriptions: cdnList(video.transcriptions as SubtitleItem[] | undefined),
+  };
+}
 
 /**
  * Renumber an entire section's content atomically using a 2-phase write so
@@ -225,24 +276,21 @@ export async function createContent(
 
 async function attachTypeSpecific(contentId: string, data: CreateContentInput) {
   if (data.type === "Video" && data.video) {
+    const v = normalizeVideoFields(data.video);
     await prisma.videoContent.create({
       data: {
         contentId,
-        source: data.video.source ?? null,
-        playlist: data.video.playlist ?? null,
-        thumbnail: data.video.thumbnail ?? null,
-        thumbnailSize: data.video.thumbnailSize ?? null,
-        size: data.video.size ?? null,
-        sprite: data.video.sprite ?? null,
-        spriteVtt: data.video.spriteVtt ?? null,
-        materials: data.video.materials?.length
-          ? { create: data.video.materials }
-          : undefined,
-        subtitles: data.video.subtitles?.length
-          ? { create: data.video.subtitles }
-          : undefined,
-        transcriptions: data.video.transcriptions?.length
-          ? { create: data.video.transcriptions }
+        source: v.source,
+        playlist: v.playlist,
+        thumbnail: v.thumbnail,
+        thumbnailSize: v.thumbnailSize,
+        size: v.size,
+        sprite: v.sprite,
+        spriteVtt: v.spriteVtt,
+        materials: v.materials.length ? { create: v.materials } : undefined,
+        subtitles: v.subtitles.length ? { create: v.subtitles } : undefined,
+        transcriptions: v.transcriptions.length
+          ? { create: v.transcriptions }
           : undefined,
       },
     });
@@ -367,40 +415,40 @@ export async function updateContent(
   });
 
   if (type === "Video" && data.video) {
-    const { materials, subtitles, transcriptions, ...videoFields } = data.video;
+    const v = normalizeVideoFields(data.video);
     await prisma.videoContent.upsert({
       where: { contentId: id },
       create: {
         contentId: id,
-        source: videoFields.source ?? null,
-        playlist: videoFields.playlist ?? null,
-        thumbnail: videoFields.thumbnail ?? null,
-        thumbnailSize: videoFields.thumbnailSize ?? null,
-        size: videoFields.size ?? null,
-        sprite: videoFields.sprite ?? null,
-        spriteVtt: videoFields.spriteVtt ?? null,
-        materials: materials?.length ? { create: materials } : undefined,
-        subtitles: subtitles?.length ? { create: subtitles } : undefined,
-        transcriptions: transcriptions?.length
-          ? { create: transcriptions }
+        source: v.source,
+        playlist: v.playlist,
+        thumbnail: v.thumbnail,
+        thumbnailSize: v.thumbnailSize,
+        size: v.size,
+        sprite: v.sprite,
+        spriteVtt: v.spriteVtt,
+        materials: v.materials.length ? { create: v.materials } : undefined,
+        subtitles: v.subtitles.length ? { create: v.subtitles } : undefined,
+        transcriptions: v.transcriptions.length
+          ? { create: v.transcriptions }
           : undefined,
       },
       update: {
-        source: videoFields.source ?? null,
-        playlist: videoFields.playlist ?? null,
-        thumbnail: videoFields.thumbnail ?? null,
-        thumbnailSize: videoFields.thumbnailSize ?? null,
-        size: videoFields.size ?? null,
-        sprite: videoFields.sprite ?? null,
-        spriteVtt: videoFields.spriteVtt ?? null,
-        materials: materials
-          ? { deleteMany: {}, create: materials }
+        source: v.source,
+        playlist: v.playlist,
+        thumbnail: v.thumbnail,
+        thumbnailSize: v.thumbnailSize,
+        size: v.size,
+        sprite: v.sprite,
+        spriteVtt: v.spriteVtt,
+        materials: v.materials.length
+          ? { deleteMany: {}, create: v.materials }
           : undefined,
-        subtitles: subtitles
-          ? { deleteMany: {}, create: subtitles }
+        subtitles: v.subtitles.length
+          ? { deleteMany: {}, create: v.subtitles }
           : undefined,
-        transcriptions: transcriptions
-          ? { deleteMany: {}, create: transcriptions }
+        transcriptions: v.transcriptions.length
+          ? { deleteMany: {}, create: v.transcriptions }
           : undefined,
       },
     });

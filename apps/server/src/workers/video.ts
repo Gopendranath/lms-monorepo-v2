@@ -1,9 +1,10 @@
-import { createQueue, createWorker } from "@lms/queue";
+import { createQueue, createWorker, UnrecoverableError } from "@lms/queue";
 import type { Job } from "@lms/queue";
 import { prisma } from "@lms/db";
+import { ensureCdnObject, ensureCdnPrefix, objectExists } from "@lms/object";
 import { logger } from "../lib/logger.js";
 import { debugLog } from "../lib/debug-log.js";
-import { mediaUrlFor } from "../lib/media-url.js";
+import { notifyJobUpdate } from "../lib/job-events.js";
 import {
   ModalConfigError,
   ModalDisabledError,
@@ -11,14 +12,54 @@ import {
 } from "../lib/modal.js";
 
 /**
- * Convert an R2 object key returned by Modal into the server's storage
- * proxy URL. Every read then flows through ``GET /api/v1/storage/*``
- * which performs the CDN lazy-fill (``ensureCdnObject``) and 302-redirects
- * to the CDN URL. The Modal pipeline never builds public URLs — it just
- * hands back the raw R2 keys it uploaded.
+ * Eagerly copy an R2 object key returned by Modal to the CDN bucket and
+ * return the public CDN URL. The playlist URL stored in the DB points
+ * directly at the CDN, so the Vidstack player fetches m3u8 + segments
+ * without the storage proxy hop. The HLS segment URLs inside the master
+ * m3u8 are relative, so once the whole tree is on the CDN they resolve
+ * against the same public base URL.
  */
-function toStorageUrl(key: string | null): string | null {
-  return mediaUrlFor(key);
+async function toCdnUrl(key: string | null): Promise<string | null> {
+  if (!key) return null;
+  const { publicUrl } = await ensureCdnObject(key);
+  return publicUrl;
+}
+
+/**
+ * Like ``toCdnUrl`` but for a whole HLS tree. Modal returns a single
+ * ``master.m3u8`` key; the worker derives the prefix (everything before
+ * ``/master.m3u8``) and bulk-replicates every variant + segment to the
+ * CDN before resolving the public URL.
+ */
+async function toCdnPrefixUrl(
+  masterKey: string | null,
+): Promise<string | null> {
+  if (!masterKey) return null;
+  if (!masterKey.endsWith("/master.m3u8")) {
+    return toCdnUrl(masterKey);
+  }
+  const prefix = masterKey.slice(0, -"/master.m3u8".length);
+  const { publicUrlPrefix } = await ensureCdnPrefix(prefix);
+  return `${publicUrlPrefix}master.m3u8`;
+}
+
+/**
+ * Set ``job.progress`` and fan the new value out to any SSE client
+ * watching this job. Used in place of bare ``job.updateProgress(N)``
+ * throughout the worker so the progress stream reflects every state
+ * change (pre-modal anchor, post-modal anchor, cf-queue mirrors, the
+ * final 100). Awaitable errors from the emitter are swallowed — a
+ * failed notify must never abort the pipeline.
+ */
+async function setProgress(job: Job<VideoJob>, value: number): Promise<void> {
+  await job.updateProgress(value);
+  if (!job.id) return;
+  await notifyJobUpdate(String(job.id), "progress").catch((err) => {
+    logger.warn(
+      { err, jobId: job.id },
+      "[video] failed to emit progress event",
+    );
+  });
 }
 
 export type VideoJob = {
@@ -57,10 +98,41 @@ export const videoWorker = createWorker<VideoJob, VideoJobResult>(
       `[video] processing started — content=${contentId} for user ${userId}`,
     );
 
-    await job.updateProgress(5);
+    await setProgress(job, 5);
     void debugLog(
       "worker",
       `job=${job.id} content=${contentId} progress=5 (pre-modal anchor)`,
+    );
+
+    // Pre-flight: confirm the source object actually exists in R2 before
+    // we spin up a Modal container. If the upload was interrupted
+    // (browser closed, server crash mid-multipart) the R2 object is
+    // simply missing and Modal will fail with NoSuchKey after ~1 s of
+    // startup. Failing fast here also prevents BullMQ's exponential
+    // backoff retry loop from hammering Modal with doomed requests —
+    // UnrecoverableError marks the job permanently failed so the
+    // admin can re-upload and call POST /admin/content/:id/retry-video.
+    const sourceOk = await objectExists(sourceKey).catch((err) => {
+      logger.error(
+        { err, sourceKey },
+        `[video] HEAD source failed for ${contentId}`,
+      );
+      throw new UnrecoverableError(
+        `Could not verify source in R2: ${(err as Error).message}`,
+      );
+    });
+    if (!sourceOk) {
+      logger.error(
+        { contentId, sourceKey },
+        `[video] source missing in R2 — upload was never completed`,
+      );
+      throw new UnrecoverableError(
+        `Source video missing in R2 (key=${sourceKey}). The original upload did not complete; re-upload the file and POST /admin/content/${contentId}/retry-video.`,
+      );
+    }
+    void debugLog(
+      "worker",
+      `job=${job.id} content=${contentId} source HEAD ok key=${sourceKey}`,
     );
 
     // The Modal container pushes step-by-step progress events (5, 10,
@@ -91,7 +163,7 @@ export const videoWorker = createWorker<VideoJob, VideoJobResult>(
         logger.warn(
           `[video] MODAL_DISABLED — skipping pipeline for content=${contentId}`,
         );
-        await job.updateProgress(100);
+        await setProgress(job, 100);
         return {
           contentId,
           playlistUrl: job.data.sourceUrl,
@@ -111,14 +183,19 @@ export const videoWorker = createWorker<VideoJob, VideoJobResult>(
       `job=${job.id} content=${contentId} progress=90 (post-modal anchor)`,
     );
 
-    await job.updateProgress(90);
+    await setProgress(job, 90);
 
-    const playlistUrl = toStorageUrl(result.playlistUrl);
-    const thumbnailUrl = toStorageUrl(result.thumbnailUrl);
-    const spriteUrl = toStorageUrl(result.spriteUrl);
-    const spriteVttUrl = toStorageUrl(result.spriteVttUrl);
-    const captionsUrl = toStorageUrl(result.captionsUrl);
-    const transcriptTextUrl = toStorageUrl(result.transcriptTextUrl);
+    // Eagerly replicate the entire HLS tree to the CDN before resolving
+    // the playlist URL. The master m3u8 references variants + segments
+    // by relative path, so once the whole tree is on the CDN the player
+    // resolves them against the same public base URL with no further
+    // round-trips through the server.
+    const playlistUrl = await toCdnPrefixUrl(result.playlistUrl);
+    const thumbnailUrl = await toCdnUrl(result.thumbnailUrl);
+    const spriteUrl = await toCdnUrl(result.spriteUrl);
+    const spriteVttUrl = await toCdnUrl(result.spriteVttUrl);
+    const captionsUrl = await toCdnUrl(result.captionsUrl);
+    const transcriptTextUrl = await toCdnUrl(result.transcriptTextUrl);
 
     void debugLog(
       "worker",
@@ -173,7 +250,7 @@ export const videoWorker = createWorker<VideoJob, VideoJobResult>(
       });
     }
 
-    await job.updateProgress(100);
+    await setProgress(job, 100);
     void debugLog(
       "worker",
       `job=${job.id} content=${contentId} progress=100 (done)`,
@@ -197,12 +274,36 @@ export const videoWorker = createWorker<VideoJob, VideoJobResult>(
 
 videoWorker.on("completed", (job) => {
   logger.info(`[video] job ${job.id} completed`);
+  if (job.id) {
+    void notifyJobUpdate(String(job.id), "completed").catch((err) => {
+      logger.warn(
+        { err, jobId: job.id },
+        "[video] failed to emit completed event",
+      );
+    });
+  }
 });
 
 videoWorker.on("failed", (job, err) => {
   logger.error(`[video] job ${job?.id} failed: ${err.message}`);
+  if (job?.id) {
+    void notifyJobUpdate(String(job.id), "failed").catch((emitErr) => {
+      logger.warn(
+        { err: emitErr, jobId: job.id },
+        "[video] failed to emit failed event",
+      );
+    });
+  }
 });
 
 videoWorker.on("active", (job) => {
   logger.info(`[video] job ${job.id} active`);
+  if (job.id) {
+    void notifyJobUpdate(String(job.id), "progress").catch((err) => {
+      logger.warn(
+        { err, jobId: job.id },
+        "[video] failed to emit active event",
+      );
+    });
+  }
 });

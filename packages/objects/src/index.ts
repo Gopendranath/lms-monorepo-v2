@@ -48,6 +48,15 @@ export const r2 = new S3Client({
   endpoint,
   credentials: { accessKeyId, secretAccessKey },
   forcePathStyle: true,
+  requestHandler: {
+    // Bulk HLS replication fans out thousands of GetObject+PutObject
+    // calls in parallel; the SDK default of 50 sockets/host starves
+    // under that load and the worker logs the
+    // ``@smithy/node-http-handler:WARN - socket usage at capacity``
+    // warning. 500 sockets/host is well under R2's per-connection
+    // limit and keeps the HLS fan-out fast without backpressure.
+    maxSockets: 500,
+  },
 });
 
 const cdnClient =
@@ -60,6 +69,7 @@ const cdnClient =
           secretAccessKey: cdnSecretAccessKey,
         },
         forcePathStyle: true,
+        requestHandler: { maxSockets: 500 },
       })
     : null;
 
@@ -82,6 +92,49 @@ export { bucket as r2Bucket, authorizationToken as r2AuthToken, getSignedUrl };
 
 export function publicUrlFor(key: string): string {
   return `${publicBaseUrl.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`;
+}
+
+function cdnBase(): string {
+  return publicBaseUrl.replace(/\/+$/, "");
+}
+
+function isCdnUrl(value: string): boolean {
+  return value.startsWith(`${cdnBase()}/`);
+}
+
+function keyFromStorageProxyUrl(
+  value: string,
+  proxyBase?: string,
+): string | null {
+  if (!proxyBase) return null;
+  const base = proxyBase.replace(/\/+$/, "");
+  if (!value.startsWith(`${base}/`)) return null;
+  return decodeURIComponent(value.slice(base.length + 1));
+}
+
+/**
+ * Normalize any stored R2 object reference to the public CDN URL.
+ *
+ * Accepts:
+ *  - a raw object key (e.g. ``videos/source/abc.mp4``)
+ *  - an existing CDN URL (returned unchanged)
+ *  - a legacy storage-proxy URL (rewritten to the CDN URL for the same key)
+ *  - ``null`` / ``undefined`` / empty string (returned as ``null``)
+ *
+ * Use this whenever a URL is about to be persisted to the database so the
+ * player always reads from the edge CDN, not the server proxy.
+ */
+export function cdnUrlFor(
+  value: string | null | undefined,
+  proxyBaseUrl?: string,
+): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (isCdnUrl(trimmed)) return trimmed;
+  const proxyKey = keyFromStorageProxyUrl(trimmed, proxyBaseUrl);
+  if (proxyKey) return publicUrlFor(proxyKey);
+  return publicUrlFor(trimmed.replace(/^\/+/, ""));
 }
 
 const UPLOAD_KEY_TTL_SECONDS = 60 * 60;
@@ -220,6 +273,88 @@ export async function ensureCdnObject(key: string): Promise<{
   return { publicUrl: publicUrlFor(key), replicated: true };
 }
 
+/**
+ * Eagerly replicate every object under ``prefix`` from the private bucket
+ * to the CDN bucket. Returns the public URL prefix (key prefix prepended
+ * to the public base URL) and a per-key outcome list.
+ *
+ * Used by the video worker after Modal finishes, so that the playlist URL
+ * stored in the DB can point directly at the CDN (no storage proxy hop
+ * and no lazy-fill on first play). The HLS segment URLs inside the master
+ * m3u8 are relative, so once the whole tree is on the CDN the player
+ * resolves them against the same public base URL.
+ */
+export async function ensureCdnPrefix(
+  prefix: string,
+  options: { maxObjects?: number } = {},
+): Promise<{
+  publicUrlPrefix: string;
+  replicated: string[];
+  alreadyOnCdn: string[];
+  failed: string[];
+}> {
+  const normalized = prefix.endsWith("/") ? prefix : `${prefix}/`;
+  const publicUrlPrefix = publicUrlFor(normalized).replace(/\/+$/, "/");
+  const maxObjects = options.maxObjects ?? 10_000;
+  const result: {
+    publicUrlPrefix: string;
+    replicated: string[];
+    alreadyOnCdn: string[];
+    failed: string[];
+  } = { publicUrlPrefix, replicated: [], alreadyOnCdn: [], failed: [] };
+
+  if (!cdnBucket || cdnBucket === bucket) {
+    return result;
+  }
+  if (!cdnClient) {
+    throw new Error(`CDN client not initialized for bucket ${cdnBucket}`);
+  }
+
+  // Enumerate keys in private bucket.
+  const privateKeys: string[] = [];
+  let continuationToken: string | undefined;
+  do {
+    const out = await r2.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: normalized,
+        ContinuationToken: continuationToken,
+      }),
+    );
+    for (const obj of out.Contents ?? []) {
+      if (obj.Key) privateKeys.push(obj.Key);
+      if (privateKeys.length > maxObjects) {
+        throw new Error(
+          `prefix ${normalized} contains more than ${maxObjects} objects; refusing to bulk-replicate`,
+        );
+      }
+    }
+    continuationToken = out.IsTruncated ? out.NextContinuationToken : undefined;
+  } while (continuationToken);
+
+  if (privateKeys.length === 0) {
+    return result;
+  }
+
+  // Replicate in parallel.
+  const tasks = privateKeys.map(async (key) => {
+    try {
+      const exists = await cdnObjectExists(key);
+      if (exists) {
+        result.alreadyOnCdn.push(key);
+        return;
+      }
+      await copyPrivateToCdn(key);
+      result.replicated.push(key);
+    } catch (err) {
+      console.warn(`[r2] failed to replicate ${key} to CDN:`, err);
+      result.failed.push(key);
+    }
+  });
+  await Promise.all(tasks);
+  return result;
+}
+
 async function cdnObjectExists(key: string): Promise<boolean> {
   try {
     await cdnClient!.send(
@@ -281,6 +416,35 @@ export async function abortMultipart(key: string, uploadId: string) {
 
 export async function deleteObject(key: string) {
   await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+/**
+ * Check whether an object exists in the private bucket. Returns ``false``
+ * for 404 / NoSuchKey, ``true`` for any 2xx, rethrows on other errors
+ * (network, 5xx, auth).
+ *
+ * Used by the video worker as a pre-flight check before dispatching a
+ * long-running Modal transcode: if the source upload was interrupted
+ * (browser closed, server crash mid-multipart) the R2 object simply
+ * does not exist, and there is no point spinning up a Modal container
+ * that will fail with ``NoSuchKey`` after 1 s of startup. Callers that
+ * want a clear user-facing error should ``throw new Error(...)`` after
+ * a ``false`` return — BullMQ will then mark the job failed permanently
+ * via ``UnrecoverableError``.
+ */
+export async function objectExists(key: string): Promise<boolean> {
+  try {
+    await r2.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return true;
+  } catch (err) {
+    if (err instanceof NotFound) return false;
+    const name = (err as { name?: string }).name;
+    if (name === "NotFound") return false;
+    const status = (err as { $metadata?: { httpStatusCode?: number } })
+      ?.$metadata?.httpStatusCode;
+    if (status === 404) return false;
+    throw err;
+  }
 }
 
 /**

@@ -2,46 +2,42 @@
 model User {
   id              String            @id
   name            String
-  email           String
+  email           String            @unique
   emailVerified   Boolean           @default(false)
   image           String?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
-  sessions        Session[]
+  role            String?
+  banned          Boolean?          @default(false)
+  banReason       String?
+  banExpires      DateTime?
   accounts        Account[]
-  courses         Course[]
-  comments        Comment[]
-  enrollments     Enrollment[]
-  payments        Payment[]
   auditLogs       AuditLog[]
+  comments        Comment[]
   contentNotes    ContentNote[]
   contentProgress ContentProgress[]
+  courses         Course[]
+  enrollments     Enrollment[]
+  payments        Payment[]
   quizScores      QuizScore[]
+  sessions        Session[]
   permissions     UserPermission[]
 
-  role       String?
-  banned     Boolean?  @default(false)
-  banReason  String?
-  banExpires DateTime?
-
-  @@unique([email])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
   impersonatedBy String?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@index([userId])
   @@map("session")
 }
@@ -51,7 +47,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -61,6 +56,7 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("account")
@@ -78,21 +74,15 @@ model Verification {
   @@map("verification")
 }
 
-// ──────────────────────────────────────────
-// Per-user permissions (DB-backed, superadmin-editable)
-// ──────────────────────────────────────────
-
 model UserPermission {
-  id        String @id @default(uuid())
+  id        String   @id @default(uuid())
   userId    String
   /// Permission resource, e.g. "user", "session", "course", "content", "enrollment", "system", "audit-log", "bug-report", "video-timestamp", "admin", "maintainer"
   resource  String
   /// Action on the resource, e.g. "create", "list", "get", "update", "delete", "ban", "set-role", "approve", "publish", "archive", "read", "export", "edit", "assign", "revoke"
   action    String
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, resource, action])

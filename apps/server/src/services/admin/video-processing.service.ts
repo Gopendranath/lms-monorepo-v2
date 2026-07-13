@@ -1,8 +1,12 @@
 import { redis } from "@lms/redis";
+import { objectExists, keyFromUrl } from "@lms/object";
+import { prisma } from "@lms/db";
 import type { VideoJob, VideoJobResult } from "../../workers/video.js";
 import { videoQueue } from "../../workers/video.js";
 import type { VideoProcessingStatusDto } from "@lms/types";
 import { debugLog } from "../../lib/debug-log.js";
+import { logger } from "../../lib/logger.js";
+import { NotFoundError, ValidationError } from "../../lib/errors.js";
 
 /**
  * Redis key under which we store the BullMQ jobId for a given contentId.
@@ -67,11 +71,22 @@ export async function getVideoProcessingStatus(
     );
     return { status: "missing", progress: 0, error: null, result: null };
   }
+  return buildJobStatus(job);
+}
+
+/**
+ * Build the public status DTO for a BullMQ job. Centralised so the
+ * HTTP polling endpoint, the SSE handler, and the worker-side
+ * ``emitJobEvent`` calls all collapse a BullMQ job to the same shape.
+ */
+export async function buildJobStatus(
+  job: NonNullable<Awaited<ReturnType<typeof videoQueue.getJob>>>,
+): Promise<VideoProcessingStatusDto> {
   const state = (await job.getState()) as BullState;
   const progress = typeof job.progress === "number" ? job.progress : 0;
   void debugLog(
     "status",
-    `content=${contentId} jobId=${jobId} state=${state} progress=${progress}`,
+    `jobId=${job.id} state=${state} progress=${progress}`,
   );
   if (state === "completed") {
     return {
@@ -101,4 +116,69 @@ export async function getVideoProcessingStatus(
     return { status: "queued", progress, error: null, result: null };
   }
   return { status: "missing", progress: 0, error: null, result: null };
+}
+
+/**
+ * Re-enqueue the video processing job for a content row. Used when a
+ * previous job failed permanently (e.g. the source upload was
+ * interrupted so R2 has no object, or Modal returned a fatal error).
+ *
+ * The function:
+ *  1. Loads the content + its VideoContent row.
+ *  2. Derives the R2 object key from the stored ``source`` URL.
+ *  3. Verifies the object actually exists in R2 — if not, throws
+ *     ``ValidationError`` so the admin gets a clear "re-upload needed"
+ *     message instead of another doomed job.
+ *  4. Enqueues a fresh BullMQ job and rewrites the Redis jobid pointer.
+ *
+ * Returns the new BullMQ job id.
+ */
+export async function retryVideoJob(
+  contentId: string,
+  userId: string,
+): Promise<{ jobId: string; contentId: string }> {
+  const content = await prisma.content.findUnique({
+    where: { id: contentId },
+    include: { video: true },
+  });
+  if (!content) throw new NotFoundError("Content not found");
+  if (content.type !== "Video" || !content.video?.source) {
+    throw new ValidationError("Content is not a video with a source upload");
+  }
+
+  const sourceKey = keyFromUrl(content.video.source);
+  if (!sourceKey) {
+    throw new ValidationError(
+      `Cannot derive R2 key from source URL: ${content.video.source}`,
+    );
+  }
+
+  const exists = await objectExists(sourceKey).catch((err) => {
+    logger.error(
+      { err, sourceKey, contentId },
+      "[retryVideoJob] HEAD source failed",
+    );
+    throw new ValidationError(
+      `Failed to verify source in R2: ${(err as Error).message}`,
+    );
+  });
+  if (!exists) {
+    throw new ValidationError(
+      `Source video missing in R2 (key=${sourceKey}). Re-upload the file via the content editor, then retry.`,
+    );
+  }
+
+  const jobId = await enqueueVideoJob({
+    contentId: content.id,
+    sourceUrl: content.video.source,
+    sourceKey,
+    outputFormat: "hls",
+    resolution: "1080p",
+    userId,
+  });
+  logger.info(
+    { contentId, jobId, userId },
+    "[retryVideoJob] re-enqueued video processing",
+  );
+  return { jobId, contentId: content.id };
 }

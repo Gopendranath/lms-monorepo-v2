@@ -16,6 +16,7 @@ import {
   Loader2,
   NotebookText,
   Pencil,
+  Play,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -140,8 +141,6 @@ export function SectionDetailClient({
     string | null
   >(null);
   const [descriptionLoading, setDescriptionLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!descriptionItem) {
@@ -195,7 +194,7 @@ export function SectionDetailClient({
 
   const items = contentsData?.content ?? [];
   const total = contentsData?.total ?? 0;
-  const isMoving = mounted && moveContent.isPending;
+  const isMoving = moveContent.isPending;
 
   if (!section) {
     return (
@@ -308,6 +307,22 @@ export function SectionDetailClient({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
+                      {item.type === "Video" ? (
+                        <Button
+                          nativeButton={false}
+                          variant="ghost"
+                          size="icon-sm"
+                          title="Open video player"
+                          disabled={!item.video?.playlist}
+                          render={
+                            <Link
+                              href={`/courses/${courseId}/sections/${sectionId}/contents/${item.id}/view`}
+                            />
+                          }
+                        >
+                          <Play className="size-4" />
+                        </Button>
+                      ) : null}
                       <Button
                         variant="ghost"
                         size="icon-sm"

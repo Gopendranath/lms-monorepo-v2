@@ -18,8 +18,14 @@ import * as contentService from "../../services/admin/content.service.js";
 import {
   enqueueVideoJob,
   getVideoProcessingStatus,
+  retryVideoJob,
 } from "../../services/admin/video-processing.service.js";
 import { logger } from "../../lib/logger.js";
+import { redis } from "@lms/redis";
+import { subscribeJob, type JobEvent } from "../../lib/job-events.js";
+import { videoQueue } from "../../workers/video.js";
+
+const VIDEO_JOBID_KEY_PREFIX = "video:jobid:";
 
 // ──────────────────────────────────────────
 // Global content routes
@@ -158,6 +164,109 @@ export const processing: RequestHandler = asyncHandler(
     const id = req.params.id as string;
     const status = await getVideoProcessingStatus(id);
     res.status(200).json({ success: true, data: status });
+  },
+);
+
+/**
+ * Server-Sent Events stream of video-processing updates for a single
+ * content. The client opens one connection and receives:
+ *   - one initial ``snapshot`` event with the current state (so a
+ *     refresh that reconnects doesn't show stale "queued" when the
+ *     job is actually at 60 %)
+ *   - one ``progress`` event per worker / cf-queue progress tick
+ *   - one terminal ``completed`` or ``failed`` event
+ * The connection closes after the terminal event; EventSource
+ * auto-reconnects on transient network drops.
+ *
+ * The HTTP status endpoint is still the durable source of truth — SSE
+ * is just a low-latency delivery channel for in-flight jobs. If the
+ * Redis jobid key is missing, we emit a single ``missing`` snapshot
+ * and close so the client falls back to polling.
+ */
+export const processingStream: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const contentId = req.params.id as string;
+
+    res.status(200).set({
+      "content-type": "text/event-stream",
+      "cache-control": "no-cache, no-transform",
+      connection: "keep-alive",
+      // Disable Nginx response buffering if the server sits behind one.
+      "x-accel-buffering": "no",
+    });
+    res.flushHeaders?.();
+
+    const send = (event: JobEvent) => {
+      res.write(`event: ${event.type}\n`);
+      res.write(`data: ${JSON.stringify(event.payload)}\n\n`);
+    };
+
+    const jobId = await redis.get(`${VIDEO_JOBID_KEY_PREFIX}${contentId}`);
+    if (!jobId) {
+      send({
+        type: "snapshot",
+        payload: { status: "missing", progress: 0, error: null, result: null },
+      });
+      res.end();
+      return;
+    }
+
+    // Initial snapshot: gives the client the current state on connect
+    // so a refreshed tab renders the right value immediately.
+    const job = await videoQueue.getJob(jobId);
+    if (!job) {
+      send({
+        type: "snapshot",
+        payload: { status: "missing", progress: 0, error: null, result: null },
+      });
+      res.end();
+      return;
+    }
+    const { buildJobStatus } =
+      await import("../../services/admin/video-processing.service.js");
+    send({ type: "snapshot", payload: await buildJobStatus(job) });
+
+    const isTerminal = (
+      s: "missing" | "queued" | "active" | "completed" | "failed",
+    ) => s === "completed" || s === "failed" || s === "missing";
+
+    if (isTerminal((await buildJobStatus(job)).status)) {
+      res.end();
+      return;
+    }
+
+    // Subscribe before checking state so we don't miss a transition
+    // that happens between the snapshot and the listener attach.
+    const unsubscribe = subscribeJob(jobId, (event) => {
+      send(event);
+      if (event.type === "completed" || event.type === "failed") {
+        unsubscribe();
+        res.end();
+      }
+    });
+
+    // Keep-alive comment every 25 s so intermediate proxies don't
+    // idle-close the connection. ``res.write(": ping\n\n")`` is the
+    // standard SSE comment frame.
+    const heartbeat = setInterval(() => {
+      res.write(": ping\n\n");
+    }, 25_000);
+
+    const close = () => {
+      clearInterval(heartbeat);
+      unsubscribe();
+      res.end();
+    };
+    req.on("close", close);
+    req.on("aborted", close);
+  },
+);
+
+export const retryProcessing: RequestHandler = asyncHandler(
+  async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    const result = await retryVideoJob(id, req.userId ?? "system");
+    res.status(202).json({ success: true, data: result });
   },
 );
 

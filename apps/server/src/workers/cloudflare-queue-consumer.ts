@@ -1,6 +1,7 @@
 import { env } from "../config/env.js";
 import { logger } from "../lib/logger.js";
 import { debugLog } from "../lib/debug-log.js";
+import { notifyJobUpdate } from "../lib/job-events.js";
 import { redis } from "@lms/redis";
 import { videoQueue } from "./video.js";
 
@@ -181,6 +182,14 @@ async function applyProgress(payload: ProgressPayload): Promise<void> {
     return;
   }
   await job.updateProgress(progress);
+  if (job.id) {
+    await notifyJobUpdate(String(job.id), "progress").catch((err) => {
+      logger.warn(
+        { err, jobId: job.id, contentId },
+        "[cfqueue] failed to emit progress event",
+      );
+    });
+  }
   void debugLog(
     "cfqueue",
     `content=${contentId} MIRROR ${current} -> ${progress}`,

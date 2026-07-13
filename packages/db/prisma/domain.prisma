@@ -1,83 +1,66 @@
-// ──────────────────────────────────────────
-// Course
-// ──────────────────────────────────────────
-
 model Course {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   title       String
   description String
   coverImage  String?
   thumbnail   String?
   authorId    String
-  price       Float    @default(0)
-  published   Boolean  @default(false)
-  archived    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
+  price       Float        @default(0)
+  published   Boolean      @default(false)
+  archived    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
   author      User         @relation(fields: [authorId], references: [id])
-  sections    Section[]
   enrollments Enrollment[]
   payments    Payment[]
+  sections    Section[]
 
   @@index([authorId])
   @@index([published])
   @@map("course")
 }
 
-// ──────────────────────────────────────────
-// Section
-// ──────────────────────────────────────────
-
 model Section {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   courseId    String
   title       String
   description String?
-  order       Int      @default(0)
-  isPublic    Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  contents Content[]
+  order       Int       @default(0)
+  isPublic    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  contents    Content[]
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([courseId, order])
   @@index([courseId])
   @@map("section")
 }
 
-// ──────────────────────────────────────────
-// Content (base — type-specific data lives in related tables)
-// ──────────────────────────────────────────
-
 model Content {
-  id          String  @id @default(cuid())
+  id          String            @id @default(cuid())
   sectionId   String
   title       String
   description String?
-  type        String // Video | Text | Quiz | Capstone | Supplementary | Other
-  order       Int     @default(0)
-
-  textUrl     String? // Text body markdown
-  quizUrl     String? // Quiz JSON
-  attempts    Int? // Quiz type
-  markdownUrl String? // R2 markdown description (non-Video types)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  section     Section           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  video       VideoContent?
+  type        String
+  order       Int               @default(0)
+  textUrl     String?
+  quizUrl     String?
+  attempts    Int?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  markdownUrl String?
   capstone    CapstoneContent?
-  timelines   Timeline[]
-  heatmap     HeatmapEntry[]
-  supplements Supplement[]
-  others      OtherFile[]
-  scores      QuizScore[]
   comments    Comment[]
+  section     Section           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   notes       ContentNote[]
   progress    ContentProgress[]
+  heatmap     HeatmapEntry[]
+  others      OtherFile[]
+  scores      QuizScore[]
+  supplements Supplement[]
+  timelines   Timeline[]
+  video       VideoContent?
 
   @@unique([sectionId, order])
   @@index([sectionId])
@@ -85,51 +68,44 @@ model Content {
   @@map("content")
 }
 
-// ──────────────────────────────────────────
-// Video content (1:1 with Content where type = "Video")
-// ──────────────────────────────────────────
-
 model VideoContent {
-  contentId     String  @id
-  source        String?
-  playlist      String?
-  thumbnail     String?
-  thumbnailSize Int?
-  size          Int?
+  contentId      String          @id
+  source         String?
+  playlist       String?
+  thumbnail      String?
+  thumbnailSize  Int?
+  size           Int?
   /// Hover-preview sprite sheet (jpg). The companion WebVTT cue file is at
   /// ``spriteVtt``; together they enable scrub-bar thumbnails on hover.
-  sprite        String?
-  spriteVtt     String?
-
-  content        Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  materials      VideoMaterial[]
+  sprite         String?
+  spriteVtt      String?
   subtitles      Subtitle[]
   transcriptions Transcription[]
+  content        Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  materials      VideoMaterial[]
 
   @@map("video_content")
 }
 
 model VideoMaterial {
-  id        String  @id @default(cuid())
+  id        String       @id @default(cuid())
   contentId String
   filename  String?
   size      String?
   filetype  String?
   url       String
-
-  video VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  video     VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
 
   @@index([contentId])
   @@map("video_material")
 }
 
 model Subtitle {
-  id        String @id @default(cuid())
+  id        String       @id @default(cuid())
   contentId String
-  language  String // "hi", "en", etc.
+  language  String
   url       String
-
-  video VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  video     VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
 
   @@unique([contentId, language])
   @@index([contentId])
@@ -137,82 +113,61 @@ model Subtitle {
 }
 
 model Transcription {
-  id        String @id @default(cuid())
+  id        String       @id @default(cuid())
   contentId String
-  language  String // "hi", "en", etc.
+  language  String
   url       String
-
-  video VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  video     VideoContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
 
   @@unique([contentId, language])
   @@index([contentId])
   @@map("transcription")
 }
 
-// ──────────────────────────────────────────
-// Capstone content (1:1 with Content where type = "Capstone")
-// ──────────────────────────────────────────
-
 model CapstoneContent {
-  contentId String  @id
-  configUrl String?
-
-  content     Content              @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  contentId   String               @id
+  configUrl   String?
   attachments CapstoneAttachment[]
+  content     Content              @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@map("capstone_content")
 }
 
 model CapstoneAttachment {
-  id        String  @id @default(cuid())
+  id        String          @id @default(cuid())
   contentId String
   filename  String?
   size      String?
   filetype  String?
   url       String
-
-  capstone CapstoneContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
+  capstone  CapstoneContent @relation(fields: [contentId], references: [contentId], onDelete: Cascade)
 
   @@index([contentId])
   @@map("capstone_attachment")
 }
 
-// ──────────────────────────────────────────
-// Timeline (per-content)
-// ──────────────────────────────────────────
-
 model Timeline {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   contentId String
   title     String
-  start     String // "00:00:00"
-  end       String // "00:03:30"
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  start     String
+  end       String
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@index([contentId])
   @@map("timeline")
 }
 
-// ──────────────────────────────────────────
-// Heatmap entry (per-content)
-// ──────────────────────────────────────────
-
 model HeatmapEntry {
-  id        String @id @default(cuid())
+  id        String  @id @default(cuid())
   contentId String
-  time      Float // seconds into the video
-  value     Float // intensity / play count
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  time      Float
+  value     Float
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@index([contentId])
   @@map("heatmap_entry")
 }
-
-// ──────────────────────────────────────────
-// Supplement (per Supplementary-type content)
-// ──────────────────────────────────────────
 
 model Supplement {
   id        String  @id @default(cuid())
@@ -221,16 +176,11 @@ model Supplement {
   size      String?
   filetype  String?
   url       String
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@index([contentId])
   @@map("supplement")
 }
-
-// ──────────────────────────────────────────
-// Other file (per Other-type content)
-// ──────────────────────────────────────────
 
 model OtherFile {
   id        String  @id @default(cuid())
@@ -239,16 +189,11 @@ model OtherFile {
   size      String?
   filetype  String?
   url       String
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
 
   @@index([contentId])
   @@map("other_file")
 }
-
-// ──────────────────────────────────────────
-// Quiz score (per Quiz-type content)
-// ──────────────────────────────────────────
 
 model QuizScore {
   id        String   @id @default(cuid())
@@ -256,18 +201,13 @@ model QuizScore {
   userId    String
   score     Float
   createdAt DateTime @default(now())
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id])
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
 
   @@index([contentId])
   @@index([userId])
   @@map("quiz_score")
 }
-
-// ──────────────────────────────────────────
-// Comment
-// ──────────────────────────────────────────
 
 model Comment {
   id        String   @id @default(cuid())
@@ -276,17 +216,12 @@ model Comment {
   text      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id])
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
 
   @@index([contentId])
   @@map("comment")
 }
-
-// ──────────────────────────────────────────
-// Enrollment
-// ──────────────────────────────────────────
 
 model Enrollment {
   id          String    @id @default(cuid())
@@ -296,9 +231,8 @@ model Enrollment {
   progress    Float     @default(0)
   enrolledAt  DateTime  @default(now())
   completedAt DateTime?
-
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -306,10 +240,6 @@ model Enrollment {
   @@index([status])
   @@map("enrollment")
 }
-
-// ──────────────────────────────────────────
-// Payment
-// ──────────────────────────────────────────
 
 model Payment {
   id              String   @id @default(cuid())
@@ -321,19 +251,14 @@ model Payment {
   stripePaymentId String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-
-  course Course @relation(fields: [courseId], references: [id])
-  user   User   @relation(fields: [userId], references: [id])
+  course          Course   @relation(fields: [courseId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
 
   @@index([courseId])
   @@index([userId])
   @@index([status])
   @@map("payment")
 }
-
-// ──────────────────────────────────────────
-// Audit log
-// ──────────────────────────────────────────
 
 model AuditLog {
   id         String   @id @default(cuid())
@@ -344,18 +269,13 @@ model AuditLog {
   details    String?
   ip         String?
   timestamp  DateTime @default(now())
-
-  user User? @relation(fields: [userId], references: [id])
+  user       User?    @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([resource])
   @@index([timestamp])
   @@map("audit_log")
 }
-
-// ──────────────────────────────────────────
-// System setting
-// ──────────────────────────────────────────
 
 model SystemSetting {
   id    String @id @default(cuid())
@@ -365,10 +285,6 @@ model SystemSetting {
   @@map("system_setting")
 }
 
-// ──────────────────────────────────────────
-// Per-user content notes
-// ──────────────────────────────────────────
-
 model ContentNote {
   id        String   @id @default(cuid())
   contentId String
@@ -376,18 +292,13 @@ model ContentNote {
   text      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([contentId])
   @@index([userId])
   @@map("content_note")
 }
-
-// ──────────────────────────────────────────
-// Per-user content completion
-// ──────────────────────────────────────────
 
 model ContentProgress {
   id          String    @id @default(cuid())
@@ -398,9 +309,8 @@ model ContentProgress {
   score       Float?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-
-  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content     Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, contentId])
   @@index([contentId])

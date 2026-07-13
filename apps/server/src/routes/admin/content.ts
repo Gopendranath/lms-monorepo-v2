@@ -23,6 +23,16 @@ router.get(
   requirePermission("content", "read"),
   contentController.processing,
 );
+router.get(
+  "/:id/processing/stream",
+  requirePermission("content", "read"),
+  contentController.processingStream,
+);
+router.post(
+  "/:id/retry-video",
+  requirePermission("content", "update"),
+  contentController.retryProcessing,
+);
 router.patch(
   "/:id",
   requirePermission("content", "update"),
