@@ -49,18 +49,11 @@ import {
   type ContentItem,
   type MoveDirection,
 } from "@/hooks/use-contents";
-import { useSection, type Section } from "@/hooks/use-courses";
+import { useSection } from "@/hooks/use-courses";
 
 interface SectionDetailClientProps {
   courseId: string;
   sectionId: string;
-  initialSection: Section;
-  initialContents: {
-    content: ContentItem[];
-    total: number;
-    page: number;
-    limit: number;
-  };
 }
 
 const typeIcon: Record<string, React.ReactNode> = {
@@ -114,17 +107,12 @@ function editTitleFor(type: string): string {
 export function SectionDetailClient({
   courseId,
   sectionId,
-  initialSection,
-  initialContents,
 }: SectionDetailClientProps) {
   const router = useRouter();
-  const { data: section } = useSection(courseId, sectionId, initialSection);
-  const { data: contentsData, isLoading } = useContents(
-    courseId,
-    sectionId,
-    { limit: 100 },
-    initialContents,
-  );
+  const { data: section } = useSection(courseId, sectionId);
+  const { data: contentsData, isLoading } = useContents(courseId, sectionId, {
+    limit: 100,
+  });
   const deleteContent = useDeleteContent(courseId, sectionId);
   const updateContent = useUpdateContent(courseId, sectionId);
   const moveContent = useMoveContent(courseId, sectionId);

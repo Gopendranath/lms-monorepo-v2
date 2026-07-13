@@ -7,8 +7,10 @@ import {
   MediaProvider,
   Poster,
   Track,
+  useMediaRemote,
   useMediaState,
 } from "@vidstack/react";
+import type { MutableRefObject } from "react";
 import {
   DefaultVideoLayout,
   defaultLayoutIcons,
@@ -49,6 +51,13 @@ export interface VideoPlayerProps {
   subtitles?: VideoSubtitleTrack[];
   chapters?: VideoChapterTrack[];
   onTimeUpdate?: (currentTimeMs: number, durationMs: number) => void;
+  /**
+   * Imperative seek channel. The parent assigns a positive number of
+   * seconds; the player seeks to it on the next render and resets the
+   * value back to ``null``. Lets siblings (timeline cuts bar) drive the
+   * playhead without owning a ref to the player.
+   */
+  seekRequestRef?: MutableRefObject<number | null>;
 }
 
 const HHMMSS_RE = /^(\d{2}):(\d{2}):(\d{2})$/;
@@ -119,6 +128,44 @@ function VideoPlayerTimeReporter({
   return null;
 }
 
+function VideoPlayerSeekBridge({
+  seekRequestRef,
+}: {
+  seekRequestRef?: MutableRefObject<number | null>;
+}) {
+  const remote = useMediaRemote();
+  useEffect(() => {
+    if (!seekRequestRef) return;
+    const target = seekRequestRef.current;
+    if (target == null || !Number.isFinite(target)) return;
+    remote.seek(Math.max(0, target));
+    seekRequestRef.current = null;
+  });
+  return null;
+}
+
+/**
+ * Transparent overlay that turns clicks on the video canvas into a
+ * play/pause toggle. Sits at ``z-index: 1`` — above the media outlet
+ * (z-index 0) and below the Vidstack controls (z-index 10) — so clicks
+ * on the play button, progress bar, volume, fullscreen, etc. land on
+ * the controls and never reach this overlay.
+ */
+function VideoClickToPlay() {
+  const remote = useMediaRemote();
+  const paused = useMediaState("paused");
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 z-[1] cursor-pointer"
+      onClick={() => {
+        if (paused) remote.play();
+        else remote.pause();
+      }}
+    />
+  );
+}
+
 export function VideoPlayer({
   src,
   title,
@@ -127,6 +174,7 @@ export function VideoPlayer({
   subtitles = [],
   chapters = [],
   onTimeUpdate,
+  seekRequestRef,
 }: VideoPlayerProps) {
   // Build an in-memory chapter track from the timelines. We use a Blob URL
   // so Vidstack loads it like a regular track — keeps the component
@@ -159,6 +207,18 @@ export function VideoPlayer({
       src={src}
       crossOrigin
       playsInline
+      // Vidstack's fullscreen flow calls ``screen.orientation.lock``
+      // wrapped in a logging proxy. On desktop Chromium the lock
+      // throws ``DOMException: Operation is not supported`` and the
+      // proxy then crashes with ``this.$state[prop] is not a
+      // function`` while trying to log it. Vidstack's fullscreen
+      // handler short-circuits the lock when
+      // ``fullscreenOrientation === "none"`` (``isUndefined(lockType)
+      // || lockType === "none" || !orientation.supported``).
+      // ``{undefined}`` is dropped by React and falls back to the
+      // default ``"landscape"``, which still triggers the lock — so
+      // we pass the explicit ``"none"`` sentinel.
+      fullscreenOrientation="none"
       className="w-full overflow-hidden rounded-lg border bg-black"
       style={{ aspectRatio: "16 / 9" }}
     >
@@ -189,18 +249,24 @@ export function VideoPlayer({
           icons={defaultLayoutIcons}
           thumbnails={spriteVtt ?? undefined}
           // ``DefaultLayoutProps.noGestures`` disables Vidstack's
-          // "press to play/pause" gesture on the player canvas. The
-          // play/pause button lives inside the player root, so a click
-          // on the button bubbles to the player and the gesture fires
-          // ``togglePlay`` a second time — visible to the user as
-          // "click play, starts, instantly stops" and "click pause,
-          // pauses, immediately resumes". Turning the gesture off
-          // leaves the bottom-controls play/pause button as the only
-          // source of state changes.
+          // built-in ``pointerdown`` → ``toggle:play`` gesture on the
+          // media outlet. The default gesture's ``_inBounds`` check
+          // covers the whole player rect, so it fires for clicks on
+          // any control (fullscreen, volume, captions, …) and races
+          // with the fullscreen state change, producing
+          // ``this.$state[prop] is not a function`` in the listener
+          // and double-toggling playback. We render our own
+          // ``VideoClickToPlay`` overlay below the controls instead —
+          // it sits at ``z-index: 1`` so the controls (z-index: 10)
+          // always win for control-area clicks.
           noGestures
         />
+        <VideoClickToPlay />
         {onTimeUpdate ? (
           <VideoPlayerTimeReporter onTimeUpdate={onTimeUpdate} />
+        ) : null}
+        {seekRequestRef ? (
+          <VideoPlayerSeekBridge seekRequestRef={seekRequestRef} />
         ) : null}
       </MediaProvider>
     </MediaPlayer>

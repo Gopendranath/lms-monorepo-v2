@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
 import {
   ArrowLeft,
   Download,
@@ -16,9 +17,14 @@ import { Card, CardContent } from "@lms/ui/components/card";
 import { Separator } from "@lms/ui/components/separator";
 import { Skeleton } from "@lms/ui/components/skeleton";
 import { PageHeader } from "@/components/page-header";
-import { useContent } from "@/hooks/use-contents";
+import { useContent, useUpdateContent } from "@/hooks/use-contents";
 import type { ContentItem } from "@/hooks/use-contents";
 import { VideoPlayer } from "@/components/video/video-player";
+import {
+  TimelineChapterEditor,
+  TimelineCutsBar,
+  type TimelineChapter,
+} from "@/components/video/timeline-chapter-editor";
 
 interface ViewContentClientProps {
   courseId: string;
@@ -59,7 +65,11 @@ export function ViewContentClient({
       </PageHeader>
 
       {item.type === "Video" ? (
-        <VideoContentView content={item} />
+        <VideoContentView
+          content={item}
+          courseId={courseId}
+          sectionId={sectionId}
+        />
       ) : (
         <UnsupportedTypeView type={item.type} />
       )}
@@ -67,30 +77,95 @@ export function ViewContentClient({
   );
 }
 
-function VideoContentView({ content }: { content: ContentItem }) {
+function VideoPlayerBlock({
+  content,
+  courseId,
+  sectionId,
+}: {
+  content: ContentItem;
+  courseId: string;
+  sectionId: string;
+}) {
   const video = content.video;
   const subtitles = video?.subtitles ?? [];
-  const chapters = content.timelines ?? [];
+  const timelineChapters: TimelineChapter[] = (content.timelines ?? []).map(
+    (t) => ({ title: t.title, start: t.start, end: t.end }),
+  );
+
+  const [currentTimeMs, setCurrentTimeMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
+  const seekRequestRef = useRef<number | null>(null);
+
+  const updateContent = useUpdateContent(courseId, sectionId);
+  const persistedChapters: TimelineChapter[] = (content.timelines ?? []).map(
+    (t) => ({ title: t.title, start: t.start, end: t.end }),
+  );
+
+  const handlePersist = (next: TimelineChapter[]) => {
+    updateContent.mutate({
+      contentId: content.id,
+      data: { timelines: next },
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <VideoPlayer
+        src={video?.playlist ?? ""}
+        title={content.title}
+        poster={video?.thumbnail ?? null}
+        sprite={video?.sprite ?? null}
+        spriteVtt={video?.spriteVtt ?? null}
+        subtitles={subtitles.map((s) => ({
+          language: s.language,
+          url: s.url,
+        }))}
+        chapters={timelineChapters}
+        onTimeUpdate={(t, d) => {
+          setCurrentTimeMs(t);
+          setDurationMs(d);
+        }}
+        seekRequestRef={seekRequestRef}
+      />
+      <TimelineCutsBar
+        chapters={persistedChapters}
+        currentTimeMs={currentTimeMs}
+        durationMs={durationMs}
+        onSeek={(seconds) => {
+          seekRequestRef.current = seconds;
+        }}
+      />
+      <TimelineChapterEditor
+        chapters={persistedChapters}
+        currentTimeMs={currentTimeMs}
+        durationMs={durationMs}
+        onPersist={handlePersist}
+        isSaving={updateContent.isPending}
+      />
+    </div>
+  );
+}
+
+function VideoContentView({
+  content,
+  courseId,
+  sectionId,
+}: {
+  content: ContentItem;
+  courseId: string;
+  sectionId: string;
+}) {
+  const video = content.video;
+  const subtitles = video?.subtitles ?? [];
   const materials = video?.materials ?? [];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
-        <VideoPlayer
-          src={video?.playlist ?? ""}
-          title={content.title}
-          poster={video?.thumbnail ?? null}
-          sprite={video?.sprite ?? null}
-          spriteVtt={video?.spriteVtt ?? null}
-          subtitles={subtitles.map((s) => ({
-            language: s.language,
-            url: s.url,
-          }))}
-          chapters={chapters.map((t) => ({
-            title: t.title,
-            start: t.start,
-            end: t.end,
-          }))}
+        <VideoPlayerBlock
+          content={content}
+          courseId={courseId}
+          sectionId={sectionId}
         />
 
         {content.description ? (

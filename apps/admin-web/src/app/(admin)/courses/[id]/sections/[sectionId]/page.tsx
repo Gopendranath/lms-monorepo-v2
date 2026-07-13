@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
+import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { makeQueryClient } from "@/lib/query-client";
+import { queryKeys } from "@/hooks/query-keys";
 import { SectionDetailClient } from "./section-detail-client";
 import type { Section } from "@/hooks/use-courses";
-import type { ContentItem } from "@/hooks/use-contents";
 
 interface SectionDetailPageProps {
   params: Promise<{ id: string; sectionId: string }>;
@@ -13,23 +15,26 @@ export default async function SectionDetailPage({
 }: SectionDetailPageProps) {
   const { id, sectionId } = await params;
 
-  let section: Section;
-  let initialContents: {
-    content: ContentItem[];
-    total: number;
-    page: number;
-    limit: number;
-  };
+  const queryClient = makeQueryClient();
+
   try {
-    [section, initialContents] = await Promise.all([
-      serverFetch<Section>(`/admin/courses/${id}/sections/${sectionId}`),
-      serverFetch<{
-        content: ContentItem[];
-        total: number;
-        page: number;
-        limit: number;
-      }>(`/admin/courses/${id}/sections/${sectionId}/contents`, {
-        params: { limit: 100 },
+    await Promise.all([
+      queryClient.prefetchQuery({
+        queryKey: queryKeys.sections.detail(id, sectionId),
+        queryFn: () =>
+          serverFetch<Section>(`/admin/courses/${id}/sections/${sectionId}`),
+      }),
+      queryClient.prefetchQuery({
+        queryKey: queryKeys.contents.list(id, sectionId, { limit: 100 }),
+        queryFn: () =>
+          serverFetch<{
+            content: Section["contents"];
+            total: number;
+            page: number;
+            limit: number;
+          }>(`/admin/courses/${id}/sections/${sectionId}/contents`, {
+            params: { limit: 100 },
+          }),
       }),
     ]);
   } catch (err) {
@@ -38,11 +43,8 @@ export default async function SectionDetailPage({
   }
 
   return (
-    <SectionDetailClient
-      courseId={id}
-      sectionId={sectionId}
-      initialSection={section}
-      initialContents={initialContents}
-    />
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <SectionDetailClient courseId={id} sectionId={sectionId} />
+    </HydrationBoundary>
   );
 }
