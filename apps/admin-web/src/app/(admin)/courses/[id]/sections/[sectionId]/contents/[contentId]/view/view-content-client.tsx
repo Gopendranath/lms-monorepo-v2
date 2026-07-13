@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Download,
@@ -21,10 +21,14 @@ import { useContent, useUpdateContent } from "@/hooks/use-contents";
 import type { ContentItem } from "@/hooks/use-contents";
 import { VideoPlayer } from "@/components/video/video-player";
 import {
-  TimelineChapterEditor,
   TimelineCutsBar,
   type TimelineChapter,
 } from "@/components/video/timeline-chapter-editor";
+import { TimelineTrackerBar } from "@/components/video/timeline-tracker-bar";
+import {
+  TimelineTrackerEditor,
+  serializeTimelineChapters,
+} from "@/components/video/timeline-tracker-editor";
 
 interface ViewContentClientProps {
   courseId: string;
@@ -88,18 +92,34 @@ function VideoPlayerBlock({
 }) {
   const video = content.video;
   const subtitles = video?.subtitles ?? [];
-  const timelineChapters: TimelineChapter[] = (content.timelines ?? []).map(
-    (t) => ({ title: t.title, start: t.start, end: t.end }),
+  const persistedChapters: TimelineChapter[] = useMemo(
+    () =>
+      (content.timelines ?? []).map((t) => ({
+        title: t.title,
+        start: t.start,
+        end: t.end,
+      })),
+    [content.timelines],
   );
+
+  const [chapters, setChapters] =
+    useState<TimelineChapter[]>(persistedChapters);
+
+  // Re-seed local draft when the upstream chapters change (e.g. after
+  // a successful save invalidates the content query).
+  useEffect(() => {
+    setChapters(persistedChapters);
+  }, [persistedChapters]);
+
+  const isDirty =
+    serializeTimelineChapters(chapters) !==
+    serializeTimelineChapters(persistedChapters);
 
   const [currentTimeMs, setCurrentTimeMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
   const seekRequestRef = useRef<number | null>(null);
 
   const updateContent = useUpdateContent(courseId, sectionId);
-  const persistedChapters: TimelineChapter[] = (content.timelines ?? []).map(
-    (t) => ({ title: t.title, start: t.start, end: t.end }),
-  );
 
   const handlePersist = (next: TimelineChapter[]) => {
     updateContent.mutate({
@@ -120,27 +140,33 @@ function VideoPlayerBlock({
           language: s.language,
           url: s.url,
         }))}
-        chapters={timelineChapters}
+        chapters={chapters}
         onTimeUpdate={(t, d) => {
           setCurrentTimeMs(t);
           setDurationMs(d);
         }}
         seekRequestRef={seekRequestRef}
       />
+      <TimelineTrackerBar
+        currentTimeMs={currentTimeMs}
+        durationMs={durationMs}
+        onAdd={(chapter) => setChapters((prev) => [...prev, chapter])}
+      />
       <TimelineCutsBar
-        chapters={persistedChapters}
+        chapters={chapters}
         currentTimeMs={currentTimeMs}
         durationMs={durationMs}
         onSeek={(seconds) => {
           seekRequestRef.current = seconds;
         }}
       />
-      <TimelineChapterEditor
-        chapters={persistedChapters}
+      <TimelineTrackerEditor
+        chapters={chapters}
         currentTimeMs={currentTimeMs}
-        durationMs={durationMs}
+        onChange={setChapters}
         onPersist={handlePersist}
         isSaving={updateContent.isPending}
+        isDirty={isDirty}
       />
     </div>
   );
