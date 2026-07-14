@@ -13,8 +13,70 @@ import {
   type ReorderContentsInput,
   type UpdateContentInput,
 } from "@lms/types";
-import { ensureCdnObject, keyFromUrl } from "@lms/object";
+import { ensureCdnObject, keyFromUrl, presignGet } from "@lms/object";
 import * as contentService from "../../services/admin/content.service.js";
+
+const FETCH_LOG_PREFIX = "[content]";
+
+type FetchResult = { status: number; text: string };
+
+/**
+ * Read a stored R2-backed source body for the admin editor.
+ *
+ * Strategy:
+ *   1. Extract the object key from the stored URL.
+ *   2. Try a short-lived presigned GET against the private R2 bucket.
+ *      This is the source of truth and works even if the public CDN
+ *      bucket has not yet been lazily replicated to.
+ *   3. Fall back to the public CDN URL (after ``ensureCdnObject`` tries
+ *      a best-effort replicate) for legacy objects that may live only
+ *      in the CDN bucket.
+ */
+async function fetchSourceBody(
+  storedUrl: string,
+  label: string,
+): Promise<FetchResult> {
+  const key = keyFromUrl(storedUrl);
+  if (!key) {
+    return { status: 400, text: `Invalid ${label}` };
+  }
+
+  try {
+    const signed = await presignGet(key);
+    const upstream = await fetch(signed);
+    if (upstream.ok) {
+      return { status: upstream.status, text: await upstream.text() };
+    }
+    console.warn(
+      `${FETCH_LOG_PREFIX} presignGet miss for ${label} key=${key} status=${upstream.status}`,
+    );
+  } catch (err) {
+    console.warn(
+      `${FETCH_LOG_PREFIX} presignGet failed for ${label} key=${key}:`,
+      err,
+    );
+  }
+
+  let publicUrl = storedUrl;
+  try {
+    const ensured = await ensureCdnObject(key);
+    publicUrl = ensured.publicUrl;
+  } catch (err) {
+    console.warn(
+      `${FETCH_LOG_PREFIX} ensureCdnObject failed for ${label} key=${key}:`,
+      err,
+    );
+  }
+
+  const upstream = await fetch(publicUrl);
+  if (!upstream.ok) {
+    return {
+      status: upstream.status,
+      text: `Failed to fetch ${label}: HTTP ${upstream.status}`,
+    };
+  }
+  return { status: upstream.status, text: await upstream.text() };
+}
 import {
   enqueueVideoJob,
   getVideoProcessingStatus,
@@ -302,34 +364,11 @@ export const getMarkdown: RequestHandler = asyncHandler(
         .send("Content is not text or has no markdown file");
       return;
     }
-
-    const key = keyFromUrl(item.textUrl);
-    if (!key) {
-      res.status(400).type("text/plain").send("Invalid textUrl");
-      return;
-    }
-
-    let publicUrl = item.textUrl;
-    try {
-      const ensured = await ensureCdnObject(key);
-      publicUrl = ensured.publicUrl;
-    } catch (err) {
-      console.warn(
-        `[content.getMarkdown] ensureCdnObject failed for ${key}:`,
-        err,
-      );
-    }
-
-    const upstream = await fetch(publicUrl);
-    if (!upstream.ok) {
-      res
-        .status(upstream.status)
-        .type("text/plain")
-        .send(`Failed to fetch markdown: HTTP ${upstream.status}`);
-      return;
-    }
-    const text = await upstream.text();
-    res.status(200).type("text/markdown; charset=utf-8").send(text);
+    const result = await fetchSourceBody(item.textUrl, "markdown");
+    res
+      .status(result.status)
+      .type("text/markdown; charset=utf-8")
+      .send(result.text);
   },
 );
 
@@ -345,34 +384,11 @@ export const getQuizJson: RequestHandler = asyncHandler(
         .send("Content is not a quiz or has no quiz JSON file");
       return;
     }
-
-    const key = keyFromUrl(item.quizUrl);
-    if (!key) {
-      res.status(400).type("text/plain").send("Invalid quizUrl");
-      return;
-    }
-
-    let publicUrl = item.quizUrl;
-    try {
-      const ensured = await ensureCdnObject(key);
-      publicUrl = ensured.publicUrl;
-    } catch (err) {
-      console.warn(
-        `[content.getQuizJson] ensureCdnObject failed for ${key}:`,
-        err,
-      );
-    }
-
-    const upstream = await fetch(publicUrl);
-    if (!upstream.ok) {
-      res
-        .status(upstream.status)
-        .type("text/plain")
-        .send(`Failed to fetch quiz JSON: HTTP ${upstream.status}`);
-      return;
-    }
-    const text = await upstream.text();
-    res.status(200).type("application/json; charset=utf-8").send(text);
+    const result = await fetchSourceBody(item.quizUrl, "quiz JSON");
+    res
+      .status(result.status)
+      .type("application/json; charset=utf-8")
+      .send(result.text);
   },
 );
 
@@ -388,34 +404,14 @@ export const getCapstoneConfig: RequestHandler = asyncHandler(
         .send("Content is not a capstone or has no config file");
       return;
     }
-
-    const key = keyFromUrl(item.capstone.configUrl);
-    if (!key) {
-      res.status(400).type("text/plain").send("Invalid configUrl");
-      return;
-    }
-
-    let publicUrl = item.capstone.configUrl;
-    try {
-      const ensured = await ensureCdnObject(key);
-      publicUrl = ensured.publicUrl;
-    } catch (err) {
-      console.warn(
-        `[content.getCapstoneConfig] ensureCdnObject failed for ${key}:`,
-        err,
-      );
-    }
-
-    const upstream = await fetch(publicUrl);
-    if (!upstream.ok) {
-      res
-        .status(upstream.status)
-        .type("text/plain")
-        .send(`Failed to fetch capstone config: HTTP ${upstream.status}`);
-      return;
-    }
-    const text = await upstream.text();
-    res.status(200).type("text/markdown; charset=utf-8").send(text);
+    const result = await fetchSourceBody(
+      item.capstone.configUrl,
+      "capstone config",
+    );
+    res
+      .status(result.status)
+      .type("application/json; charset=utf-8")
+      .send(result.text);
   },
 );
 
@@ -438,33 +434,13 @@ export const getDescriptionMarkdown: RequestHandler = asyncHandler(
         .send("Content has no description markdown file");
       return;
     }
-
-    const key = keyFromUrl(item.markdownUrl);
-    if (!key) {
-      res.status(400).type("text/plain").send("Invalid markdownUrl");
-      return;
-    }
-
-    let publicUrl = item.markdownUrl;
-    try {
-      const ensured = await ensureCdnObject(key);
-      publicUrl = ensured.publicUrl;
-    } catch (err) {
-      console.warn(
-        `[content.getDescriptionMarkdown] ensureCdnObject failed for ${key}:`,
-        err,
-      );
-    }
-
-    const upstream = await fetch(publicUrl);
-    if (!upstream.ok) {
-      res
-        .status(upstream.status)
-        .type("text/plain")
-        .send(`Failed to fetch description markdown: HTTP ${upstream.status}`);
-      return;
-    }
-    const text = await upstream.text();
-    res.status(200).type("text/markdown; charset=utf-8").send(text);
+    const result = await fetchSourceBody(
+      item.markdownUrl,
+      "description markdown",
+    );
+    res
+      .status(result.status)
+      .type("text/markdown; charset=utf-8")
+      .send(result.text);
   },
 );

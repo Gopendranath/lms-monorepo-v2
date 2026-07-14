@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@lms/ui/components/button";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { CourseDetailClient } from "./course-detail-client";
 import type { CourseDetail, PaginatedSections } from "@/hooks/use-courses";
 
@@ -13,6 +14,7 @@ interface CourseDetailPageProps {
 export default async function CourseDetailPage({
   params,
 }: CourseDetailPageProps) {
+  await requireAdmin();
   const { id } = await params;
 
   let course: CourseDetail;

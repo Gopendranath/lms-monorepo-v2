@@ -138,6 +138,7 @@ export function cdnUrlFor(
 }
 
 const UPLOAD_KEY_TTL_SECONDS = 60 * 60;
+const READ_KEY_TTL_SECONDS = 60 * 5;
 
 export type PresignResult = {
   key: string;
@@ -145,6 +146,14 @@ export type PresignResult = {
   publicUrl: string;
   expiresIn: number;
 };
+
+export async function presignGet(
+  key: string,
+  ttlSeconds: number = READ_KEY_TTL_SECONDS,
+): Promise<string> {
+  const command = new GetObjectCommand({ Bucket: bucket, Key: key });
+  return getSignedUrl(r2, command, { expiresIn: ttlSeconds });
+}
 
 function sanitizeFilename(name: string): string {
   return name

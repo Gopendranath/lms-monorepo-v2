@@ -27,7 +27,7 @@ import {
   validateQuizJsonString,
   type QuizQuestionDraft,
 } from "@/components/quiz-editor";
-import { useFileUpload } from "@/hooks/use-uploads";
+import { useFileUpload, deleteUpload } from "@/hooks/use-uploads";
 import { useUpdateContent, type ContentItem } from "@/hooks/use-contents";
 import { toast } from "sonner";
 import { QUIZ_JSON_DEMO, type QuizJson } from "@lms/types";
@@ -167,6 +167,8 @@ export function EditQuizClient({
   async function handleSave() {
     if (saving) return;
     setSaving(true);
+    let uploaded: Awaited<ReturnType<typeof uploadFile>> | null = null;
+    let markdownUrl: string | null = null;
     try {
       let parsed: QuizJson | null = null;
 
@@ -198,20 +200,19 @@ export function EditQuizClient({
       const file = new File([JSON.stringify(parsed, null, 2)], `${slug}.json`, {
         type: "application/json",
       });
-      const uploaded = await uploadFile(file, { kind: "quiz-json" });
+      uploaded = await uploadFile(file, { kind: "quiz-json" });
       if (!uploaded) {
         setSaving(false);
         return;
       }
 
-      let markdownUrl: string | null | undefined;
       if (markdownDirty && markdown != null) {
-        const slug =
+        const mdSlug =
           (title.trim() || content.title)
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "") || "quiz";
-        const mdFile = new File([markdown], `${slug}-description.md`, {
+        const mdFile = new File([markdown], `${mdSlug}-description.md`, {
           type: "text/markdown",
         });
         const mdUploaded = await uploadFile(mdFile, {
@@ -229,14 +230,15 @@ export function EditQuizClient({
         data: {
           title: title.trim() || content.title,
           quizUrl: uploaded.url,
-          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
+          markdownUrl: markdownUrl ?? undefined,
           attempts: attempts ? Number(attempts) : null,
         },
       });
-      toast.success("Quiz saved");
       setDirty(false);
       router.push(`/courses/${courseId}/sections/${sectionId}`);
     } catch (err) {
+      if (uploaded) await deleteUpload(uploaded.url);
+      if (markdownUrl) await deleteUpload(markdownUrl);
       toast.error(err instanceof Error ? err.message : "Failed to save");
     } finally {
       setSaving(false);

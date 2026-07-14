@@ -21,7 +21,10 @@ import {
   RichDescriptionField,
 } from "@/components/markdown-text-editor";
 import { FileListPicker } from "@/components/file-picker";
-import { useFileUpload } from "@/hooks/use-uploads";
+import {
+  useFileUpload,
+  deleteUpload as removeUpload,
+} from "@/hooks/use-uploads";
 import {
   useDeleteUpload,
   useUpdateContent,
@@ -110,8 +113,8 @@ export function EditSupplementaryClient({
   async function handleSave() {
     if (saving) return;
     setSaving(true);
+    let markdownUrl: string | null = null;
     try {
-      let markdownUrl: string | null | undefined;
       if (markdownDirty && markdown != null) {
         const slug =
           (title.trim() || content.title)
@@ -136,14 +139,14 @@ export function EditSupplementaryClient({
         data: {
           title: title.trim() || content.title,
           description: description.trim() || null,
-          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
+          markdownUrl: markdownUrl ?? undefined,
           supplements,
         },
       });
-      toast.success("Supplementary saved");
       setDirty(false);
       router.push(`/courses/${courseId}/sections/${sectionId}`);
     } catch (err) {
+      if (markdownUrl) await removeUpload(markdownUrl);
       toast.error(err instanceof Error ? err.message : "Failed to save");
     } finally {
       setSaving(false);
@@ -238,6 +241,7 @@ export function EditSupplementaryClient({
             onChange={(next) => {
               setMarkdown(next);
               setMarkdownDirty(true);
+              setDirty(true);
             }}
             id="edit-supp-description-markdown"
             placeholder="# Description&#10;&#10;Optional rich markdown shown to learners."

@@ -210,16 +210,20 @@ model QuizScore {
 }
 
 model Comment {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   contentId String
   userId    String
   text      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id])
+  parentId  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
+  parent    Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("CommentReplies")
 
   @@index([contentId])
+  @@index([parentId])
   @@map("comment")
 }
 
@@ -295,16 +299,17 @@ model SystemSetting {
 }
 
 model ContentNote {
-  id        String   @id @default(cuid())
-  contentId String
-  userId    String
-  text      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String   @id @default(cuid())
+  contentId   String
+  userId      String
+  text        String
+  timestampSec Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  content     Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([contentId])
+  @@index([contentId, userId])
   @@index([userId])
   @@map("content_note")
 }

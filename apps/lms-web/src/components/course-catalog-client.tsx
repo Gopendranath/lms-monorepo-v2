@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { BookOpen, Search, Users } from "lucide-react";
 import { Button } from "@lms/ui/components/button";
 import { Input } from "@lms/ui/components/input";
@@ -20,13 +20,14 @@ import type { PaginatedPublishedCourses } from "@/lib/types";
 interface CourseCatalogClientProps {
   initialData: PaginatedPublishedCourses;
   initialSearch: string;
+  detailsBasePath?: string;
 }
 
 export function CourseCatalogClient({
   initialData,
   initialSearch,
+  detailsBasePath = "/courses",
 }: CourseCatalogClientProps) {
-  const router = useRouter();
   const [page, setPage] = useState(initialData.page);
   const [search, setSearch] = useState(initialSearch);
   const [appliedSearch, setAppliedSearch] = useState(initialSearch);
@@ -138,7 +139,7 @@ export function CourseCatalogClient({
                 <CardFooter>
                   <Button
                     className="w-full"
-                    onClick={() => router.push(`/courses/${course.id}`)}
+                    render={<Link href={`${detailsBasePath}/${course.id}`} />}
                   >
                     View course
                   </Button>

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { makeQueryClient } from "@/lib/query-client";
 import { queryKeys } from "@/hooks/query-keys";
 import { SectionDetailClient } from "./section-detail-client";
@@ -13,6 +14,7 @@ interface SectionDetailPageProps {
 export default async function SectionDetailPage({
   params,
 }: SectionDetailPageProps) {
+  await requireAdmin();
   const { id, sectionId } = await params;
 
   const queryClient = makeQueryClient();

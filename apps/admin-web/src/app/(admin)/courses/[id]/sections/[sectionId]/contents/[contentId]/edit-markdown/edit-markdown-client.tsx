@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@lms/ui/components/tabs";
 import { Textarea } from "@lms/ui/components/textarea";
 import { PageHeader } from "@/components/page-header";
-import { useFileUpload } from "@/hooks/use-uploads";
+import { useFileUpload, deleteUpload } from "@/hooks/use-uploads";
 import { useUpdateContent, type ContentItem } from "@/hooks/use-contents";
 import { toast } from "sonner";
 
@@ -116,6 +116,8 @@ export function EditMarkdownClient({
   async function handleSave() {
     if (markdown == null || saving) return;
     setSaving(true);
+    let uploaded: Awaited<ReturnType<typeof uploadFile>> | null = null;
+    let markdownUrl: string | null = null;
     try {
       const slug =
         content.title
@@ -126,13 +128,12 @@ export function EditMarkdownClient({
       const file = new File([markdown], `${slug}.md`, {
         type: "text/markdown",
       });
-      const uploaded = await uploadFile(file, { kind: "text-markdown" });
+      uploaded = await uploadFile(file, { kind: "text-markdown" });
       if (!uploaded) {
         setSaving(false);
         return;
       }
 
-      let markdownUrl: string | null | undefined;
       if (descriptionDirty && description != null) {
         const mdFile = new File([description], `${slug}-description.md`, {
           type: "text/markdown",
@@ -151,13 +152,14 @@ export function EditMarkdownClient({
         contentId: content.id,
         data: {
           textUrl: uploaded.url,
-          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
+          markdownUrl: markdownUrl ?? undefined,
         },
       });
-      toast.success("Markdown saved");
       setDirty(false);
       router.push(`/courses/${courseId}/sections/${sectionId}`);
     } catch (err) {
+      if (uploaded) await deleteUpload(uploaded.url);
+      if (markdownUrl) await deleteUpload(markdownUrl);
       toast.error(err instanceof Error ? err.message : "Failed to save");
     } finally {
       setSaving(false);

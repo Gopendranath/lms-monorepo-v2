@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { cn } from "@lms/ui/lib/utils";
 import { Button } from "@lms/ui/components/button";
@@ -16,41 +16,63 @@ import {
 import { Input } from "@lms/ui/components/input";
 import { authClient } from "@/lib/auth-client";
 
+function safeRedirectTarget(value: string | null): string {
+  if (!value) return "/dashboard";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  return value;
+}
+
 export function RegisterForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
+  const from = safeRedirectTarget(searchParams.get("from"));
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setPending(true);
 
-    const { error: signUpError } = await authClient.signUp.email({
-      name,
-      email,
-      password,
-    });
+    try {
+      const { error: signUpError } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+      });
 
-    if (signUpError) {
+      if (signUpError) {
+        setError(signUpError.message ?? "Failed to create account");
+        return;
+      }
+
+      router.push(from);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create account");
+    } finally {
       setPending(false);
-      setError(signUpError.message ?? "Failed to create account");
-      return;
     }
-
-    router.push("/dashboard");
-    router.refresh();
   }
 
   async function handleGitHub() {
+    setError("");
     setPending(true);
-    await authClient.signIn.social({ provider: "github" });
+    try {
+      await authClient.signIn.social({ provider: "github" });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "GitHub sign-up is unavailable",
+      );
+      setPending(false);
+    }
   }
 
   return (

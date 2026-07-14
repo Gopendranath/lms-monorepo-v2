@@ -189,4 +189,12 @@ export function useFileUpload() {
   return { upload, progress, uploading };
 }
 
+export async function deleteUpload(url: string): Promise<void> {
+  try {
+    await api("/admin/uploads/").delete({ url });
+  } catch (err) {
+    console.warn("[uploads] delete failed for", url, err);
+  }
+}
+
 export { MULTIPART_THRESHOLD };

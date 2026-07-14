@@ -19,3 +19,6 @@ export * from "./schemas/video.js";
 export * from "./schemas/enrollment.js";
 export * from "./schemas/public-course.js";
 export * from "./schemas/payment.js";
+export * from "./schemas/note.js";
+export * from "./schemas/comment.js";
+export * from "./schemas/progress.js";

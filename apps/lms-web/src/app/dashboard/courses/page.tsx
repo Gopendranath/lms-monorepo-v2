@@ -54,6 +54,7 @@ export default async function DashboardCoursesPage({
         <CourseCatalogClient
           initialData={initialData}
           initialSearch={search ?? ""}
+          detailsBasePath="/dashboard/courses"
         />
       )}
     </div>

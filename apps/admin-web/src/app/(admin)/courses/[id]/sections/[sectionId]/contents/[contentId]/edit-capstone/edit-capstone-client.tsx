@@ -21,7 +21,10 @@ import {
   RichDescriptionField,
 } from "@/components/markdown-text-editor";
 import { FileListPicker } from "@/components/file-picker";
-import { useFileUpload } from "@/hooks/use-uploads";
+import {
+  useFileUpload,
+  deleteUpload as removeUpload,
+} from "@/hooks/use-uploads";
 import {
   useDeleteUpload,
   useUpdateContent,
@@ -141,6 +144,8 @@ export function EditCapstoneClient({
   async function handleSave() {
     if (saving) return;
     setSaving(true);
+    let newConfigUrl: string | null = null;
+    let newMarkdownUrl: string | null = null;
     try {
       let configUrl: string | null = content.capstone?.configUrl ?? null;
       if (configDirty && configText != null) {
@@ -158,10 +163,10 @@ export function EditCapstoneClient({
           setSaving(false);
           return;
         }
-        configUrl = uploaded.url;
+        newConfigUrl = uploaded.url;
+        configUrl = newConfigUrl;
       }
 
-      let markdownUrl: string | null | undefined;
       if (markdownDirty && markdown != null) {
         const slug =
           title
@@ -179,7 +184,7 @@ export function EditCapstoneClient({
           setSaving(false);
           return;
         }
-        markdownUrl = mdUploaded.url;
+        newMarkdownUrl = mdUploaded.url;
       }
 
       await updateContent.mutateAsync({
@@ -187,16 +192,17 @@ export function EditCapstoneClient({
         data: {
           title: title.trim() || content.title,
           description: description.trim() || null,
-          markdownUrl: markdownUrl === undefined ? undefined : markdownUrl,
+          markdownUrl: newMarkdownUrl ?? undefined,
           capstone: {
             configUrl,
             attachments,
           },
         },
       });
-      toast.success("Capstone saved");
       router.push(`/courses/${courseId}/sections/${sectionId}`);
     } catch (err) {
+      if (newConfigUrl) await removeUpload(newConfigUrl);
+      if (newMarkdownUrl) await removeUpload(newMarkdownUrl);
       toast.error(err instanceof Error ? err.message : "Failed to save");
     } finally {
       setSaving(false);

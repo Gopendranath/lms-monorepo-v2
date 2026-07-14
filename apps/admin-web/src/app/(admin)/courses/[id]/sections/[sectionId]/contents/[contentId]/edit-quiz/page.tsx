@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { EditQuizClient } from "./edit-quiz-client";
 import type { ContentItem } from "@/hooks/use-contents";
 
@@ -12,6 +13,7 @@ interface EditQuizPageProps {
 }
 
 export default async function EditQuizPage({ params }: EditQuizPageProps) {
+  await requireAdmin();
   const { id, sectionId, contentId } = await params;
 
   let content: ContentItem;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, Loader2, PlayCircle, Trash2 } from "lucide-react";
 import {
@@ -131,9 +132,7 @@ export function MyCoursesList({ initialData }: MyCoursesListProps) {
                 size="sm"
                 className="flex-1"
                 disabled={enrollment.status !== "active"}
-                onClick={() => {
-                  /* course content view coming next */
-                }}
+                render={<Link href={`/my-courses/${enrollment.courseId}`} />}
               >
                 <PlayCircle className="mr-1.5 size-4" />
                 {enrollment.status === "active" ? "Continue" : "Not accessible"}

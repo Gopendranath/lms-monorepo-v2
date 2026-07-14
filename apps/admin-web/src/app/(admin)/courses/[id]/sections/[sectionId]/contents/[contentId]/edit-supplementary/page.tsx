@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { EditSupplementaryClient } from "./edit-supplementary-client";
 import type { ContentItem } from "@/hooks/use-contents";
 
@@ -14,6 +15,7 @@ interface EditSupplementaryPageProps {
 export default async function EditSupplementaryPage({
   params,
 }: EditSupplementaryPageProps) {
+  await requireAdmin();
   const { id, sectionId, contentId } = await params;
 
   let content: ContentItem;

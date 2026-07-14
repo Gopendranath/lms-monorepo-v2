@@ -1,4 +1,5 @@
 import { serverFetch } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { CoursesClient } from "./courses-client";
 import type {
   CourseFilters,
@@ -15,6 +16,7 @@ interface CoursesPageProps {
 }
 
 export default async function CoursesPage({ searchParams }: CoursesPageProps) {
+  await requireAdmin();
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
   const limit = 10;

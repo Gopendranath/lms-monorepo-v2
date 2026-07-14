@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { serverFetch, ServerApiError } from "@/lib/server-api";
+import { requireAdmin } from "@/lib/session";
 import { EditMarkdownClient } from "./edit-markdown-client";
 import type { ContentItem } from "@/hooks/use-contents";
 
@@ -14,6 +15,7 @@ interface EditMarkdownPageProps {
 export default async function EditMarkdownPage({
   params,
 }: EditMarkdownPageProps) {
+  await requireAdmin();
   const { id, sectionId, contentId } = await params;
 
   let content: ContentItem;
