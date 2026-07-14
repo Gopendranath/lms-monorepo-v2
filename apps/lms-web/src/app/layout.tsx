@@ -4,7 +4,7 @@ import "@lms/ui/globals.css";
 import { QueryProvider } from "@/lib/query-provider";
 import { TooltipProvider } from "@lms/ui/components/tooltip";
 import { ThemeProvider } from "@lms/ui/components/theme-provider";
-import { AppSidebar } from "@/components/app-sidebar";
+import { Toaster } from "@lms/ui/components/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +37,8 @@ export default function RootLayout({
         >
           <QueryProvider>
             <TooltipProvider>
-              <AppSidebar>{children}</AppSidebar>
+              {children}
+              <Toaster richColors position="top-right" />
             </TooltipProvider>
           </QueryProvider>
         </ThemeProvider>

@@ -233,6 +233,7 @@ model Enrollment {
   completedAt DateTime?
   course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment     Payment?
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -245,18 +246,26 @@ model Payment {
   id              String   @id @default(cuid())
   courseId        String
   userId          String
+  enrollmentId    String?  @unique
   amount          Float
   currency        String   @default("usd")
   status          String   @default("pending")
-  stripePaymentId String?
+  stripeSessionId String?  @unique
+  stripePaymentId String?  @unique
+  /// Idempotency key for incoming Stripe webhook events.
+  /// Acts as a uniqueness guard so duplicate deliveries are no-ops.
+  stripeEventId   String?  @unique
+  failureReason   String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  enrollment      Enrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
   course          Course   @relation(fields: [courseId], references: [id])
   user            User     @relation(fields: [userId], references: [id])
 
   @@index([courseId])
   @@index([userId])
   @@index([status])
+  @@index([stripeSessionId])
   @@map("payment")
 }
 

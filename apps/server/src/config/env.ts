@@ -9,6 +9,17 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
   STRIPE_SECRET_KEY: z.string().min(1),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  /**
+   * Public origin of the lms-web app. Used to build the absolute
+   * `success_url` / `cancel_url` for Stripe Checkout redirects.
+   * Falls back to the first CORS origin in dev.
+   */
+  LMS_WEB_URL: z
+    .string()
+    .url()
+    .optional()
+    .transform((v) => v?.replace(/\/+$/, "")),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().url(),
   LOG_LEVEL: z

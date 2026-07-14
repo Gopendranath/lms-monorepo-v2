@@ -16,3 +16,6 @@ export * from "./schemas/permission.js";
 export * from "./schemas/content.js";
 export * from "./schemas/quiz.js";
 export * from "./schemas/video.js";
+export * from "./schemas/enrollment.js";
+export * from "./schemas/public-course.js";
+export * from "./schemas/payment.js";

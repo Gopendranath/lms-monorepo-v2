@@ -3,6 +3,8 @@ import Stripe from "stripe";
 
 export const stripe = new Stripe(process.env["STRIPE_SECRET_KEY"]!);
 
+export type { Stripe };
+
 export async function connect(logger?: {
   info(msg: string): void;
   error(msg: string): void;

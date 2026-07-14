@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { logger } from "./lib/logger.js";
 import { auth } from "./lib/auth.js";
 import routes from "./routes/index.js";
+import webhooks from "./routes/lms/webhooks.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
 
@@ -35,6 +36,18 @@ app.use(
 );
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// Stripe webhook MUST receive the raw body for signature verification.
+// Mount it before any body parsers and skip pino-http autoLogging noise.
+app.use(
+  "/api/v1/lms/webhooks",
+  pinoHttp({
+    logger,
+    autoLogging: false,
+  }),
+  express.raw({ type: "application/json", limit: "1mb" }),
+  webhooks,
+);
 
 app.use(express.json());
 

@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { queryKeys } from "./query-keys";
@@ -201,7 +206,7 @@ export function useContents(
         search: filters.search,
       }),
     staleTime: 5 * 60 * 1000,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
     initialData,
     enabled: Boolean(courseId && sectionId),
   });
