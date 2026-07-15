@@ -24,3 +24,16 @@ Seeded Courses
   Title                                Author              Price
   ────────────────────────────────────────────────────────────────
   Introduction to Web Development      Maintainer User     $49.99
+
+
+
+superadmin@lms.com (Super Admin) — superadmin
+  admin@lms.com (Admin User) — admin
+  maintainer@lms.com (Maintainer User) — maintainer
+  student@lms.com (Alice Student) — user
+  bob@lms.com (Bob Student) — user
+  carol@lms.com (Carol Student) — user
+  david@lms.com (David Student) — user
+  eve@lms.com (Eve Student) — user
+  frank@lms.com (Frank Student) — user
+  grace@lms.com (Grace Student) — user
