@@ -20,6 +20,9 @@ export const auth = betterAuth({
   advanced: {
     cookiePrefix: "better-auth",
     useSecureCookies: isProd,
+    crossSubDomainCookies: isProd
+      ? { enabled: true, domain: ".64kbits.com" }
+      : { enabled: false },
     defaultCookieAttributes: {
       sameSite: isProd ? "none" : "lax",
       secure: isProd,

@@ -5,7 +5,7 @@ import { adminClient } from "better-auth/client/plugins";
 
 export const authClient: ReactAuthClient<BetterAuthClientOptions> =
   createAuthClient({
-    baseURL: process.env.NEXT_PUBLIC_APP_URL ?? "",
+    baseURL: process.env.NEXT_PUBLIC_API_URL ?? "",
     fetchOptions: {
       credentials: "include",
     },

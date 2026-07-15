@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const SESSION_COOKIE_NAME = "better-auth.session_token";
+const SESSION_COOKIE_NAMES = [
+  "better-auth.session_token",
+  "__Secure-better-auth.session_token",
+];
 
 const PUBLIC_EXACT = new Set(["/", "/courses"]);
 
@@ -16,8 +19,10 @@ function isPublicPath(pathname: string): boolean {
 async function verifySession(request: NextRequest): Promise<boolean> {
   const cookie = request.headers.get("cookie");
   if (!cookie) return false;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiUrl) return false;
   try {
-    const res = await fetch(new URL("/api/auth/get-session", request.url), {
+    const res = await fetch(`${apiUrl}/api/auth/get-session`, {
       headers: { cookie },
       cache: "no-store",
     });
@@ -30,7 +35,14 @@ async function verifySession(request: NextRequest): Promise<boolean> {
 }
 
 function clearAuthCookie(response: NextResponse) {
-  response.cookies.set(SESSION_COOKIE_NAME, "", { path: "/", maxAge: 0 });
+  for (const name of SESSION_COOKIE_NAMES) {
+    response.cookies.set(name, "", { path: "/", maxAge: 0 });
+    response.cookies.set(name, "", {
+      path: "/",
+      maxAge: 0,
+      domain: ".64kbits.com",
+    });
+  }
 }
 
 export async function proxy(request: NextRequest) {

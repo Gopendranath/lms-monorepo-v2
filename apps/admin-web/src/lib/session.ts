@@ -22,12 +22,12 @@ async function selfOrigin(): Promise<string> {
 }
 
 export const getSession = cache(async (): Promise<Session | null> => {
-  const origin = await selfOrigin();
   const h = await headers();
   const cookie = h.get("cookie") ?? "";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? (await selfOrigin());
 
   try {
-    const res = await fetch(`${origin}/api/auth/get-session`, {
+    const res = await fetch(`${apiUrl}/api/auth/get-session`, {
       headers: { cookie },
       cache: "no-store",
     });

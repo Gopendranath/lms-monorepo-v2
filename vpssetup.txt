@@ -1,0 +1,15 @@
+1.setup node using fnm and use pnpm.
+2.setup uv
+3.stripe setup using npm or pnpm
+4.setup modal(uv tool install modal)
+5.stripe login
+6.modal setup
+7.stripe listen using pm2
+8.modal deploy "uv run modal <deploy/serve> -m src.lms_modal.app"
+9.setup postgresql db using docker.
+10.setup env in db package and server.
+11.migrate and generate. seed user.
+12.setup server env, setup admin-web env, setup lms-web env.
+13.start all 3 using pm2
+14.setup caddy and format caddy
+15.setup and complete

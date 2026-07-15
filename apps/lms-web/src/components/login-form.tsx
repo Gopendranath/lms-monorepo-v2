@@ -40,19 +40,30 @@ export function LoginForm({
     setError("");
     setPending(true);
 
-    const { error: signInError } = await authClient.signIn.email({
-      email,
-      password,
-    });
+    try {
+      const { data, error: signInError } = await authClient.signIn.email({
+        email,
+        password,
+        callbackURL: from,
+      });
 
-    if (signInError) {
+      if (signInError) {
+        setPending(false);
+        setError(signInError.message ?? "Invalid email or password");
+        return;
+      }
+
+      if (data?.redirect && data?.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      router.push(from);
+      router.refresh();
+    } catch (err) {
       setPending(false);
-      setError(signInError.message ?? "Invalid email or password");
-      return;
+      setError((err as Error).message ?? "Sign-in failed");
     }
-
-    router.push(from);
-    router.refresh();
   }
 
   async function handleGitHub() {

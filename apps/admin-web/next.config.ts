@@ -8,6 +8,7 @@ const R2_CDN_HOSTNAMES = (
   .filter(Boolean);
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["admin-lms.64kbits.com", "lms.64kbits.com"],
   images: {
     remotePatterns: R2_CDN_HOSTNAMES.map((hostname) => ({
       protocol: "https",
