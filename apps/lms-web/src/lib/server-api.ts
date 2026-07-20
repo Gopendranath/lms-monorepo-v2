@@ -49,6 +49,7 @@ export async function serverFetch<T>(
       headers: {
         Cookie: cookie,
         "Content-Type": "application/json",
+        "X-App": "lms",
         ...options?.headers,
       },
       cache: "no-store",

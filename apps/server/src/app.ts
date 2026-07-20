@@ -9,6 +9,7 @@ import routes from "./routes/index.js";
 import webhooks from "./routes/lms/webhooks.js";
 import { notFound } from "./middleware/not-found.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { cookieScopeByApp } from "./middleware/cookie-scope.js";
 
 const app: Express = express();
 
@@ -35,6 +36,7 @@ app.use(
   }),
 );
 
+app.use(cookieScopeByApp());
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Stripe webhook MUST receive the raw body for signature verification.

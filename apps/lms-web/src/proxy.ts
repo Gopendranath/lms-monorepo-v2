@@ -23,7 +23,7 @@ async function verifySession(request: NextRequest): Promise<boolean> {
   if (!apiUrl) return false;
   try {
     const res = await fetch(`${apiUrl}/api/auth/get-session`, {
-      headers: { cookie },
+      headers: { cookie, "X-App": "lms" },
       cache: "no-store",
     });
     if (!res.ok) return false;
@@ -40,7 +40,7 @@ function clearAuthCookie(response: NextResponse) {
     response.cookies.set(name, "", {
       path: "/",
       maxAge: 0,
-      domain: ".64kbits.com",
+      domain: "lms.64kbits.com",
     });
   }
 }

@@ -29,7 +29,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   try {
     const res = await fetch(`${apiUrl}/api/auth/get-session`, {
-      headers: { cookie },
+      headers: { cookie, "X-App": "lms" },
       cache: "no-store",
     });
     if (!res.ok) return null;
